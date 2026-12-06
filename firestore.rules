@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Shared leaderboards for Snooker Coach Pro.
+// Anyone may read the boards; only a signed-in player may write their own doc
+// (tricks/{uid} and matches/{uid}), and no doc may contain an email address.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tricks/{uid} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && !('email' in request.resource.data);
+    }
+    match /matches/{uid} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && !('email' in request.resource.data);
+    }
+  }
+}

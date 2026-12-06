@@ -1271,7 +1271,7 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
       <div class="mplaybody" id="mPlayBody">
         <div class="mopt"><span class="mlabel">Play against</span><div class="mseg" id="mVs"></div></div>
         <div class="mopt" id="mNamesBox" hidden><span class="mlabel">Players</span><div class="mnames"><input id="mName1" maxlength="16" placeholder="Player 1" aria-label="Player 1 name"><input id="mName2" maxlength="16" placeholder="Player 2" aria-label="Player 2 name"></div><span class="mhint">Pass the phone over when it’s the other player’s turn.</span></div>
-        <div class="mopt" id="mLevelBox"><span class="mlabel">Opponent</span><div class="mseg" id="mLevel"></div></div>
+        <div class="mopt" id="mLevelBox"><span class="mlabel">Opponent</span><div class="mseg" id="mLevel"></div><span class="mhint" id="mLevelHint"></span></div>
         <div class="mopt" id="mStyleBox"><span class="mlabel">Playing style</span><div class="mseg mseg2" id="mStyle"></div><span class="mhint" id="mStyleHint"></span></div>
         <div class="mopt"><span class="mlabel">Reds</span><div class="mseg" id="mReds"></div></div>
         <div class="mopt"><span class="mlabel">Match</span><div class="mseg" id="mBest"></div></div>
@@ -1520,6 +1520,7 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
   <section class="panel routines" id="gamePanel" hidden>
     <div class="phead">
       <h2>My game</h2>
+      <button class="chip" id="gameExport">Export stats</button>
       <button class="chip" id="gameMenu">Menu</button>
     </div>
     <div class="tkbox gana"><h3>Your playing style</h3><div id="gAnalysis"><p class="pstep" style="margin:0 0 10px">From the shots you play against the computer: what kind of player you are, what you do well, and what to work on next.</p><button class="primary" id="gAnalyse">Tell me about my game</button></div></div>
@@ -1823,6 +1824,17 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
 </script>
 <script>
 (() => {
+// ---- shared leaderboards (Firebase) ----
+// Paste your Firebase config here (Firebase console → your web app → firebaseConfig).
+// Until this is filled in, the shared boards stay local-only and the app says so.
+// The config is a public identifier, not a secret: the Firestore rules decide who can write.
+const FIREBASE_CONFIG = {
+  apiKey: '',
+  authDomain: '',
+  projectId: '',
+  appId: ''
+};
+const FIREBASE_SDK_VERSION = '10.12.2';
 const L = 3.569, W = 1.778, R = 0.02625, G = 9.81;
 // Club-table values, checked against measured ranges (Dr Dave Alciatore's billiard physics tables; Loughborough
 // cushion study). Rolling resistance sets how far balls run; the table-speed setting changes only that.
@@ -6530,11 +6542,11 @@ document.getElementById('showPaths').onchange = e => { setGuide(e.target.value);
 const LEVELS = {
   // aim: basic aiming error (radians). hard: how much extra error long pots, balls on a cushion and thin cuts add.
   // pos: how much it plays for position (0 = just pots whatever looks easiest; 1 = plays for the black and pink).
-  easy:     {name:'Easy',     aim:0.0017, hard:3.2,  pace:0.14, spin:0.15, potMin:0.03, top:2, safety:0.15, misses:false, pos:0.0,  safePick:4, safePace:2.2},
-  medium:   {name:'Medium',   aim:0.0019, hard:1.3,  pace:0.09, spin:0.10, potMin:0.10, top:2, safety:0.4,  misses:true,  pos:0.5,  safePick:4, safePace:1.9},
-  advanced: {name:'Advanced', aim:0.0014, hard:0.6,  pace:0.06, spin:0.07, potMin:0.15, top:1, safety:0.6,  misses:true,  pos:0.75, safePick:3, safePace:1.7},
-  expert:   {name:'Expert',   aim:0.0010, hard:0.2,  pace:0.035,spin:0.04, potMin:0.2,  top:1, safety:0.8,  misses:true,  pos:0.92, safePick:2, safePace:1.4},
-  pro:      {name:'Pro',      aim:0.0004, hard:0.03, pace:0.02, spin:0.02, potMin:0.25, top:1, safety:0.9,  misses:true,  pos:1.0,  safePick:1, safePace:1.2}
+  easy:     {name:'Easy',     desc:"A gentle game: it misses plenty and rarely plays safe — good while you're learning the buttons.", aim:0.0017, hard:3.2,  pace:0.14, spin:0.15, potMin:0.03, top:2, safety:0.15, misses:false, pos:0.0,  safePick:4, safePace:2.2},
+  medium:   {name:'Medium',   desc:"A fair club game: it pots most of what's on and plays safe sometimes.", aim:0.0019, hard:1.3,  pace:0.09, spin:0.10, potMin:0.10, top:2, safety:0.4,  misses:true,  pos:0.5,  safePick:4, safePace:1.9},
+  advanced: {name:'Advanced', desc:"A strong club player: good position play, tight safety, and it takes on long pots.", aim:0.0014, hard:0.6,  pace:0.06, spin:0.07, potMin:0.15, top:1, safety:0.6,  misses:true,  pos:0.75, safePick:3, safePace:1.7},
+  expert:   {name:'Expert',   desc:"Very hard to beat: rarely misses, plays for the black and pink, and punishes mistakes.", aim:0.0010, hard:0.2,  pace:0.035,spin:0.04, potMin:0.2,  top:1, safety:0.8,  misses:true,  pos:0.92, safePick:2, safePace:1.4},
+  pro:      {name:'Pro',      desc:"As good as it gets: near-perfect potting and position, with safety that hides the white.", aim:0.0004, hard:0.03, pace:0.02, spin:0.02, potMin:0.25, top:1, safety:0.9,  misses:true,  pos:1.0,  safePick:1, safePace:1.2}
 };
 // Playing styles for the top three levels. Same cueing as the level; what changes is the shot choice.
 //  attacker: takes on long pots and doubles, rarely plays safe, gets out of snookers well
@@ -7190,6 +7202,7 @@ function renderMenu(){
   $m('mName1').value = matchPrefs.name1 || ''; $m('mName2').value = matchPrefs.name2 || ''; sel('mStyle', matchPrefs.style || 'balanced');
   const styled = STYLED.includes(matchPrefs.level) && matchPrefs.vs !== 'friend'; $m('mStyleBox').hidden = !styled;
   $m('mStyleHint').textContent = (STYLES[matchPrefs.style] || STYLES.balanced).blurb;
+  $m('mLevelHint').textContent = (LEVELS[matchPrefs.level] || LEVELS.easy).desc || '';
   sel('mSpeed', Object.keys(TABLE_SPEEDS).find(k => TABLE_SPEEDS[k] === MU_R) || 'club');
   $m('mSound').checked = document.getElementById('sound').checked;
   const live = state.match && !state.match.matchOver, sv = !live && savedMatch();
@@ -7638,25 +7651,50 @@ function recordRun(score, furthest){
   const st = trickStats(); st.runs++; st.total += score; st.best = Math.max(st.best, score); st.furthest = Math.max(st.furthest, furthest); saveTrickStats(st);
   pushGlobal(score, furthest);
 }
-const GLB = {db:null, user:null, me:null, rows:[], ready:false, writing:false};
-(async () => {
+const GLB = {db:null, me:null, name:null, rows:[], ready:false, writing:false};
+const GM = {rows:[], ready:false, writing:false};
+// ---- shared leaderboards on Firebase (see FIREBASE_CONFIG at the top of the script) ----
+// The Firebase SDKs load only when a config has been pasted in; until then both boards stay
+// local-only. Scores are stored under the player's Google sign-in id, with the display name
+// on the doc — never the email address. Docs keep today's shapes, so the renders below
+// barely change: tricks/{uid} = {best, runs, total, furthest, at, name},
+// matches/{uid} = {<level>_<style>: {played, won, high, pts, opp}, at, name}.
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Failed to load ' + src)); document.head.appendChild(s); }); }
+async function initSharedBoards(){
+  if (!FIREBASE_CONFIG.apiKey){ GLB.ready = true; GM.ready = true; renderGlobal(); return; }
   try {
-    if (!window.claude || !window.claude.use) { GLB.ready = true; renderGlobal(); return; }
-    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-    GLB.db = db; GLB.user = user; GLB.me = user ? await user.id() : null;
-    if (db) db.collection('tricks').onSnapshot(snap => {
+    const base = 'https://www.gstatic.com/firebasejs/' + FIREBASE_SDK_VERSION + '/';
+    await loadScript(base + 'firebase-app-compat.js');
+    await loadScript(base + 'firebase-auth-compat.js');
+    await loadScript(base + 'firebase-firestore-compat.js');
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.firestore();
+    GLB.db = db;
+    firebase.auth().onAuthStateChanged(u => {
+      GLB.me = u ? u.uid : null; GLB.name = u ? (u.displayName || 'A player') : null;
+      renderGlobal(); if (!$m('gamePanel').hidden) renderGame();
+    });
+    db.collection('tricks').onSnapshot(snap => {
       GLB.rows = snap.docs.map(d => ({id:d.id, ...d.data()})).filter(r => typeof r.best === 'number');
       GLB.ready = true; renderGlobal();
     }, () => { GLB.db = null; GLB.ready = true; renderGlobal(); });
-    else { GLB.ready = true; renderGlobal(); }
-  } catch (e) { GLB.ready = true; renderGlobal(); }
-})();
+    db.collection('matches').onSnapshot(snap => {
+      GM.rows = snap.docs.map(d => ({id:d.id, ...d.data()}));
+      GM.ready = true; if (!$m('gamePanel').hidden) renderGame();
+    }, () => { GM.ready = true; });
+  } catch (e) { GLB.ready = true; GM.ready = true; renderGlobal(); }
+}
+function signInWithGoogle(){
+  if (!FIREBASE_CONFIG.apiKey || !window.firebase || !firebase.auth) return;
+  firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(() => {});
+}
+initSharedBoards();
 async function pushGlobal(score, furthest){
   if (!GLB.db || !GLB.me || GLB.writing) return;
   GLB.writing = true;
   try {
     const ref = GLB.db.doc('tricks/' + GLB.me), cur = (await ref.get()).data() || {};
-    await ref.set({best:Math.max(cur.best || 0, score), runs:(cur.runs || 0) + 1, total:(cur.total || 0) + score, furthest:Math.max(cur.furthest || 0, furthest), at:Date.now()});
+    await ref.set({best:Math.max(cur.best || 0, score), runs:(cur.runs || 0) + 1, total:(cur.total || 0) + score, furthest:Math.max(cur.furthest || 0, furthest), at:Date.now(), name:GLB.name || 'A player'});
   } catch (e) {} finally { GLB.writing = false; }
 }
 // where a score sits among everyone's best scores
@@ -7675,22 +7713,26 @@ function renderMine(){
 async function renderGlobal(){
   const el = document.getElementById('tkGlobal'); if (!el) return;
   if (!GLB.ready){ el.innerHTML = '<p class="tklock">Loading the leaderboard…</p>'; return; }
-  if (!GLB.db){ el.innerHTML = '<p class="tklock">The shared leaderboard isn’t available here. Your own stats still count.</p>'; return; }
+  if (!GLB.db){ el.innerHTML = '<p class="tklock">Shared boards are coming — your own scores are saved on this phone.</p>'; return; }
   const rows = GLB.rows.slice().sort((a, b) => b.best - a.best || (b.total/(b.runs || 1)) - (a.total/(a.runs || 1)));
   if (!rows.length){ el.innerHTML = '<p class="tklock">No scores yet. Finish a challenge run to put the first one on the board.</p>'; return; }
   const allRuns = rows.reduce((n, r) => n + (r.runs || 0), 0), allTotal = rows.reduce((n, r) => n + (r.total || 0), 0);
   const mine = rows.findIndex(r => r.id === GLB.me);
   const top = rows.slice(0, 5); if (mine >= 5) top.push(rows[mine]);
-  const ps = GLB.user ? await GLB.user.profiles(top.map(r => r.id)) : {};
   el.innerHTML = `<p class="tkrank">${mine >= 0 ? `You’re <b>#${mine + 1}</b> of ${rows.length} player${rows.length > 1 ? 's' : ''}${rows.length > 2 && (mine + 1)/rows.length <= 0.5 ? `, in the top ${Math.max(1, Math.round(100*(mine + 1)/rows.length))}%` : ''}.` : `${rows.length} player${rows.length > 1 ? 's' : ''} on the board.`} Average run: <b>${allRuns ? Math.round(allTotal/allRuns) : 0}</b> points.</p><ol class="tkboard"></ol>`;
   const ol = el.querySelector('ol');
   top.forEach(r => {
-    const li = document.createElement('li'), p = ps[r.id] || {}; if (r.id === GLB.me) li.className = 'me';
+    const li = document.createElement('li'); if (r.id === GLB.me) li.className = 'me';
     const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = rows.indexOf(r) + 1;
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.id === GLB.me ? 'You' : (p.name || 'A player');
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.id === GLB.me ? 'You' : (r.name || 'A player');
     const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = `${r.best} pts`;
-    li.append(rk); if (p.avatarUrl){ const im = document.createElement('img'); im.src = p.avatarUrl; im.alt = ''; li.append(im); } li.append(nm, sc); ol.append(li);
+    li.append(rk, nm, sc); ol.append(li);
   });
+  // signed out with the boards live: offer Google sign-in so your runs join the board
+  if (FIREBASE_CONFIG.apiKey && !GLB.me){
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = 'Sign in with Google'; b.onclick = signInWithGoogle;
+    el.appendChild(b);
+  }
 }
 function buildTrickList(){
   renderMine(); renderGlobal();
@@ -8215,21 +8257,13 @@ function recordFrame(win){
     maybeOfferAnalysis();
   } catch (e) {}
 }
-const GM = {rows:[], ready:false, writing:false};
-(async () => {
-  try {
-    if (!window.claude || !window.claude.use) { GM.ready = true; return; }
-    const db = await window.claude.use('db'); if (!db){ GM.ready = true; return; }
-    db.collection('matches').onSnapshot(snap => { GM.rows = snap.docs.map(d => ({id:d.id, ...d.data()})); GM.ready = true; if (!$m('gamePanel').hidden) renderGame(); },
-      () => { GM.ready = true; });
-  } catch (e) { GM.ready = true; }
-})();
+// the shared matches board subscribes in initSharedBoards() above (GM is declared next to GLB).
 async function pushMatchGlobal(key, won, high, pts, opp){
   const db = GLB.db, me = GLB.me; if (!db || !me || GM.writing) return;
   GM.writing = true;
   try {
     const ref = db.doc('matches/' + me), cur = (await ref.get()).data() || {}, k = cur[key] || {played:0, won:0, high:0, pts:0, opp:0};
-    await ref.set({...cur, [key]: {played:k.played + 1, won:k.won + (won ? 1 : 0), high:Math.max(k.high, high), pts:k.pts + pts, opp:k.opp + opp}, at:Date.now()});
+    await ref.set({...cur, [key]: {played:k.played + 1, won:k.won + (won ? 1 : 0), high:Math.max(k.high, high), pts:k.pts + pts, opp:k.opp + opp}, at:Date.now(), name:GLB.name || 'A player'});
   } catch (e) {} finally { GM.writing = false; }
 }
 function totalFrames(){ return Object.values(frameStats()).reduce((n, r) => n + r.played, 0); }
@@ -8306,7 +8340,7 @@ function renderGame(analyse){
   const fs = frameStats(), keys = Object.keys(fs).sort((a, b) => Object.keys(LEVELS).indexOf(a.split('_')[0]) - Object.keys(LEVELS).indexOf(b.split('_')[0]));
   // everyone, by level and style
   const all = {}; let topBreaks = [];
-  GM.rows.forEach(row => Object.entries(row).forEach(([k, r]) => { if (!r || typeof r.played !== 'number') return; const a = all[k] || (all[k] = {played:0, won:0}); a.played += r.played; a.won += r.won; topBreaks.push({id:row.id, high:r.high, k}); }));
+  GM.rows.forEach(row => Object.entries(row).forEach(([k, r]) => { if (!r || typeof r.played !== 'number') return; const a = all[k] || (all[k] = {played:0, won:0}); a.played += r.played; a.won += r.won; topBreaks.push({id:row.id, high:r.high, k, name:row.name}); }));
   const bestBy = {}; topBreaks.forEach(t => { if (!bestBy[t.id] || t.high > bestBy[t.id].high) bestBy[t.id] = t; });
   topBreaks = Object.values(bestBy).filter(t => t.high > 0).sort((a, b) => b.high - a.high);
   const label = k => { const [lv, st] = k.split('_'); return (LEVELS[lv] ? LEVELS[lv].name : lv) + (st && st !== 'balanced' ? ' · ' + STYLES[st].name : ''); };
@@ -8321,19 +8355,24 @@ function renderGame(analyse){
   $m('gTricks').innerHTML = t.runs ? `<div class="tknums"><div><b>${t.runs}</b><span>challenge runs</span></div><div><b>${Math.round(t.total/t.runs)}</b><span>average score</span></div><div><b>${t.best}</b><span>best score</span></div><div><b>${t.furthest}/10</b><span>most tricks in a run</span></div></div>` : '<p class="tklock">No trick shot challenge runs yet.</p>';
   // the shared board of highest breaks against the computer
   const gb = $m('gBoard');
-  if (!GLB.db) gb.innerHTML = '<p class="tklock">The shared leaderboard isn’t available here. Your own stats still count.</p>';
+  if (!GLB.db) gb.innerHTML = '<p class="tklock">Shared boards are coming — your own scores are saved on this phone.</p>';
   else if (!topBreaks.length) gb.innerHTML = '<p class="tklock">No frames on the board yet.</p>';
   else {
     const mine = topBreaks.findIndex(x => x.id === GLB.me), show = topBreaks.slice(0, 5); if (mine >= 5) show.push(topBreaks[mine]);
     gb.innerHTML = `<p class="tkrank">${mine >= 0 ? `Your highest break puts you <b>#${mine + 1}</b> of ${topBreaks.length}.` : `${topBreaks.length} player${topBreaks.length > 1 ? 's' : ''} on the board.`}</p><ol class="tkboard"></ol>`;
     const ol = gb.querySelector('ol');
-    (GLB.user ? GLB.user.profiles(show.map(x => x.id)) : Promise.resolve({})).then(ps => show.forEach(x => {
-      const li = document.createElement('li'), pr = ps[x.id] || {}; if (x.id === GLB.me) li.className = 'me';
+    show.forEach(x => {
+      const li = document.createElement('li'); if (x.id === GLB.me) li.className = 'me';
       const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = topBreaks.indexOf(x) + 1;
-      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = (x.id === GLB.me ? 'You' : (pr.name || 'A player')) + ' · v ' + label(x.k);
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = (x.id === GLB.me ? 'You' : (x.name || 'A player')) + ' · v ' + label(x.k);
       const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = x.high;
       li.append(rk, nm, sc); ol.append(li);
-    }));
+    });
+    // signed out with the boards live: offer Google sign-in so your frames join the board
+    if (FIREBASE_CONFIG.apiKey && !GLB.me){
+      const b = document.createElement('button'); b.className = 'chip'; b.textContent = 'Sign in with Google'; b.onclick = signInWithGoogle;
+      gb.appendChild(b);
+    }
   }
   if (analyse) runAnalysis();
 }
@@ -8419,6 +8458,20 @@ function dashHTML(p, label){
     <h4 class="gh">Best breaks</h4>${breaks}`;
 }
 $m('gameMenu').onclick = () => { $m('gamePanel').hidden = true; openMenu(); };
+// download everything the app knows about your game as one JSON file, so your stats survive
+// a new phone or a cleared browser. Nothing leaves the phone: the file is made here.
+function exportStats(){
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const courses = {};
+  try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k === 'cbt-wc' || k.indexOf('cbt-course-') === 0) courses[k] = read(k); } } catch (e) {}
+  const data = {app:'Snooker Coach Pro', exportedAt:new Date().toISOString(), play:read('cbt-play'), frames:read('cbt-frames'), history:read('cbt-hist'), breaks:read('cbt-breaks'), trickStats:read('cbt-trick-stats'), courses};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'snooker-coach-pro-stats-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$m('gameExport').onclick = exportStats;
 $m('gAnalyse').onclick = () => runAnalysis();
 
 
@@ -9491,9 +9544,25 @@ function openCoursePanel(){
   const p = document.getElementById('coursePanel'); p.hidden = false;
   setTimeout(() => { try { p.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) {} }, 50);
 }
+// a compact checklist of the 15 main courses, above the cards: done / in progress / not started,
+// each one a button that opens that course. Locked courses show a padlock and no button.
+// No new storage: it reads the existing course keys (cbt-course-* / cbt-wc).
+function courseChecklistHTML(){
+  const main = COURSES.filter(c => c.kind !== 'extra');
+  let done = 0, prog = 0, fresh = 0;
+  const rows = main.map(c => {
+    const isDone = courseComplete(c.id), started = courseStarted(c.id), open = courseOpen(c.id);
+    if (isDone) done++; else if (started) prog++; else fresh++;
+    const mark = isDone ? '✓' : started ? '◐' : '○';
+    return open
+      ? `<button class="chip cchk" data-id="${c.id}">${mark} ${c.num}. ${c.name}</button>`
+      : `<span class="tklock">🔒 ${c.num}. ${c.name}</span>`;
+  }).join(' ');
+  return `<p class="rmeta">${done} of ${main.length} complete · ${prog} in progress · ${fresh} not started</p><p>${rows}</p>`;
+}
 function buildCourseList(){
   const kinds = [['skill', 'Skill courses', 'One skill at a time: watch, predict, then do it yourself.'], ['game', 'Game courses', 'Real table situations that need everything before them, with a mixed test at the end of each.'], ['extra', 'Extras', 'Open once you’ve finished Where the white goes.']];
-  let html = '';
+  let html = courseChecklistHTML();
   for (const [k, title, sub] of kinds){
     html += `<h3 class="rgroup">${title}</h3><p class="rmeta">${sub}</p><div class="cgrid">`;
     COURSES.filter(c => c.kind === k).forEach(c => {
@@ -9513,6 +9582,7 @@ function buildCourseList(){
   }
   const box = document.getElementById('courseList'); box.innerHTML = html;
   box.querySelectorAll('.cgo').forEach(b => b.onclick = () => wcStart(b.dataset.id));
+  box.querySelectorAll('.cchk').forEach(b => b.onclick = () => wcStart(b.dataset.id));
   box.querySelectorAll('.cskip').forEach(b => b.onclick = () => {
     if (!confirm('The courses are in order because each one builds on the ones before. Open this one anyway?')) return;
     const sv = cSaved(b.dataset.id); sv.started = true; cSave(b.dataset.id, sv); wcStart(b.dataset.id, 0);
@@ -12947,6 +13017,14 @@ function rvAct(k){
 syncLand();
 update(); resize();
 openMenu();
+// first visit only: open the How to play tour once. The flag is set straight away, so it can
+// never auto-start again even if the player quits the tour halfway. Returning players are never pestered.
+try {
+  if (!localStorage.getItem('cbt-htp')) {
+    localStorage.setItem('cbt-htp', '1');
+    setTimeout(htpStart, 600);
+  }
+} catch (e) {}
 portTick();
 setTimeout(pvGLLoad, 3000);
 })();
