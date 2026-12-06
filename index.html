@@ -408,6 +408,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .ltabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .ltabs button{padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--body);cursor:pointer}
 .ltabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lstart{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.lstartbtn{background:none;border:0;padding:0;font:600 14px var(--body);color:var(--accent);cursor:pointer;text-decoration:underline}
+.cfphotoex{margin:10px 0 2px}
+.cfphotoex svg{display:block;width:100%;max-width:340px;height:auto}
+.cfphotoex p{margin:6px 0 0;font-size:13px;color:var(--muted)}
 .lintro{margin:0;font-size:15px;color:var(--muted)}
 .lwatch{display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-bottom:6px}
 .lfull{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -1238,6 +1243,13 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
 .rvbtns button{flex:1 1 auto;min-height:40px}
 .rvwhy{border-color:var(--accent)!important;font-weight:700}
 .rvoff{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);cursor:pointer}
+.mmorehead{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;padding:2px 0;font:400 13px var(--body)}
+.mmorehead > span:first-child{display:flex;flex-direction:column;gap:3px}
+.mmorehead b{font:700 15px var(--display);letter-spacing:.02em;color:var(--ink)}
+.mmorehead span span{color:var(--muted);font-size:12px}
+.mmorehead[aria-expanded="true"] .mchev{transform:rotate(180deg)}
+.mmorehead:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.fbRemove{margin-left:auto;padding:2px 8px;min-height:0}
 </style>
 
 <div class="menu" id="menu" role="dialog" aria-label="Snooker Coach Pro menu">
@@ -1273,10 +1285,13 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
         <div class="mopt" id="mNamesBox" hidden><span class="mlabel">Players</span><div class="mnames"><input id="mName1" maxlength="16" placeholder="Player 1" aria-label="Player 1 name"><input id="mName2" maxlength="16" placeholder="Player 2" aria-label="Player 2 name"></div><span class="mhint">Pass the phone over when it’s the other player’s turn.</span></div>
         <div class="mopt" id="mLevelBox"><span class="mlabel">Opponent</span><div class="mseg" id="mLevel"></div><span class="mhint" id="mLevelHint"></span></div>
         <div class="mopt" id="mStyleBox"><span class="mlabel">Playing style</span><div class="mseg mseg2" id="mStyle"></div><span class="mhint" id="mStyleHint"></span></div>
+        <button class="mmorehead" id="mMoreToggle" aria-expanded="false"><span><b>More options</b><span>Reds, match length, break-off and how you see the table.</span></span><span class="mchev" aria-hidden="true">▾</span></button>
+        <div class="mplaybody" id="mMoreBody" hidden>
         <div class="mopt"><span class="mlabel">Reds</span><div class="mseg" id="mReds"></div></div>
         <div class="mopt"><span class="mlabel">Match</span><div class="mseg" id="mBest"></div></div>
         <div class="mopt"><span class="mlabel">Break-off</span><div class="mseg" id="mBreaker"></div></div>
         <div class="mopt"><span class="mlabel">How you see the table</span><div class="mseg" id="mView"></div><span class="mhint">Player’s eye: the 3D table from the television camera, so you see every ball. Tap a ball or Get down to go down on the cue for your shot; you’re back on the whole table the moment you play it. The 2D / 3D switch on the table changes it any time, and the game remembers what you chose.</span></div>
+        </div>
         <div class="mopt"><span class="mlabel">Aiming guide</span><div class="mseg" id="mGuide"></div><span class="mhint">Short line: the first few inches of the object ball's path, like the line you picture before you get down. You judge the rest. With a guide on, the computer raises its game to match: a little with the short line, more with full paths.</span></div>
         <div class="mactions"><button class="mgo" id="mStart">Start frame</button></div>
       </div>
@@ -1297,6 +1312,7 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
         <span class="mhint">Add your Anthropic API key to get a coach’s write-up of your stats in My game. It’s stored only on this phone. Everything else works without it.</span>
+        <span class="mhint">What is it? A key is like a password that lets this app ask Anthropic’s Claude to write the coach’s notes for you. You make one in Anthropic’s Console and add a little credit (from $5); each write-up then costs a few pence, and that credit lasts for many write-ups. No key, no charge — the rest of the app works exactly the same.</span>
         <input type="password" id="scpKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-width:0">
         <div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpSave">Save and test</button><button class="chip" id="scpClear">Remove key</button></div>
         <span class="mhint" id="scpStatus"></span>
@@ -1323,6 +1339,7 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
   <div class="learnin">
     <div class="learnhead"><h2>Learn snooker</h2><button class="chip" id="learnClose">Close</button></div>
     <div class="ltabs" id="learnTabs"><button data-t="rules">Rules</button><button data-t="tactics">Tactics</button><button data-t="history">History</button><button data-t="greats">Greats</button></div>
+    <p class="lstart"><b>Start here:</b> <button class="lstartbtn" data-lt="rules">1 · Rules</button> → <button class="lstartbtn" data-lt="tactics">2 · Tactics</button> → <button class="lstartbtn" id="lStartCourses">3 · Courses</button></p>
     <div id="learnBody"></div>
   </div>
 </div>
@@ -1495,6 +1512,7 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
 
   <section class="panel setup">
     <div class="setrow"><h2>Set up</h2><div class="chiprow" id="presets"></div><button class="chip addball photoopen" id="routinesOpen">Practice routines…</button><button class="chip addball photoopen" id="photoOpen">From a photo…</button></div>
+    <div class="setrow"><h2>Saved setups</h2><div class="chiprow"><input id="setupName" maxlength="30" placeholder="Name this setup" aria-label="Name for this setup" style="font:500 14px var(--body);padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-width:0;flex:1"><button class="chip addball" id="setupSave">Save this setup</button></div><div class="chiprow" id="setupList" style="margin-top:6px"></div></div>
     <div class="setrow"><h2>Add a ball</h2><div class="chiprow" id="addBalls"></div></div>
     <div class="setrow"><h2>Table speed</h2><div class="chiprow" id="speedBox"><button class="chip" data-s="fast">Fast</button><button class="chip" data-s="club">Club</button><button class="chip" data-s="slow">Slow</button></div><span class="hint" id="speedHint"></span></div>
     <div class="setrow"><h2>Rules</h2><label class="check"><input type="checkbox" id="rulesOn"> Play to the rules of snooker and keep score</label></div>
@@ -1528,6 +1546,7 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
     <div class="tkbox"><h3>Against the computer</h3><div id="gFrames"></div></div>
     <div class="tkbox"><h3>Highest breaks, everyone</h3><div id="gBoard"></div></div>
     <div class="tkbox"><h3>Trick shots</h3><div id="gTricks"></div></div>
+    <div class="tkbox"><h3>Coaching notes</h3><p class="rmeta">Things to work on — for your eyes only when you review your game.</p><textarea id="gNotes" rows="3" placeholder="e.g. Work on stun run-throughs; stop forcing the long reds" aria-label="Coaching notes" style="width:100%;box-sizing:border-box;font:500 14px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical"></textarea><p class="rmeta">Notes stay on this phone only — they aren’t shared, and clearing browser data loses them.</p></div>
   </section>
   <section class="panel routines" id="coursePanel" hidden>
     <div class="phead">
@@ -1542,7 +1561,7 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
       <h2>Trick shots</h2>
       <button class="chip" id="tricksMenu">Menu</button>
     </div>
-    <p class="pstep">Fifteen trick shots, from easiest to the grand finale. Three tries at each, with no guide lines. Stuck? Watch the computer play it, or tap “How do I play it?” for the idea, then the strike and pace, then exactly how.</p>
+    <p class="pstep">Seventeen trick shots, from easiest to the grand finale. Three tries at each, with no guide lines. Stuck? Watch the computer play it, or tap “How do I play it?” for the idea, then the strike and pace, then exactly how.</p>
     <div class="tkchal" id="tkChal"></div>
     <div class="tkstats">
       <div class="tkbox"><h3>Your stats</h3><div class="tknums" id="tkMine"></div></div>
@@ -1562,6 +1581,23 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
     </div>
     <p class="pstep" id="photoStep" aria-live="polite"></p>
     <div class="prow" id="photoPick"><span class="mbanner mph-photo cfbanner" aria-hidden="true"></span><ol class="cfhow" aria-label="How it works"><li><i>1</i><b>Snap</b>the whole table</li><li><i>2</i><b>Check</b>the balls I found</li><li><i>3</i><b>Play</b>the shot I coach</li></ol>
+      <div class="cfphotoex">
+        <svg viewBox="0 0 300 100" role="img" aria-label="Right: phone high above the baulk end, looking straight down the table. Wrong: phone low down at the side, looking across it.">
+          <text x="8" y="12" font-size="11" font-weight="700" fill="#1d7a46">✓ Right</text>
+          <rect x="8" y="18" width="130" height="62" rx="4" fill="#1d7a46" opacity="0.12" stroke="#1d7a46"/>
+          <circle cx="8" cy="18" r="2.5" fill="#1d7a46"/><circle cx="138" cy="18" r="2.5" fill="#1d7a46"/><circle cx="8" cy="80" r="2.5" fill="#1d7a46"/><circle cx="138" cy="80" r="2.5" fill="#1d7a46"/><circle cx="8" cy="49" r="2.5" fill="#1d7a46"/><circle cx="138" cy="49" r="2.5" fill="#1d7a46"/>
+          <circle cx="73" cy="34" r="3" fill="#1d7a46"/><circle cx="73" cy="64" r="3" fill="#1d7a46"/>
+          <rect x="66" y="86" width="14" height="8" rx="2" fill="#1d7a46"/>
+          <path d="M73 86 L24 24 M73 86 L122 24" stroke="#1d7a46" stroke-width="1" stroke-dasharray="3 2" fill="none"/>
+          <text x="162" y="12" font-size="11" font-weight="700" fill="#c4161c">✗ Wrong</text>
+          <rect x="162" y="18" width="130" height="62" rx="4" fill="#c4161c" opacity="0.10" stroke="#c4161c"/>
+          <circle cx="162" cy="18" r="2.5" fill="#c4161c"/><circle cx="292" cy="18" r="2.5" fill="#c4161c"/><circle cx="162" cy="80" r="2.5" fill="#c4161c"/><circle cx="292" cy="80" r="2.5" fill="#c4161c"/><circle cx="162" cy="49" r="2.5" fill="#c4161c"/><circle cx="292" cy="49" r="2.5" fill="#c4161c"/>
+          <circle cx="227" cy="34" r="3" fill="#c4161c"/><circle cx="227" cy="64" r="3" fill="#c4161c"/>
+          <rect x="295" y="45" width="5" height="14" rx="2" fill="#c4161c"/>
+          <path d="M295 52 L170 24 M295 52 L170 74" stroke="#c4161c" stroke-width="1" stroke-dasharray="3 2" fill="none"/>
+        </svg>
+        <p>Photos taken from higher up and more square-on are more accurate: stand at the baulk end, above the table, looking straight down it — not low down from the side.</p>
+      </div>
       <label class="filebtn primary"><input type="file" accept="image/*" capture="environment" id="photoCam"><svg class="cfico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take a photo<small>Stand at the baulk end, phone upright, whole table in view</small></label>
       <label class="filebtn"><input type="file" accept="image/*" id="photoFile"><svg class="cfico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Choose a photo<small>One you’ve already taken</small></label>
       <label class="filebtn cfvid"><input type="file" accept="video/*" id="cfVideo"><svg class="cfico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Review a video of a shot<small>Phone still, whole table in view: I’ll judge the result</small></label>
@@ -1826,14 +1862,31 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
 (() => {
 // ---- shared leaderboards (Firebase) ----
 // Paste your Firebase config here (Firebase console → your web app → firebaseConfig).
-// Until this is filled in, the shared boards stay local-only and the app says so.
+// Until every PASTE-… placeholder below has been replaced with a real value, the shared
+// boards stay local-only and the app says so.
 // The config is a public identifier, not a secret: the Firestore rules decide who can write.
+// HOW TO SET IT UP (owner only, once — Glen, this is your part):
+// 1. Create a free Firebase project at console.firebase.google.com, add a web app to it,
+//    and paste its config values into FIREBASE_CONFIG below (replacing every PASTE-… placeholder).
+// 2. In the Firebase console, enable Authentication → Sign-in method → Google, and create a
+//    Firestore database (production mode).
+// 3. Put your own Firebase user ID (UID) in FIREBASE_OWNER_UIDS below, and deploy
+//    firestore.rules from this repo (firebase deploy --only firestore:rules). Only that UID
+//    can remove a score from a board.
+// NOTE — scores are submitted from the player's own browser, so they can be faked: there is
+// no server checking a score in this pass. The security rules only stop one player writing
+// another player's document, and the owner can remove a suspicious score with the ✕ button.
 const FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  appId: ''
+  apiKey: 'PASTE-YOUR-API-KEY',
+  authDomain: 'PASTE-YOUR-PROJECT-ID.firebaseapp.com',
+  projectId: 'PASTE-YOUR-PROJECT-ID',
+  storageBucket: 'PASTE-YOUR-PROJECT-ID.appspot.com',
+  messagingSenderId: 'PASTE-YOUR-MESSAGING-SENDER-ID',
+  appId: 'PASTE-YOUR-APP-ID'
 };
+const FIREBASE_OWNER_UIDS = ['PASTE-OWNER-UID'];
+// One `configured` check for the whole file: false while any PASTE-… placeholder remains.
+const FIREBASE_CONFIGURED = !!FIREBASE_CONFIG.apiKey && !/PASTE-/.test(FIREBASE_CONFIG.apiKey) && !!FIREBASE_CONFIG.projectId && !/PASTE-/.test(FIREBASE_CONFIG.projectId);
 const FIREBASE_SDK_VERSION = '10.12.2';
 const L = 3.569, W = 1.778, R = 0.02625, G = 9.81;
 // Club-table values, checked against measured ranges (Dr Dave Alciatore's billiard physics tables; Loughborough
@@ -4259,7 +4312,7 @@ cv.addEventListener('pointerdown', e => {
     // the first touch sets the line roughly; sliding the finger then turns it slowly, for precise aim
     aimAt(px, py); drag = {aim:true, sx:px, sy:py, th0:aimNow().theta}; return;
   }
-  drag = {ball:best, sx:px, sy:py, moved:false};
+  drag = {ball:best, sx:px, sy:py, moved:false, ox:best.x, oy:best.y, pre:(!state.match && !state.trick && !state.wc) ? snapshot() : null};
   cv.style.cursor = 'grabbing'; draw();
 });
 // Sliding sideways across the line turns it by a small, fixed amount per pixel (about 1° for every 30 px),
@@ -4324,11 +4377,16 @@ cv.addEventListener('pointermove', e => {
 function endDrag(){
   if (!drag) return;
   if (drag.aim){ drag = null; state.aimPoint = null; draw(); return; }
+  const pre = drag.pre, ox = drag.ox, oy = drag.oy, ball = drag.ball;
+  let removed = false;
   if (state.dragOff){
+    removed = true;
     state.setup = state.setup.filter(b => b.id !== state.dragOff.id);
     if (state.target === state.dragOff.id) state.target = nearestRed(state.setup[0], state.setup);
     state.dragOff = null; schedule();
   } else if (!drag.moved && drag.ball.id !== 'cue'){ state.target = drag.ball.id; state.freeTheta = null; schedule(); }
+  // a dragged ball can be undone: keep the layout from before the drag, so Undo puts it back
+  if (pre && (removed || ball.x !== ox || ball.y !== oy)){ state.history.push(pre); if (state.history.length > 60) state.history.shift(); schedule(); }
   drag = null; cv.style.cursor = 'default';
 }
 document.getElementById('tzIn').onclick = () => { const c = state.setup[0]; zoomTableAt(tv.z*1.5, c ? X(c.x, c.y)*tv.z + tv.ox : cw/2, c ? Y(c.x, c.y)*tv.z + tv.oy : ch/2); };
@@ -4798,6 +4856,37 @@ for (const key in PRESETS){
   const b = document.createElement('button'); b.className = 'chip addball'; b.textContent = PRESETS[key].label; b.dataset.key = key;
   b.onclick = () => applyPreset(key); presetBox.appendChild(b);
 }
+/* ---------- saved setups: keep a favourite layout on this phone (localStorage cbt-setups) ---------- */
+const SETUPS_KEY = 'cbt-setups';
+function loadSetups(){ try { const v = JSON.parse(localStorage.getItem(SETUPS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function saveSetups(list){ try { localStorage.setItem(SETUPS_KEY, JSON.stringify(list)); } catch (e) {} }
+function renderSetups(){
+  const box = document.getElementById('setupList'); if (!box) return;
+  const list = loadSetups();
+  box.innerHTML = '';
+  if (!list.length){ box.innerHTML = '<span class="hint">No saved setups yet — set the balls out, name it and save it.</span>'; return; }
+  list.forEach((sv, i) => {
+    const b = document.createElement('button'); b.className = 'chip addball'; b.textContent = sv.name; b.onclick = () => loadSetup(sv);
+    const x = document.createElement('button'); x.className = 'chip addball'; x.textContent = '✕'; x.setAttribute('aria-label', 'Delete ' + sv.name); x.onclick = () => { const l = loadSetups(); l.splice(i, 1); saveSetups(l); renderSetups(); };
+    box.append(b, x);
+  });
+}
+function loadSetup(sv){
+  if (state.trick) endTricks();
+  state.replay = null; state.drill = null; document.getElementById('play').disabled = false;
+  state.preset = null; state.setup = (sv.setup || []).map(b => ({id:b.id, x:b.x, y:b.y})); state.mode = 'setup'; state.freeTheta = null; state.history = [];
+  state.target = nearestRed(state.setup[0], state.setup);
+  state.rules = false; document.getElementById('rulesOn').checked = false; state.game = null;
+  state.cut = 0; cutEl.value = 0;
+  refreshSetupPanel(); schedule();
+}
+document.getElementById('setupSave').onclick = () => {
+  const name = (document.getElementById('setupName').value || '').trim() || ('Setup ' + (loadSetups().length + 1));
+  const list = loadSetups();
+  list.push({name, at:Date.now(), setup:state.setup.map(b => ({id:b.id, x:b.x, y:b.y}))});
+  saveSetups(list); document.getElementById('setupName').value = ''; renderSetups();
+};
+renderSetups();
 const addBox = document.getElementById('addBalls');
 for (const kind of ['red', ...COLOURS]){
   const b = document.createElement('button'); b.className = 'chip addball'; b.dataset.kind = kind;
@@ -7212,6 +7301,7 @@ function renderMenu(){
   $m('mResumeTop').textContent = live ? 'Resume your frame' : sv ? savedLabel(sv).replace(/^▶\s*/, '') : '';
 }
 $m('mPlayToggle').onclick = () => { const b = $m('mPlayBody'), open = b.hidden; b.hidden = !open; $m('mPlayToggle').setAttribute('aria-expanded', String(open)); if (open) setTimeout(() => $m('mPlayToggle').scrollIntoView({block:'start', behavior:'smooth'}), 30); };
+$m('mMoreToggle').onclick = () => { const b = $m('mMoreBody'), open = b.hidden; b.hidden = !open; $m('mMoreToggle').setAttribute('aria-expanded', String(open)); };
 $m('mSound').onchange = e => { document.getElementById('sound').checked = e.target.checked; };
 function openMenu(view){ renderMenu(); menuView(typeof view === 'string' ? view : 'home'); menuEl.hidden = false; menuEl.classList.remove('leaving'); try { menuEl.scrollTop = 0; } catch (e) {} }
 function closeMenu(then){
@@ -7582,6 +7672,8 @@ function showLearn(tab){
   try { document.getElementById('learn').scrollTop = 0; } catch (e) {}
 }
 document.querySelectorAll('#learnTabs button').forEach(b => b.onclick = () => showLearn(b.dataset.t));
+document.querySelectorAll('.lstartbtn[data-lt]').forEach(b => b.onclick = () => showLearn(b.dataset.lt));
+document.getElementById('lStartCourses').onclick = () => { document.getElementById('learn').hidden = true; const go = () => { applyPreset('practice'); openCoursePanel(); }; if (!document.getElementById('menu').hidden) closeMenu(go); else go(); };
 document.getElementById('learnClose').onclick = () => { document.getElementById('learn').hidden = true; };
 document.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { const k = b.dataset.learn; if (k === 'rules' || k === 'strategy'){ closeMenu(() => tourStart(k)); } else openLearn(k); });
 
@@ -7628,6 +7720,7 @@ function beginTricks(mode, order){
 }
 const startChallenge = () => beginTricks('challenge', TRICK_ORDER.slice());
 const startTrickPractice = id => beginTricks('practice', [id]);
+const startTrickFree = id => beginTricks('free', [id]);
 function startTricks(){ openTrickPanel(); }
 function endTricks(){
   closePop(); closeTrickHint();
@@ -7646,22 +7739,24 @@ function openTrickPanel(){
 function trickStats(){ try { return Object.assign({runs:0, total:0, best:0, furthest:0, made:0, attempts:0}, JSON.parse(localStorage.getItem('cbt-trick-stats') || '{}')); } catch (e) { return {runs:0, total:0, best:0, furthest:0, made:0, attempts:0}; } }
 function saveTrickStats(st){ try { localStorage.setItem('cbt-trick-stats', JSON.stringify(st)); } catch (e) {} }
 function noteTrickAttempt(made){ const st = trickStats(); st.attempts++; if (made) st.made++; saveTrickStats(st); }
-// a challenge run has ended (game over or all ten): add it to your stats and to the shared board
+// a challenge run has ended (game over or all seventeen): add it to your stats and to the shared board
 function recordRun(score, furthest){
   const st = trickStats(); st.runs++; st.total += score; st.best = Math.max(st.best, score); st.furthest = Math.max(st.furthest, furthest); saveTrickStats(st);
   pushGlobal(score, furthest);
 }
 const GLB = {db:null, me:null, name:null, rows:[], ready:false, writing:false};
 const GM = {rows:[], ready:false, writing:false};
+const GB = {rows:[], ready:false}; // the shared 'breaks' board: one best break per player
 // ---- shared leaderboards on Firebase (see FIREBASE_CONFIG at the top of the script) ----
-// The Firebase SDKs load only when a config has been pasted in; until then both boards stay
+// The Firebase SDKs load only when a config has been pasted in; until then the boards stay
 // local-only. Scores are stored under the player's Google sign-in id, with the display name
 // on the doc — never the email address. Docs keep today's shapes, so the renders below
 // barely change: tricks/{uid} = {best, runs, total, furthest, at, name},
-// matches/{uid} = {<level>_<style>: {played, won, high, pts, opp}, at, name}.
+// matches/{uid} = {<level>_<style>: {played, won, high, pts, opp}, at, name},
+// breaks/{uid} = {uid, name, high, k, at} — one best break per player.
 function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Failed to load ' + src)); document.head.appendChild(s); }); }
 async function initSharedBoards(){
-  if (!FIREBASE_CONFIG.apiKey){ GLB.ready = true; GM.ready = true; renderGlobal(); return; }
+  if (!FIREBASE_CONFIGURED){ GLB.ready = true; GM.ready = true; GB.ready = true; renderGlobal(); return; }
   try {
     const base = 'https://www.gstatic.com/firebasejs/' + FIREBASE_SDK_VERSION + '/';
     await loadScript(base + 'firebase-app-compat.js');
@@ -7682,13 +7777,30 @@ async function initSharedBoards(){
       GM.rows = snap.docs.map(d => ({id:d.id, ...d.data()}));
       GM.ready = true; if (!$m('gamePanel').hidden) renderGame();
     }, () => { GM.ready = true; });
-  } catch (e) { GLB.ready = true; GM.ready = true; renderGlobal(); }
+    db.collection('breaks').onSnapshot(snap => {
+      GB.rows = snap.docs.map(d => ({id:d.id, ...d.data()})).filter(r => typeof r.high === 'number');
+      GB.ready = true; if (!$m('gamePanel').hidden) renderGame();
+    }, () => { GB.ready = true; });
+  } catch (e) { GLB.ready = true; GM.ready = true; GB.ready = true; renderGlobal(); }
 }
 function signInWithGoogle(){
-  if (!FIREBASE_CONFIG.apiKey || !window.firebase || !firebase.auth) return;
+  if (!FIREBASE_CONFIGURED || !window.firebase || !firebase.auth) return;
   firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(() => {});
 }
 initSharedBoards();
+// Owner removal: if the signed-in player is the owner, every board row gets a ✕ button
+// (confirm() first, then deletes that player's document from that collection).
+// Firestore rules enforce the same server-side, so this button is only a convenience.
+function fbIsOwner(){ try { return !!(GLB.me && FIREBASE_OWNER_UIDS.indexOf(GLB.me) >= 0); } catch (e) { return false; } }
+async function fbRemove(coll, uid){
+  if (!GLB.db || !fbIsOwner()) return;
+  try { if (confirm('Remove this score from the shared board?')) await GLB.db.collection(coll).doc(uid).delete(); } catch (e) {}
+}
+function fbRemoveBtn(coll, uid){
+  const b = document.createElement('button'); b.className = 'chip fbRemove'; b.type = 'button'; b.textContent = '✕';
+  b.title = 'Remove this score'; b.setAttribute('aria-label', 'Remove this score');
+  b.onclick = () => fbRemove(coll, uid); return b;
+}
 async function pushGlobal(score, furthest){
   if (!GLB.db || !GLB.me || GLB.writing) return;
   GLB.writing = true;
@@ -7707,7 +7819,7 @@ function renderMine(){
   const el = document.getElementById('tkMine'); if (!el) return;
   const st = trickStats(), avg = st.runs ? Math.round(st.total/st.runs) : 0, rate = st.attempts ? Math.round(100*st.made/st.attempts) : 0;
   el.innerHTML = st.runs || st.attempts
-    ? `<div><b>${st.runs}</b><span>challenge runs</span></div><div><b>${avg}</b><span>average score</span></div><div><b>${st.best}</b><span>best score</span></div><div><b>${st.furthest ? st.furthest + ' / 10' : '–'}</b><span>most tricks made in a run</span></div><div><b>${st.attempts ? rate + '%' : '–'}</b><span>shots made</span></div>`
+    ? `<div><b>${st.runs}</b><span>challenge runs</span></div><div><b>${avg}</b><span>average score</span></div><div><b>${st.best}</b><span>best score</span></div><div><b>${st.furthest ? st.furthest + ' / ' + TRICK_ORDER.length : '–'}</b><span>most tricks made in a run</span></div><div><b>${st.attempts ? rate + '%' : '–'}</b><span>shots made</span></div>`
     : '<p class="tklock" style="grid-column:1/-1">Play the challenge and your runs, average and best show here.</p>';
 }
 async function renderGlobal(){
@@ -7726,10 +7838,10 @@ async function renderGlobal(){
     const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = rows.indexOf(r) + 1;
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.id === GLB.me ? 'You' : (r.name || 'A player');
     const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = `${r.best} pts`;
-    li.append(rk, nm, sc); ol.append(li);
+    li.append(rk, nm, sc); if (fbIsOwner()) li.append(fbRemoveBtn('tricks', r.id)); ol.append(li);
   });
   // signed out with the boards live: offer Google sign-in so your runs join the board
-  if (FIREBASE_CONFIG.apiKey && !GLB.me){
+  if (FIREBASE_CONFIGURED && !GLB.me){
     const b = document.createElement('button'); b.className = 'chip'; b.textContent = 'Sign in with Google'; b.onclick = signInWithGoogle;
     el.appendChild(b);
   }
@@ -7737,7 +7849,7 @@ async function renderGlobal(){
 function buildTrickList(){
   renderMine(); renderGlobal();
   const made = trickMade(), best = trickBest(), reached = TRICK_FREE + made.filter(id => TRICK_ORDER.indexOf(id) >= TRICK_FREE).length;
-  document.getElementById('tkChal').innerHTML = `<p><b>The challenge:</b> all ${TRICK_ORDER.length} in order, easiest first, finishing with the grand finale. Miss one three times and the run ends. Make a trick in the challenge and it unlocks here for practice.${best ? ` <br>Your best: <b>${best} points</b>.` : ''}</p><button class="primary" id="tkChalGo">Start the challenge</button>`;
+  document.getElementById('tkChal').innerHTML = `<p><b>The challenge:</b> all ${TRICK_ORDER.length} in order, easiest first, finishing with the grand finale. Miss one three times and the run ends. Make a trick in the challenge and it unlocks here for practice. Or try any trick below just for fun — it doesn’t count towards your challenge score.${best ? ` <br>Your best: <b>${best} points</b>.` : ''}</p><button class="primary" id="tkChalGo">Start the challenge</button>`;
   let html = '<div class="rgrid">';
   TRICK_ORDER.forEach((id, n) => {
     const t = TRICKS.find(q => q.id === id); if (!t) return;
@@ -7746,11 +7858,12 @@ function buildTrickList(){
       <div class="rtext"><div class="rhead"><b><span class="tkstep">${n + 1}</span>${t.name}</b><span class="rlevel">${t.pts} pts</span></div>
       <p>${t.desc}</p>
       <p class="rmeta">${done ? '<span class="tkdone">✓ Made in the challenge</span>' : open ? 'Open to practise' : ''}</p>
-      ${open ? `<button class="chip rstart" data-id="${id}">Practise this</button>` : `<span class="tklock rstart">🔒 Make it in the challenge to unlock</span>`}</div></article>`;
+      ${open ? `<button class="chip rstart" data-id="${id}">Practise this</button>` : `<span class="tklock rstart">🔒 Make it in the challenge to unlock</span><button class="chip rfree" data-id="${id}">Try it for fun</button>`}</div></article>`;
   });
   html += '</div>';
   const box = document.getElementById('trickList'); box.innerHTML = html;
   box.querySelectorAll('button.rstart').forEach(b => b.onclick = () => startTrickPractice(b.dataset.id));
+  box.querySelectorAll('button.rfree').forEach(b => b.onclick = () => startTrickFree(b.dataset.id));
   document.getElementById('tkChalGo').onclick = startChallenge;
 }
 document.getElementById('tricksMenu').onclick = () => { document.getElementById('trickPanel').hidden = true; openMenu(); };
@@ -7826,12 +7939,17 @@ function trickFinish(){
     renderTrick(); requestAnimationFrame(draw); return;
   }
   const ok = t.goal(sim, t.setup);
-  noteTrickAttempt(ok);
-  const missN = ok ? 0 : (trickMisses()[t.id] || 0) + 1; setTrickMisses(t.id, missN);
-  if (!ok && (missN === HINT_AT || missN === HINT_FULL_AT)) setTimeout(() => { if (state.trick && trickNow() === t && state.trick.phase === 'try') showTrickHint(); }, 1700);
+  // trying a trick for fun counts for nothing: no stats, no unlocks, no hint tally
+  let missN = 0;
+  if (tr.mode !== 'free'){
+    noteTrickAttempt(ok);
+    missN = ok ? 0 : (trickMisses()[t.id] || 0) + 1; setTrickMisses(t.id, missN);
+    if (!ok && (missN === HINT_AT || missN === HINT_FULL_AT)) setTimeout(() => { if (state.trick && trickNow() === t && state.trick.phase === 'try') showTrickHint(); }, 1700);
+  }
   if (ok){
     tr.phase = 'made'; tr.made++;
     if (tr.mode === 'practice'){ tr.msg = `<b>Made it${tr.tries ? '' : ' first time'}!</b>`; }
+    else if (tr.mode === 'free'){ tr.msg = `<b>Made it${tr.tries ? '' : ' first time'}!</b> Just for fun — it doesn’t count towards your challenge score.`; }
     else {
       const pts = Math.round(t.pts*TRICK_FACTOR[tr.tries]);
       tr.score += pts;
@@ -7843,7 +7961,7 @@ function trickFinish(){
     const lastOne = tr.mode === 'challenge' && tr.i >= tr.order.length - 1;
     applause();
     if (!lastOne) showPop('win', {icon:'👏', title:tr.tries ? 'Well done!' : 'First time!', pun:pickOne(WIN_PUNS),
-      sub: tr.mode === 'practice' ? 'Setting it up again…' : `Next: ${TRICKS.find(q => q.id === tr.order[tr.i + 1]).name}`,
+      sub: (tr.mode === 'practice' || tr.mode === 'free') ? 'Setting it up again…' : `Next: ${TRICKS.find(q => q.id === tr.order[tr.i + 1]).name}`,
       pts: tr.mode === 'challenge' ? `+${Math.round(t.pts*TRICK_FACTOR[tr.tries])} points` : '',
       auto: 2600, then: () => { if (state.trick && state.trick.phase === 'made') nextTrick(); }});
     else setTimeout(() => { if (state.trick && state.trick.phase === 'made') nextTrick(); }, 400);
@@ -7869,11 +7987,11 @@ function trickFinish(){
 function nextTrick(){
   const tr = state.trick; if (!tr) return;
   tr.i++;
-  if (tr.mode === 'practice'){ tr.i = 0; loadTrick(); return; }
+  if (tr.mode === 'practice' || tr.mode === 'free'){ tr.i = 0; loadTrick(); return; }
   if (tr.i >= tr.order.length){
     tr.i = tr.order.length - 1; tr.phase = 'over'; tr.msg = `<b>All ${tr.order.length} made: ${tr.score} points!</b> Your best: ${tr.best}.`; renderTrick();
     applause(); recordRun(tr.score, tr.order.length);
-    showPop('champ', {icon:'🏆', title:'Champion!', pun:'All ten made. That’s a maximum.', sub:runSummary(tr.score), pts:`${tr.score} points`,
+    showPop('champ', {icon:'🏆', title:'Champion!', pun:`All ${tr.order.length} made. That’s a maximum.`, sub:runSummary(tr.score), pts:`${tr.score} points`,
       buttons:[{label:'Play again', go:true, go_fn:startChallenge}, {label:'All trick shots', go_fn:openTrickPanel}, {label:'Menu', go_fn:() => { endTricks(); applyPreset('practice'); openMenu(); }}]});
     return;
   }
@@ -7958,21 +8076,21 @@ function showPop(kind, {icon, title, pun, sub, pts, auto, then, buttons}){
 }
 function renderTrick(){
   const bar = document.getElementById('trickBar'), tr = state.trick; bar.hidden = !tr; if (!tr) return;
-  const t = trickNow(), $t = id => document.getElementById(id), over = tr.phase === 'over', prac = tr.mode === 'practice';
+  const t = trickNow(), $t = id => document.getElementById(id), over = tr.phase === 'over', prac = tr.mode === 'practice', free = tr.mode === 'free';
   const n = TRICK_ORDER.indexOf(t.id) + 1;
   $t('tkName').textContent = `${n}. ${t.name}`;
-  bar.querySelector('.rlevel').textContent = prac ? 'Practice' : 'Trick shot challenge';
-  bar.querySelector('.sbrow').hidden = prac;
+  bar.querySelector('.rlevel').textContent = free ? 'Try it for fun' : prac ? 'Practice' : 'Trick shot challenge';
+  bar.querySelector('.sbrow').hidden = prac || free;
   $t('tkProg').textContent = `${tr.i + 1} of ${tr.order.length}`;
   $t('tkScore').textContent = tr.score; $t('tkBest').textContent = tr.best;
-  $t('tkWorth').textContent = over || prac ? `Try ${Math.min(tr.tries + 1, TRICK_TRIES)} of ${TRICK_TRIES}` : `${t.pts} points (${Math.round(t.pts*0.6)} on the second try, ${Math.round(t.pts*0.3)} on the third). Three misses ends the run.`;
+  $t('tkWorth').textContent = over || prac || free ? `Try ${Math.min(tr.tries + 1, TRICK_TRIES)} of ${TRICK_TRIES}` : `${t.pts} points (${Math.round(t.pts*0.6)} on the second try, ${Math.round(t.pts*0.3)} on the third). Three misses ends the run.`;
   if (over) $t('tkWorth').textContent = '';
   $t('tkDesc').innerHTML = over ? '' : t.desc;
   $t('tkMsg').innerHTML = tr.msg || (tr.phase === 'try' && !tr.tries ? 'Your go: take the shot whenever you’re ready, or watch the computer play it first.' : '');
   $t('tkWatch').hidden = !(tr.phase === 'intro' || tr.phase === 'try');
   $t('tkWatch').textContent = tr.watched ? 'Watch it again' : 'Watch the computer';
-  $t('tkNext').hidden = prac ? !(tr.phase === 'made' || tr.phase === 'failed') : !(tr.phase === 'made');
-  $t('tkNext').textContent = prac ? 'Try it again' : 'Next trick';
+  $t('tkNext').hidden = (prac || free) ? !(tr.phase === 'made' || tr.phase === 'failed') : !(tr.phase === 'made');
+  $t('tkNext').textContent = (prac || free) ? 'Try it again' : 'Next trick';
   $t('tkAgain').hidden = !over; $t('tkAgain').textContent = 'Play the challenge again';
   $t('tkHintBtn').hidden = over || !(tr.phase === 'try' || tr.phase === 'failed' || tr.phase === 'made');
   $t('tkHintBtn').textContent = (tr.hintLvl || 0) ? '💡 More help' : '💡 How do I play it?';
@@ -8254,10 +8372,11 @@ function recordFrame(win){
       localStorage.setItem('cbt-hist', JSON.stringify(h.slice(-200))); localStorage.removeItem('cbt-fbase');
     } catch (e) {}
     pushMatchGlobal(key, win === 'you', g.high || 0, g.score, g.opp);
+    pushBreakGlobal(g.high || 0, key);
     maybeOfferAnalysis();
   } catch (e) {}
 }
-// the shared matches board subscribes in initSharedBoards() above (GM is declared next to GLB).
+// the shared matches board subscribes in initSharedBoards() above (GM and GB are declared next to GLB).
 async function pushMatchGlobal(key, won, high, pts, opp){
   const db = GLB.db, me = GLB.me; if (!db || !me || GM.writing) return;
   GM.writing = true;
@@ -8265,6 +8384,16 @@ async function pushMatchGlobal(key, won, high, pts, opp){
     const ref = db.doc('matches/' + me), cur = (await ref.get()).data() || {}, k = cur[key] || {played:0, won:0, high:0, pts:0, opp:0};
     await ref.set({...cur, [key]: {played:k.played + 1, won:k.won + (won ? 1 : 0), high:Math.max(k.high, high), pts:k.pts + pts, opp:k.opp + opp}, at:Date.now(), name:GLB.name || 'A player'});
   } catch (e) {} finally { GM.writing = false; }
+}
+// Best break, best only: only written when this break beats the stored best.
+// NOTE: scores are submitted from the player's browser and can be faked.
+async function pushBreakGlobal(high, k){
+  if (!GLB.db || !GLB.me || !high) return;
+  try {
+    const ref = GLB.db.doc('breaks/' + GLB.me), cur = (await ref.get()).data() || {};
+    if (high <= (cur.high || 0)) return;
+    await ref.set({uid:GLB.me, name:GLB.name || 'A player', high, k:k || '', at:Date.now()});
+  } catch (e) {}
 }
 function totalFrames(){ return Object.values(frameStats()).reduce((n, r) => n + r.played, 0); }
 function maybeOfferAnalysis(){
@@ -8338,11 +8467,11 @@ function openGame(analyse){
 }
 function renderGame(analyse){
   const fs = frameStats(), keys = Object.keys(fs).sort((a, b) => Object.keys(LEVELS).indexOf(a.split('_')[0]) - Object.keys(LEVELS).indexOf(b.split('_')[0]));
-  // everyone, by level and style
-  const all = {}; let topBreaks = [];
-  GM.rows.forEach(row => Object.entries(row).forEach(([k, r]) => { if (!r || typeof r.played !== 'number') return; const a = all[k] || (all[k] = {played:0, won:0}); a.played += r.played; a.won += r.won; topBreaks.push({id:row.id, high:r.high, k, name:row.name}); }));
-  const bestBy = {}; topBreaks.forEach(t => { if (!bestBy[t.id] || t.high > bestBy[t.id].high) bestBy[t.id] = t; });
-  topBreaks = Object.values(bestBy).filter(t => t.high > 0).sort((a, b) => b.high - a.high);
+  // everyone, by level and style (shared 'matches' board; empty until Firebase is set up)
+  const all = {};
+  GM.rows.forEach(row => Object.entries(row).forEach(([k, r]) => { if (!r || typeof r.played !== 'number') return; const a = all[k] || (all[k] = {played:0, won:0}); a.played += r.played; a.won += r.won; }));
+  // highest breaks come from the shared 'breaks' board: one best break per player
+  const topBreaks = GB.rows.filter(b => typeof b.high === 'number' && b.high > 0).sort((a, b) => b.high - a.high).map(b => ({id:b.id, high:b.high, k:b.k || '', name:b.name}));
   const label = k => { const [lv, st] = k.split('_'); return (LEVELS[lv] ? LEVELS[lv].name : lv) + (st && st !== 'balanced' ? ' · ' + STYLES[st].name : ''); };
   const rows = keys.map(k => { const r = fs[k], e = all[k];
     return `<tr><td>${label(k)}</td><td style="white-space:nowrap">${r.won}/${r.played}</td><td><b>${pct(r.won, r.played)}%</b></td><td>${r.high}</td><td>${e && e.played ? pct(e.won, e.played) + '%' : '–'}</td></tr>`; }).join('');
@@ -8350,13 +8479,18 @@ function renderGame(analyse){
   $m('gFrames').innerHTML = keys.length
     ? `<div class="gtable"><table><thead><tr><th>Opponent</th><th>Won</th><th>Win %</th><th>Best break</th><th>Everyone</th></tr></thead><tbody>${rows}</tbody></table></div>`
     : '<p class="tklock">Play a frame against the computer and your results show here, by level and playing style.</p>';
-  if (keys.length) $m('gFrames').insertAdjacentHTML('beforeend', '<p class="rmeta">“Everyone” is the win rate of all players against that opponent.</p>');
+  if (keys.length) $m('gFrames').insertAdjacentHTML('beforeend', (FIREBASE_CONFIGURED && GLB.db) ? '<p class="rmeta">“Everyone” is the win rate of all players against that opponent.</p>' : '<p class="rmeta">“Everyone” needs the shared board — it shows once the owner sets up Firebase (see the note under Highest breaks).</p>');
   $m('gShots').innerHTML = dashHTML(p, label);
   $m('gTricks').innerHTML = t.runs ? `<div class="tknums"><div><b>${t.runs}</b><span>challenge runs</span></div><div><b>${Math.round(t.total/t.runs)}</b><span>average score</span></div><div><b>${t.best}</b><span>best score</span></div><div><b>${t.furthest}/10</b><span>most tricks in a run</span></div></div>` : '<p class="tklock">No trick shot challenge runs yet.</p>';
   // the shared board of highest breaks against the computer
   const gb = $m('gBoard');
-  if (!GLB.db) gb.innerHTML = '<p class="tklock">Shared boards are coming — your own scores are saved on this phone.</p>';
-  else if (!topBreaks.length) gb.innerHTML = '<p class="tklock">No frames on the board yet.</p>';
+  if (!FIREBASE_CONFIGURED || !GLB.db){
+    // No shared board: show the player's own best breaks on this phone.
+    const mine = gBreaks();
+    gb.innerHTML = '<p class="tklock">Shared boards need the owner’s Firebase setup — only your best breaks on this phone are shown.</p>'
+      + (mine.length ? '<ol class="tkboard">' + mine.map((b, i) => `<li class="me"><span class="rk">${i + 1}</span><span class="nm">You${b.k ? ' · v ' + label(b.k) : ''}</span><span class="sc">${b.n}</span></li>`).join('') + '</ol>'
+        : '<p class="tklock">Your best breaks (8 or more) show here.</p>');
+  } else if (!topBreaks.length) gb.innerHTML = '<p class="tklock">No frames on the board yet.</p>';
   else {
     const mine = topBreaks.findIndex(x => x.id === GLB.me), show = topBreaks.slice(0, 5); if (mine >= 5) show.push(topBreaks[mine]);
     gb.innerHTML = `<p class="tkrank">${mine >= 0 ? `Your highest break puts you <b>#${mine + 1}</b> of ${topBreaks.length}.` : `${topBreaks.length} player${topBreaks.length > 1 ? 's' : ''} on the board.`}</p><ol class="tkboard"></ol>`;
@@ -8366,10 +8500,10 @@ function renderGame(analyse){
       const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = topBreaks.indexOf(x) + 1;
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = (x.id === GLB.me ? 'You' : (x.name || 'A player')) + ' · v ' + label(x.k);
       const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = x.high;
-      li.append(rk, nm, sc); ol.append(li);
+      li.append(rk, nm, sc); if (fbIsOwner()) li.append(fbRemoveBtn('breaks', x.id)); ol.append(li);
     });
     // signed out with the boards live: offer Google sign-in so your frames join the board
-    if (FIREBASE_CONFIG.apiKey && !GLB.me){
+    if (FIREBASE_CONFIGURED && !GLB.me){
       const b = document.createElement('button'); b.className = 'chip'; b.textContent = 'Sign in with Google'; b.onclick = signInWithGoogle;
       gb.appendChild(b);
     }
@@ -8473,6 +8607,12 @@ function exportStats(){
 }
 $m('gameExport').onclick = exportStats;
 $m('gAnalyse').onclick = () => runAnalysis();
+// coaching notes on My game: saved on this phone only, as you type (localStorage cbt-notes)
+const gNotesEl = $m('gNotes');
+if (gNotesEl){
+  try { gNotesEl.value = localStorage.getItem('cbt-notes') || ''; } catch (e) {}
+  gNotesEl.addEventListener('input', () => { try { localStorage.setItem('cbt-notes', gNotesEl.value); } catch (e) {} });
+}
 
 
 /* ---------- guided tours: the rules, and strategy ----------
