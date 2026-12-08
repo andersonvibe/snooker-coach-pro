@@ -5710,8 +5710,10 @@ window.addEventListener('resize', () => { if (!pPanel.hidden && photo.src){ size
 
 
 /* ---------- practice routines ----------
-   Ten routines, one skill each: straight cueing, angles, long pots, doubles, laying and escaping snookers,
-   the shot to nothing, and break-building (red-black, colours, the line-up). Levels follow the Cuestars
+   Sixteen routines, one skill each: straight cueing, angles, long pots, doubles, laying and escaping snookers,
+   the shot to nothing, and break-building (red-black, colours, the line-up), plus five from John Astley:
+   big colours off the spot, long pots by the black, the line-up with cushion rules, reds round the black,
+   and safety off the pack. Levels follow the Cuestars
    Practice Challenge (Bronze, Silver, Gold) used in UK junior coaching. Two kinds:
    "stations" set up one shot at a time and score each shot; "visit" routines are one continuous break from a
    fixed layout, with the cue ball placed for the first shot only. */
@@ -5846,6 +5848,15 @@ const ROUTINES = [
      const c = cueForCut(SPOTS.pink, pk, ang, 0.55, spotted(['black']));
      return {balls:[{id:'cue', x:c[0], y:c[1]}, ...spotted(['pink', 'black'])], target:'pink', pocket:pk}; },
    layout(){ return this.station(2).balls; }},
+  {id:'coloursOffSpot', pace:1.8, group:'Cue action and potting', name:'Big colours off the spot', level:'Silver', kind:'stations', n:12, target:12,
+   goal:'Black, pink and blue on their spots. Pot the colour into a top corner, dead straight first, then from a wider angle each time: the cue ball moves to a new angle after every pot.',
+   why:'The big colours are where the points are, and most of them are potted off their spots. Starting dead straight and working out to a quarter-ball cut teaches you the contact point for each angle, so you stop guessing at the black and pink in a match.',
+   scoring:'1 point per colour potted. Twelve shots: each colour straight on, then three-quarter ball, half ball and quarter ball.',
+   station(i){ const col = ['black','pink','blue'][i % 3], ang = [0, 15, 30, 45][Math.floor(i / 3)]*Math.PI/180;
+     const pk = pocketNamed(Math.floor(i / 3) % 2 ? 'left-hand top pocket' : 'right-hand top pocket');
+     const c = cueForCut(SPOTS[col], pk, ang, 0.55);
+     return {balls:[{id:'cue', x:c[0], y:c[1]}, ...spotted([col])], target:col, pocket:pk}; },
+   layout(){ return this.station(0).balls; }},
   {id:'longPots', pace:2.4, group:'Cue action and potting', name:'Long pots: reds and the pink', level:'Silver · Gold', kind:'stations', n:10, target:10,
    goal:'Five long reds from the D into the top corners, moving a little wider each time, then five long pinks from the D.',
    why:'Long pots win frames: they let you in when your opponent thinks they’re safe. They’re mostly about a straight, unhurried cue action and trusting your line. Ten in a row from the D is a good, honest test of your stroke under a bit of pressure.',
@@ -5858,6 +5869,17 @@ const ROUTINES = [
      const dpt = [BAULK_X - 0.1, W/2 + (k % 2 ? 0.14 : -0.14)], f = 0.6 + 0.05*k, p = [dpt[0] + (px - dpt[0])*f, dpt[1] + (py - dpt[1])*f + (k - 2)*0.03];
      const others = [...spotted(['yellow','green','brown','black']), {id:'pink', x:p[0], y:p[1]}], c = bestInD(p, pk, others) || D_SPOT;
      return {balls:[{id:'cue', x:c[0], y:c[1]}, ...others], target:'pink', pocket:pk}; },
+   layout(){ return this.station(0).balls; }},
+  {id:'longReds', pace:2.4, group:'Cue action and potting', name:'Long pots: reds by the black', level:'Silver · Gold', kind:'stations', n:6, target:6,
+   goal:'Three reds sitting out by the black spot, the cue ball at the baulk end in the middle of the table. Start with an outside red and stun it round the back of the black; then the cue ball goes back in the same place and you try the next red. Two goes at each red.',
+   why:'At the start of a frame this is the shot that gets you in: a long red by the black, played with a stun so the white ends up round the back of the black and on it. Practising it from the same cue-ball spot every time teaches you the pace and the thin contact it needs.',
+   scoring:'1 point per red potted. Six shots: two goes at each of the three reds.',
+   redPts(){ return [[3.12, 0.729], [3.18, 0.889], [3.12, 1.049]]; },
+   // the middle red's pot is only findable with a hard screw, so this routine uses the wider strike search
+   judge(sim, st){ return stationJudge(sim, st); },
+   station(i){ const k = [0, 1, 2, 0, 1, 2][i], rp = this.redPts()[k];
+     const balls = [{id:'cue', x:BAULK_X - 0.12, y:W/2}, ...spotted(['black']), ...redsFrom(this.redPts())];
+     return {balls, target:'red'+(k+1), pocket:topPocketFor(rp[1])}; },
    layout(){ return this.station(0).balls; }},
   // ----- cushions
   {id:'doubles', pace:2.9, group:'Doubles', name:'Doubles across the table', level:'Silver · Gold', kind:'stations', n:10, target:20,
@@ -5933,12 +5955,45 @@ const ROUTINES = [
      return {pts:0, msg: red.pocket ? 'The red went in the wrong pocket.' : 'Missed, and not safe.'};
    },
    layout(){ return [{id:'cue', x:D_SPOT[0], y:D_SPOT[1]}, ...spotted(COLOURS), ...redsFrom([...this.reds(0).pts, ...this.reds(1).pts])]; }},
+  {id:'packSafety', pace:3.0, group:'Safety', name:'Safety: thin off the pack', level:'Silver · Gold', kind:'stations', n:6, target:12,
+   goal:'Six reds in a row, like the edge of a pack, with the pink and black behind them. From the baulk end, catch a red thin and get the cue ball back into baulk, without leaving the red on over a pocket. Work through each red the same way, outside in.',
+   why:'Most safeties are played off the edge of the pack, and the good ones have two parts: the thin contact, so the red barely moves and stays safe, and the white coming all the way back to baulk. This drills both at once, and it punishes a thick hit: the red runs away and leaves a pot.',
+   scoring:'2 points: thin hit, white back in baulk, and the red left with no pot better than 1 in 4. 1 point: white back in baulk, but the red is still on.',
+   redPts(){ const pts = []; for (let k = 0; k < 6; k++) pts.push([2.45, W/2 + (k - 2.5)*0.11]); return pts; },
+   order:[0, 5, 1, 4, 2, 3],
+   station(i){ const k = this.order[i], rp = this.redPts()[k];
+     const balls = [{id:'cue', x:BAULK_X - 0.12, y:W/2}, ...spotted(['pink', 'black']), ...redsFrom(this.redPts())];
+     return {balls, target:'red'+(k+1), pocket:null, red0:rp}; },
+   judge(sim, st){
+     const v = judge(sim, {on:ON_RED});
+     if (v.foul) return {pts:0, msg:'Foul: ' + v.msg.replace(/<[^>]+>/g, '').replace(/^Foul: /, '').replace(/ \d+ points to your opponent\./, '') + ' No score.'};
+     const cue = sim.bs[0], red = sim.bs.find(b => b.id === st.target);
+     if (cue.pocket) return {pts:0, msg:'In-off: no score.'};
+     if (sim.bs.some(b => b.id !== 'cue' && b.pocket)) return {pts:0, msg:'A red went in — this routine is about leaving them safe, not potting one.'};
+     if (sim.info.firstHit !== st.target){
+       if (!sim.info.firstHit) return {pts:0, msg:'The cue ball didn’t hit anything.'};
+       if (kindOf(sim.info.firstHit) === 'red') return {pts:0, msg:'You caught the wrong red first — work through them in order.'};
+       return {pts:0, msg:`You hit the ${kindOf(sim.info.firstHit)} first, not a red.`};
+     }
+     if (!(cue.on && cue.x < BAULK_X - R)) return {pts:0, msg:'The white didn’t get back into baulk.'};
+     const after = sim.bs.filter(b => b.on).map(b => ({id:b.id, x:b.x, y:b.y}));
+     const lv = oppLeave(after, {on:ON_RED}), moved = Math.round(Math.hypot(red.x - st.red0[0], red.y - st.red0[1])*100);
+     return lv.P < 0.25 ? {pts:2, msg:`Thin hit, white back in baulk, and the red only moved ${moved} cm — their best pot is ${Math.round(lv.P*100)}%: 2 points.`}
+                        : {pts:1, msg:`White back in baulk, but the red is still on (about ${Math.round(lv.P*100)}% for them): 1 point. Catch it thinner so it stays by the pack.`};
+   },
+   layout(){ return this.station(0).balls; }},
   // ----- break-building
   {id:'redBlack', group:'Break-building', name:'Red-black 120', level:'Silver', kind:'visit', target:120, game:{on:ON_RED, onlyColour:'black', respotAll:true},
    goal:'One red halfway between the pink and black spots, another between the black and the top cushion. Pot red, black, red, black: each red goes back after it’s potted, until fifteen reds and fifteen blacks are down.',
    why:'Big breaks are built around the black. This drills the small, precise cue-ball movements (a touch of stun, a little screw, a soft follow) that keep you on the right side of the black time after time. It’s how the pros practise rhythm.',
    scoring:'1 per red and 7 per black. Your visit ends when you miss.',
    redSpots(){ return [[(SPOTS.pink[0]+SPOTS.black[0])/2, W/2], [(SPOTS.black[0]+L)/2, W/2]]; },
+   layout(){ return [...spotted(['black']), ...redsFrom(this.redSpots())]; }},
+  {id:'redsRoundBlack', group:'Break-building', name:'Break building: reds round the black', level:'Silver', kind:'visit', target:120, game:{on:ON_RED, onlyColour:'black', respotAll:true},
+   goal:'A red either side of the black. Play small stun shots to steer onto the black: pot a red, then the black, and the red goes back on its place. Keep going and see how big a break you can make.',
+   why:'Big breaks are built on small cue-ball movements round the black. With a red either side of it you always have a red to come back to, so the drill is pure position play: stun, a touch of screw, a soft follow, and the white never far from the black.',
+   scoring:'1 per red and 7 per black. Your visit ends when you miss.',
+   redSpots(){ return [[SPOTS.black[0] - 0.145, W/2 - 0.16], [SPOTS.black[0] - 0.145, W/2 + 0.16]]; },
    layout(){ return [...spotted(['black']), ...redsFrom(this.redSpots())]; }},
   {id:'colours', group:'Break-building', name:'Clearing the colours', level:'Bronze · Silver', kind:'visit', target:27, game:{on:ON_SEQ},
    goal:'Colours on their spots, with the cue ball placed for the yellow. Clear them in order: yellow, green, brown, blue, pink, black.',
@@ -5949,8 +6004,46 @@ const ROUTINES = [
    goal:'The classic professional routine: colours on their spots and all fifteen reds in a line between the blue and the black. Clear the table.',
    why:'The line-up is the professional’s daily routine because it’s a whole break in miniature. You choose which red to take, which colour goes with it, and which side of the ball to finish, over and over, while the pressure builds as the score climbs.',
    scoring:'Full points for every ball potted. Your visit ends when you miss.',
-   layout(){ return [...spotted(COLOURS), ...redsFrom(centreLine(15))]; }}
+   layout(){ return [...spotted(COLOURS), ...redsFrom(centreLine(15))]; }},
+  {id:'lineUpVariants', group:'Break-building', name:'The line-up: no cushion, then off a cushion', level:'Gold', kind:'stations', n:8, target:16,
+   goal:'The classic line-up: colours on their spots and eight reds in a line between the blue and the black (the two beside the pink are left out — the pink stands in the way of their pots into the corners). Pot the reds in order, keeping the cue ball travelling as little as possible. The first four shots must not touch a cushion; the last four must use a cushion on every shot.',
+   why:'The line-up is the professional’s daily routine because it’s a whole break in miniature. The no-cushion half teaches you to kill the white with stun and screw; the cushion half teaches you to use the cushions for position instead of fearing them. Both halves are about the same thing: the white going no further than it has to.',
+   scoring:'1 point for the pot, 2 if you also meet the cushion rule for that half: no cushion on shots 1–4, a cushion on every shot 5–8.',
+   lineReds(){ const segs = [[SPOTS.blue[0] + 0.16, SPOTS.pink[0] - 0.07], [SPOTS.pink[0] + 0.07, SPOTS.black[0] - 0.07]];
+     const lens = segs.map(s => s[1] - s[0]), total = lens[0] + lens[1];
+     let n1 = Math.round(10*lens[0]/total); const n2 = 10 - n1;
+     const pts = [];
+     for (const [[a, b], k] of [[segs[0], n1], [segs[1], n2]]) for (let i = 0; i < k; i++) pts.push([k === 1 ? (a + b)/2 : a + (b - a)*i/(k - 1), W/2]);
+     return pts.filter((p, i) => i !== 5 && i !== 6); },
+   station(i){ const reds = this.lineReds(), rp = reds[i], tid = 'red'+(i+1);
+     const all = [...spotted(COLOURS), ...redsFrom(reds)];
+     const others = all.filter(b => !(b.x === rp[0] && b.y === rp[1]));
+     let pick = null;
+     for (const pk of [pocketNamed('right-hand top pocket'), pocketNamed('left-hand top pocket')]){
+       const c = cueForCut(rp, pk, 12*Math.PI/180, 0.4, others);
+       const balls = [{id:'cue', x:c[0], y:c[1]}, ...all];
+       const pc = potChance(balls[0], balls.find(b => b.id === tid), pk, balls);
+       if (pc && (!pick || pc.P > pick.pc.P)) pick = {pk, balls, pc};
+     }
+     const p = pick || {pk: pocketNamed('right-hand top pocket'), balls: [{id:'cue', x:D_SPOT[0], y:D_SPOT[1]}, ...all]};
+     return {balls: p.balls, target: tid, pocket: p.pk, variant: i < 4 ? 'plain' : 'cushion'}; },
+   judge(sim, st){
+     const r = stationJudge(sim, st); if (!r.pts) return r;
+     const after = Math.round(sim.info.cueAfter*100);
+     if (st.variant === 'plain'){
+       const clean = (sim.info.cueCush || 0) === 0 && (sim.info.firstCush || 0) === 0;
+       return clean ? {pts:2, msg:`Potted, no cushion, and the white only ran on ${after} cm after contact: 2 points.`}
+                    : {pts:1, msg:'Potted, but the white touched a cushion: 1 point. Keep it off the cushions in this half.'};
+     }
+     const off = (sim.info.cueCush || 0) >= 1 && (sim.info.firstCush || 0) === 0;
+     return off ? {pts:2, msg:`Potted, and the white went off a cushion as asked (${after} cm after contact): 2 points.`}
+                : {pts:1, msg:'Potted, but the white never touched a cushion: 1 point. Use a cushion for position in this half.'};
+   },
+   layout(){ return this.station(0).balls; }}
 ];
+
+/* red-black visits: reds go back on their spots after they're potted, fifteen reds and fifteen blacks */
+function isRedBlackVisit(def){ return def.id === 'redBlack' || def.id === 'redsRoundBlack'; }
 
 /* the routine in progress */
 function drillGame(){
@@ -5986,7 +6079,7 @@ function loadStation(){
 }
 function loadVisit(){
   const d = state.drill, def = d.def;
-  d.game = {...def.game, brk:0, lastColour:null, redsToPot: def.id === 'redBlack' ? 15 : null};
+  d.game = {...def.game, brk:0, lastColour:null, redsToPot: isRedBlackVisit(def) ? 15 : null};
   d.score = 0; d.done = false; d.attempts++;
   const balls = def.layout().map(b => ({...b}));
   const [cx, cy] = placeFirstCue(balls, d.game, def.inD);
@@ -6013,7 +6106,7 @@ function drillPreview(sim){
   if (d.def.kind === 'stations'){ const r = (d.def.judge || stationJudge)(sim, d.st); return tag + (r.pts ? `<b>Scores ${r.pts}.</b> ` : '<b>No score.</b> ') + r.msg; }
   const v = judge(sim, d.game);
   if (v.foul) return tag + v.msg.replace(/<b>\d+ points<\/b> to your opponent\./, '') + ' This would end your visit.';
-  if (v.points) return tag + `<b>+${v.points}.</b> ` + (d.def.id === 'redBlack' ? (d.game.on === ON_RED ? 'Then the black.' : 'Then a red.') : '');
+  if (v.points) return tag + `<b>+${v.points}.</b> ` + (isRedBlackVisit(d.def) ? (d.game.on === ON_RED ? 'Then the black.' : 'Then a red.') : '');
   return tag + 'Nothing goes in, so this would end your visit.';
 }
 function drillFinish(){
@@ -6032,7 +6125,7 @@ function drillFinish(){
   d.score += v.points;
   if (g.on === ON_COLOUR) g.lastColour = v.nominated;
   let next = nextPositions(sim, v.respot);
-  if (def.id === 'redBlack'){
+  if (isRedBlackVisit(def)){
     if (g.on === ON_RED) g.redsToPot -= v.points;
     // put potted reds back on their places while there are reds still to come
     const want = Math.min(2, g.redsToPot), here = next.filter(b => kindOf(b.id) === 'red');
@@ -6044,7 +6137,7 @@ function drillFinish(){
     if (g.redsToPot <= 0 && g.on === ON_COLOUR) v.over = true;
   }
   g.on = v.nextOn;
-  if (def.id === 'redBlack' && g.redsToPot <= 0 && g.on === ON_RED) v.over = true;
+  if (isRedBlackVisit(def) && g.redsToPot <= 0 && g.on === ON_RED) v.over = true;
   d.last = v.msg.replace(/^<b>/, '<b>') + ` Score ${d.score}.`;
   state.setup = next; state.mode = 'setup'; state.freeTheta = null; state.cut = 0; cutEl.value = 0;
   if (v.over || d.score >= def.target){ d.done = true; d.last += d.score >= def.target ? ` <b>Target reached: ${d.score}!</b>` : ' Table cleared.'; saveBest(); schedule(); return; }
@@ -6073,7 +6166,7 @@ function renderDrill(){
   const g = def.kind === 'visit' ? d.game : null, onEl = document.getElementById('dOn');
   let on = '';
   if (d.done) on = 'Finished';
-  else if (def.kind === 'stations') on = d.st.pocket ? `${cap(kindOf(d.st.target))} into the ${d.st.pocket.name}${d.def.id === 'doubles' ? ' (a double)' : ''}` : d.def.id === 'snookers' ? 'Hit the red, hide the white' : 'Hit the red first';
+  else if (def.kind === 'stations') on = d.st.pocket ? `${cap(kindOf(d.st.target))} into the ${d.st.pocket.name}${d.def.id === 'doubles' ? ' (a double)' : ''}` : d.def.id === 'snookers' ? 'Hit the red, hide the white' : d.def.id === 'packSafety' ? 'Thin the red, white back to baulk' : 'Hit the red first';
   else if (g.on === ON_RED) on = 'A red';
   else if (g.onlyColour) on = cap(g.onlyColour);
   else if (g.noRepeat) on = 'Any colour' + (g.lastColour ? ` except the ${g.lastColour}` : '');

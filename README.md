@@ -9,6 +9,6 @@ Live app: https://andersonvibe.github.io/snooker-coach-pro/
 - The optional coach's write-up uses your own Anthropic API key, stored only on your phone. Never put the key in any file here.
 
 ## Updating
-Replace `index.html`, then change `scp-v3` in `sw.js` to the next number (`scp-v4`, `scp-v5`…) so phones pick up the new version.
+Replace `index.html`, then change `scp-v4` in `sw.js` to the next number (`scp-v5`, `scp-v6`…) so phones pick up the new version.
 
 If you forget the version bump, phones keep serving the old cached copy with no error shown — nothing tells the player an update exists.
