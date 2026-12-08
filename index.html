@@ -916,6 +916,16 @@ body.land.sb-side.land-drawer .landchip{max-width:calc(var(--gapW) + 160px)}
 .cfpace i{flex:1;height:14px;border-radius:3px;background:var(--line)}
 .cfpace i.on{background:var(--accent)}
 .cfpace b{margin-left:8px;font:700 20px var(--display)}
+/* shot card: the suggested shot on one card (photo coach) */
+.cfshotlead{font-weight:700}
+.cfshotgrid{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0 0 8px;font-size:14px;line-height:1.4}
+.cfshotgrid dt{color:var(--muted);font-weight:600;white-space:nowrap}
+.cfshotgrid dd{margin:0}
+.cfshotstrike{display:flex;align-items:center;gap:10px}
+.cfshotstrike .cfball{width:52px;height:52px;flex:none}
+.cfshotwarn{border:2px dashed #ff5c48;border-radius:10px;padding:8px 10px;background:rgba(255,92,72,.08);margin:0 0 8px;font-size:14px;line-height:1.45}
+.cfshotwarn b{color:#ff5c48}
+.cfshotnote{font-size:13px;color:var(--muted)}
 .cfgo{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
 .cfgo > *{flex:1 1 auto}
 .cfgo .primary{flex-basis:100%;padding:12px;font:700 18px var(--display);letter-spacing:.03em}
@@ -2204,7 +2214,7 @@ function potChance(cue, obj, p, balls){
   // sideways error at the contact point that would still pot it, against the error a player actually makes there
   const tolLat = (w/d2) * 2*R*Math.max(0.12, cosPhi);
   const errLat = Math.hypot(d1*AIM_SIGMA, CONTACT_SIGMA);
-  return {P: erf(tolLat/(errLat*Math.SQRT2)), phi, d1, d2, aim:[px,py], ghost:[gx,gy]};
+  return {P: erf(tolLat/(errLat*Math.SQRT2)), phi, d1, d2, aim:[px,py], ghost:[gx,gy], tolLat};
 }
 function bestPotOf(setup, ids){
   const cue = setup[0]; let best = null;
@@ -3958,6 +3968,15 @@ function drawCoachLines(bs, info){
   }
   const cu = bs[0]; if (cu.on){ ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; circle(cu.x, cu.y, R*s*1.25); ctx.stroke(); lab('white stops', cu.x, cu.y, '#ffffff'); }
   else lab('white in-off!', cu.trace[cu.trace.length - 1][0], cu.trace[cu.trace.length - 1][1], '#ff8a80');
+  // shot card (photo coach): the white's path when this strike goes wrong — a touch firmer/softer and it
+  // drops in. Drawn red and dashed so it reads as the dangerous outcome, not the shot itself.
+  const dg = state.cfDanger;
+  if (dg && state.cfDangerShow && dg.trace && dg.trace.length > 1){
+    ctx.strokeStyle = 'rgba(255,92,72,0.95)'; ctx.lineWidth = 2; ctx.setLineDash([6,4]);
+    poly(dg.trace); ctx.stroke(); ctx.setLineDash([]);
+    const de = dg.trace[dg.trace.length-1];
+    lab(dg.level === 'exact' ? 'white in-off!' : `in-off if a touch ${dg.dir}`, de[0], de[1], '#ff8a80');
+  }
   ctx.restore();
 }
 
@@ -12286,10 +12305,102 @@ function cfSpinWhy(f){
   if (Math.abs(f.a) > 0.05) parts.push(`<b>${f.a > 0 ? 'Right' : 'Left'}-hand side</b> changes the angle the white takes off the cushion. Side also pushes the white a little off your line, so keep the cue straight and don’t over-hit it.`);
   return parts.join(' ');
 }
+// ---------- shot card: the suggested shot on one card ----------
+// Every number on the card comes from the shot finder or the physics sim;
+// nothing is invented. Cut angle and ball fraction come from potChance /
+// contactOf, pot chance from the finder (f.pNow), the white's finish from
+// the sim (f.cueEnd, in metres — shown in centimetres: the table is 3.569 m
+// long, so cm up from the baulk cushion and cm from the right-hand cushion).
+function cfAimTolDeg(f){
+  // the geometric aim window, from the pocket mouth, ball size and distances:
+  // potChance's tolLat is the sideways slack at the contact point (metres)
+  // that still pots, and d1 is the cue ball's distance to the ghost ball, so
+  // the window in degrees is asin(tolLat / d1). Only for a straight pot:
+  // doubles and plants/cannons send the ball off a cushion or another ball,
+  // so that window does not apply to them and the card says so instead.
+  if (!f || f.kind === 'safety' || f.double || f.combo || f.routine || !f.pocket) return null;
+  const setup = CF.coachSetup, cue = setup[0], o = setup.find(b => b.id === f.id);
+  if (!o) return null;
+  const r = (f.r && f.r.tolLat != null && f.r.d1) ? f.r : potChance(cue, o, f.pocket, setup);
+  if (!r || r.tolLat == null || !r.d1) return null;
+  const deg = Math.asin(Math.min(1, r.tolLat / r.d1)) * 180 / Math.PI;
+  return (deg >= 0.01 && deg <= 5) ? deg : null;
+}
+// in-off risk for this exact strike, from the sim: the strike as chosen,
+// plus the same strike a touch firmer and a touch softer (the +/-8% pace
+// replays the finder uses to check a shot holds up). Returns the pocket and
+// the white's path (for the red dashed line), or null.
+function cfInOffRisk(setup, f, sm){
+  const done = s => (s && s.bs && s.bs[0] && s.bs[0].pocket) ? {pocket: s.bs[0].pocket, trace: s.bs[0].trace} : null;
+  const ex = done(sm);
+  if (ex){
+    // the lite sim only records the start and end of the white's path, so
+    // re-run it in full for a trace worth drawing
+    const full = simulate({setup, theta:f.theta, pace:f.pace, a:f.a, b:f.b}), r2 = done(full);
+    return {level:'exact', pocket: ex.pocket, trace: (r2 && r2.trace) || ex.trace, dir:''};
+  }
+  for (const [k, dir] of [[1.08, 'firmer'], [0.92, 'softer']]){
+    const s2 = simulate({setup, theta:f.theta, pace:f.pace*k, a:f.a, b:f.b}), r = done(s2);
+    if (r) return {level:'near', pocket: r.pocket, trace: r.trace, dir};
+  }
+  return null;
+}
+function cfShotCard(f, sm, danger){
+  const setup = CF.coachSetup, safety = f.kind === 'safety', info = (sm && sm.info) || {};
+  const cm = m => Math.round(m*100), rows = [];
+  const tol = safety ? null : cfAimTolDeg(f);
+  if (!safety){
+    rows.push(['Pocket', `${cfEsc(f.pocket.name)}${f.double ? ` — a double off the ${cfEsc(f.dcush)}` : ''}${f.combo ? ` — a ${f.combo} off the ${cfEsc(ballName(f.via))}` : ''}`]);
+    if (!f.combo){
+      // the cut from the aim actually chosen (same geometry contactOf uses),
+      // so it agrees with the degrees in the Ball row: potChance's phi is the
+      // ideal ghost-ball angle, a degree or so off once throw is allowed for
+      const o = setup.find(b => b.id === f.id);
+      if (o){
+        const ddx = Math.cos(f.theta), ddy = Math.sin(f.theta);
+        const perp = ddx*(o.y - setup[0].y) - ddy*(o.x - setup[0].x);
+        rows.push(['Cut angle', `${Math.round(Math.asin(Math.min(1, Math.abs(perp/(2*R))))*180/Math.PI)}°`]);
+      }
+      rows.push(['Ball', cfEsc(contactOf(setup, f.theta, f.id))]);
+    } else if (f.combo === 'plant'){
+      rows.push(['Ball', `Plant: the ${cfEsc(ballName(f.via))} knocks the ${cfEsc(ballName(f.id))} in — the white hits the ${cfEsc(ballName(f.via))} first.`]);
+    } else {
+      rows.push(['Ball', `Cannon: glance the ${cfEsc(ballName(f.via))} and run on to pot the ${cfEsc(ballName(f.id))}.`]);
+    }
+    rows.push(['Pot chance', `About ${Math.round((f.pNow || 0)*100)}%`]);
+    rows.push(['Aim window', tol != null ? `Within ±${tol < 0.1 ? tol.toFixed(2) : tol.toFixed(1)}°` : `No single number: the cushion (or the other ball) takes pace off, so it’s tighter than a straight pot.`]);
+  }
+  rows.push(['Strike', `<span class="cfshotstrike">${cfSpinSvg(f.a, f.b)}<span>${cfEsc(strikeName(f.a, f.b))}</span></span>`]);
+  rows.push(['Pace', `${cfEsc(paceName(f.pace))} — ${f.pace.toFixed(1)} m/s (${cfSlider(f.pace)}/10)`]);
+  if (f.cueEnd){
+    const nx = f.next && f.next.id && f.nextSetup ? f.nextSetup.find(b => b.id === f.next.id) : null;
+    const nd = nx ? Math.round(Math.hypot(nx.x - f.cueEnd[0], nx.y - f.cueEnd[1])*100) : null;
+    rows.push(['White finishes', `${cm(f.cueEnd[0])} cm up from the baulk cushion, ${cm(f.cueEnd[1])} cm from the right-hand cushion${nd != null ? ` — about ${nd} cm from the ${cfEsc(ballName(f.next.id))}` : ''}${info.cueAfter != null ? `. After contact the white travels about ${info.cueAfter < 1 ? cm(info.cueAfter) + ' cm' : info.cueAfter.toFixed(1) + ' m'}` : ''}`]);
+  }
+  if (safety) rows.push(['Leaves', leaveText(f)]);
+  const lead = safety ? 'One way to play it safe — get the white to the ring and leave nothing on.'
+    : 'One way to make it — aim at the ghost ball.';
+  const view = safety ? 'Your view: aim at the ring — the blue ring on the cloth is where the white should finish.'
+    : 'Your view: aim at the ring — the dashed ring on the cloth is the ghost ball: send the centre of the white at the centre of that ring.';
+  let warn = '';
+  if (danger){
+    warn = danger.level === 'exact'
+      ? `<div class="cfshotwarn"><b>⚠ In-off!</b> Played exactly like this, the white goes into the ${cfEsc(danger.pocket)} — a foul, at least 4 points to your opponent. Ease off the pace or change the strike.</div>`
+      : `<div class="cfshotwarn"><b>⚠ In-off danger.</b> A touch ${cfEsc(danger.dir)} and the white drops into the ${cfEsc(danger.pocket)}. The red dashed line on the table shows where it goes — keep the pace as shown.</div>`;
+  }
+  let note = '';
+  if (!safety && tol != null){
+    note = `<p class="cfshotnote">The aim window is the geometry of the pocket mouth and the 52.5&nbsp;mm ball. The jaws and throw narrow it a bit in real life — most on slow cuts — so treat it as the widest the window can be.${Math.abs(info.throwDeg || 0) >= 0.1 ? ` Here the sim has throw dragging the ${cfEsc(ballName(f.id))} about ${Math.abs(info.throwDeg).toFixed(1)}° ${info.throwDeg > 0 ? 'left' : 'right'}; the aim line already allows for that, so the window is how far off the corrected line you can be.` : ''}</p>`;
+  }
+  return `<p class="cfshotlead">${lead}</p><p>${view}</p><dl class="cfshotgrid">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${cfPaceBar(f.pace)}${warn}${note}`;
+}
 function cfSteps(f){
   const setup = CF.coachSetup, game = CF.game, steps = [], safety = f.kind === 'safety', want = CF.want0 || 'shot';
   const sm = simulate({setup, theta:f.theta, pace:f.pace, a:f.a, b:f.b, lite:true}), info = sm.info || {};
   const travel = info.cueAfter != null ? info.cueAfter : null;
+  const danger = cfInOffRisk(setup, f, sm);
+  state.cfDanger = danger;
+  steps.push({key:'card', label:'Shot card', title:'Your shot, on one card', html: cfShotCard(f, sm, danger)});
   if (want === 'read') steps.push({key:'read', label:'The table', title:'How the frame looks', html:'<ul class="cflist">' + cfReadTable(setup, game).map(t => `<li>${t}</li>`).join('') + '</ul>'});
   // the shot and why
   {
@@ -12338,7 +12449,7 @@ function cfStartCoachUI(){
   }
 }
 function cfEndCoach(){
-  CF.busy++; CF.watch = null; CF.shot = null;
+  CF.busy++; CF.watch = null; CF.shot = null; state.cfDanger = null; state.cfDangerShow = false;
   if (!document.body.classList.contains('cfcoach')) return;
   document.body.classList.remove('cfcoach'); $c('cfCard').hidden = true;
   if (PV.open) closePV();
@@ -12374,6 +12485,7 @@ function cfRender(){
   $c('cfMin').textContent = CF.min ? '▴' : '▾'; $c('cfMin').setAttribute('aria-label', CF.min ? 'Show the coaching' : 'Make the coaching smaller');
   $c('cfViewT').setAttribute('aria-pressed', String(!PV.open)); $c('cfView3').setAttribute('aria-pressed', String(PV.open));
   const f = CF.shot;
+  state.cfDangerShow = CF.phase === 'steps' && !!CF.steps && !!CF.steps[CF.step] && CF.steps[CF.step].key === 'card';
   $c('cfHead').textContent = CF.phase === 'steps' && f ? cfShotTitle(f) : CF.phase === 'after' ? 'How did it go?' : CF.phase === 'alts' ? 'Other shots' : 'Coach';
   if (CF.phase === 'steps' && f){
     const st = CF.steps[CF.step];
@@ -12396,7 +12508,7 @@ function cfRender(){
 // moving between steps: the table shows what each one is about
 function cfStepShow(){
   const st = CF.steps[CF.step];
-  if (st && st.key === 'aim') setGuide('coach'); else if (st) setGuide('full');
+  if (st && (st.key === 'aim' || st.key === 'card')) setGuide('coach'); else if (st) setGuide('full');
   if (PV.open){ PV.lines = st && st.key === 'aim' ? 'aim' : 'full'; PV.guides = true; pvSync(); pvSchedule(); }
   schedule(); cfRender();
 }
