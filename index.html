@@ -514,7 +514,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 body.land{overflow:hidden}
 body.land .wrap{padding:0}
 body.land .wrap > :not(.tablebox):not(.sheet):not(.dock):not(.cueact):not(.mfloat):not(.lpace):not(.lrail):not(.sbar){display:none!important}
-body.land .tablebox{position:fixed;inset:0;z-index:5;display:block;background:var(--bg);padding:0;gap:0}
+body.land .tablebox{position:fixed;inset:0;z-index:5;display:block;background:radial-gradient(130% 80% at 50% 42%,#57201a 0%,#2a0d12 48%,#120608 100%);padding:0;gap:0}
 body.land .tablebox > .scoreboard, body.land .tablebox > [id$="Bar"]:not(#trickBar):not(#wcBar), body.land #trickBar, body.land #wcBar{position:absolute;left:6px;top:6px;width:var(--landL);max-height:calc(100% - 58px);overflow-y:auto;box-sizing:border-box;margin:0;padding:8px 9px;font-size:13px;border-radius:12px}
 body.land .tablebox > .scoreboard *, body.land #wcBar *, body.land #trickBar *{font-size:inherit}
 body.land .mplayers{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
@@ -955,7 +955,7 @@ body:not(.port) .portui{display:none!important}
 body.port{overflow:hidden;background:#0b120e}
 body.port .wrap{padding:0}
 body.port .wrap > :not(.tablebox):not(.sheet):not(.cueact):not(.mfloat):not(.sbar):not(.portui){display:none!important}
-body.port .tablebox{position:fixed;inset:0;z-index:5;display:block;background:radial-gradient(120% 70% at 50% 50%,#13241a 0%,#0b120e 70%);padding:0;gap:0}
+body.port .tablebox{position:fixed;inset:0;z-index:5;display:block;background:radial-gradient(130% 80% at 50% 42%,#57201a 0%,#2a0d12 48%,#120608 100%);padding:0;gap:0}
 body.port #table{position:absolute}
 body.port .tablebar, body.port .rotatehint, body.port .landtools, body.port .landchip{display:none!important}
 body.port #drillBar, body.port #tourBar, body.port #wcBar, body.port #trickBar, body.port #matchBar, body.port #scoreboard{position:fixed;left:0;right:0;top:0;z-index:24;margin:0;max-height:min(74vh, 600px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;border:0;border-bottom:1px solid var(--line);border-radius:0 0 18px 18px;padding:calc(12px + env(safe-area-inset-top, 0px)) 14px 14px;box-shadow:0 12px 30px rgba(0,0,0,.35);transform:translateY(-102%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s}
@@ -10674,39 +10674,32 @@ function pvTex(w, h, paint){
 }
 let pvSeed = 7;
 const pvRnd = () => { pvSeed = (pvSeed*16807) % 2147483647; return pvSeed/2147483647; };
-// light planks, 2.4 m square to a tile: 12 rows of 20 cm boards, staggered, with a soft grain
+// deep red arena carpet: a fine pile with soft tonal variation, no planks or grain
 function pvFloorTex(){
   return pvTex(1024, 1024, (c, w, h) => {
-    const rows = 12, rh = h/rows;
-    for (let r = 0; r < rows; r++){
-      let x = -pvRnd()*w*0.5;
-      while (x < w){
-        const len = w*(0.38 + pvRnd()*0.22), l = 80 + pvRnd()*7, hue = 33 + pvRnd()*5, sat = 18 + pvRnd()*8;
-        const g = c.createLinearGradient(x, 0, x + len, 0);
-        g.addColorStop(0, `hsl(${hue},${sat}%,${l - 2}%)`); g.addColorStop(0.5, `hsl(${hue},${sat}%,${l}%)`); g.addColorStop(1, `hsl(${hue},${sat}%,${l - 3}%)`);
-        c.fillStyle = g; c.fillRect(x, r*rh, len, rh);
-        // grain: long faint streaks along the board
-        for (let k = 0; k < 14; k++){
-          const y = r*rh + 3 + pvRnd()*(rh - 6), a = 0.03 + pvRnd()*0.07;
-          c.strokeStyle = `rgba(120,90,60,${a})`; c.lineWidth = 0.6 + pvRnd()*1.4; c.beginPath(); c.moveTo(x, y);
-          for (let s = 0; s <= 8; s++) c.lineTo(x + len*s/8, y + Math.sin(s*1.3 + k)*pvRnd()*2.2);
-          c.stroke();
-        }
-        // a joint at each end, and between rows
-        c.fillStyle = 'rgba(95,75,55,0.55)'; c.fillRect(x, r*rh, 2, rh);
-        x += len;
-      }
-      c.fillStyle = 'rgba(95,75,55,0.5)'; c.fillRect(0, r*rh, w, 2);
+    c.fillStyle = '#7a1220'; c.fillRect(0, 0, w, h);
+    // a few large soft tonal blotches, so the carpet is not flat
+    for (let k = 0; k < 9; k++){
+      const x = pvRnd()*w, y = pvRnd()*h, r = 140 + pvRnd()*260;
+      const g = c.createRadialGradient(x, y, 0, x, y, r);
+      const dark = pvRnd() < 0.5;
+      g.addColorStop(0, dark ? 'rgba(60,6,16,0.20)' : 'rgba(150,38,52,0.16)');
+      g.addColorStop(1, 'rgba(122,18,32,0)');
+      c.fillStyle = g; c.fillRect(x - r, y - r, r*2, r*2);
     }
+    // the pile: fine per-pixel noise
+    const img = c.getImageData(0, 0, w, h), d = img.data;
+    for (let i = 0; i < d.length; i += 4){ const n = (pvRnd() - 0.5)*22; d[i] += n; d[i+1] += n*0.8; d[i+2] += n*0.9; }
+    c.putImageData(img, 0, 0);
   });
 }
 // dark polished wood, grain along the length
 function pvWoodTex(){
   return pvTex(1024, 256, (c, w, h) => {
-    c.fillStyle = '#2b1a11'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#3d2113'; c.fillRect(0, 0, w, h);
     for (let k = 0; k < 160; k++){
       const y = pvRnd()*h, lite = pvRnd() < 0.5, a = 0.05 + pvRnd()*0.16;
-      c.strokeStyle = lite ? `rgba(120,78,48,${a})` : `rgba(10,5,2,${a})`; c.lineWidth = 0.5 + pvRnd()*2.5;
+      c.strokeStyle = lite ? `rgba(150,95,55,${a})` : `rgba(16,8,3,${a})`; c.lineWidth = 0.5 + pvRnd()*2.5;
       c.beginPath(); c.moveTo(0, y); for (let s = 1; s <= 16; s++) c.lineTo(w*s/16, y + Math.sin(s*0.8 + k)*2.5*pvRnd()); c.stroke();
     }
   });
@@ -10751,7 +10744,7 @@ function pvGLBuild(){
   cv.className = 'pvgl'; cv.setAttribute('aria-hidden', 'true');
   const r = new T.WebGLRenderer({canvas:cv, antialias:true});
   PVGL.cv = cv; PVGL.r = r; pvBox.insertBefore(cv, pvCv);
-  r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 0.9;
+  r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
   // nothing in the room moves, so its shadows are worked out once
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
   const scene = new T.Scene(), bgc = 0x07080d;
@@ -10776,7 +10769,7 @@ function pvGLBuild(){
 
   // the floor
   const fl = pvFloorTex(); fl.repeat.set(40/2.4, 40/2.4);
-  const floor = add(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({map:fl, roughness:0.6, metalness:0}), {recv:true});
+  const floor = add(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({map:fl, roughness:0.95, metalness:0}), {recv:true});
   floor.position.set(cx, cy, PV_FLOOR);
 
   // the arena round it
@@ -11731,7 +11724,7 @@ function pvArena(T, add, col){
   // banks of seats rising away from the floor on both long sides and the top end
   const rows = 12, rise = 0.34, deep = 0.8, pitch = 0.56;
   const stepMat = new T.MeshStandardMaterial({color:col(0x14151b), roughness:0.9});
-  const seatMat = new T.MeshStandardMaterial({color:col(0x4a0f1a), roughness:0.75});
+  const seatMat = new T.MeshStandardMaterial({color:col(0x5a1622), roughness:0.75});
   const seats = [], people = [];
   const bank = (side) => {
     for (let k = 0; k < rows; k++){
@@ -11809,7 +11802,7 @@ function pvArena(T, add, col){
     m.position.set(x, cy, z); m.rotation.order = 'ZXY'; m.rotation.z = face; m.rotation.x = Math.PI/2;
   }
   // a little light on the crowd, as the arena's house lights give
-  PVGL.scene.add(new T.HemisphereLight(0x8090b0, 0x101018, 0.1));
+  PVGL.scene.add(new T.HemisphereLight(0xffe2c0, 0x1a1210, 0.28));
 }
 // the balls (a lacquered finish), their soft shadows on the cloth, and the cue
 function pvGLExtras(T, add, col){
