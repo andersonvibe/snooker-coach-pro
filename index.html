@@ -5710,10 +5710,10 @@ window.addEventListener('resize', () => { if (!pPanel.hidden && photo.src){ size
 
 
 /* ---------- practice routines ----------
-   Sixteen routines, one skill each: straight cueing, angles, long pots, doubles, laying and escaping snookers,
+   Seventeen routines, one skill each: straight cueing, angles, long pots, doubles, laying and escaping snookers,
    the shot to nothing, and break-building (red-black, colours, the line-up), plus five from John Astley:
    big colours off the spot, long pots by the black, the line-up with cushion rules, reds round the black,
-   and safety off the pack. Levels follow the Cuestars
+   and safety off the pack, plus a six-reds routine from a Snooker Aashan video. Levels follow the Cuestars
    Practice Challenge (Bronze, Silver, Gold) used in UK junior coaching. Two kinds:
    "stations" set up one shot at a time and score each shot; "visit" routines are one continuous break from a
    fixed layout, with the cue ball placed for the first shot only. */
@@ -6005,6 +6005,12 @@ const ROUTINES = [
    why:'The line-up is the professional’s daily routine because it’s a whole break in miniature. You choose which red to take, which colour goes with it, and which side of the ball to finish, over and over, while the pressure builds as the score climbs.',
    scoring:'Full points for every ball potted. Your visit ends when you miss.',
    layout(){ return [...spotted(COLOURS), ...redsFrom(centreLine(15))]; }},
+  {id:'sixReds18', group:'Break-building', name:'Six reds: routine #18', level:'Silver', kind:'visit', target:75, game:{on:ON_RED},
+   goal:'Six reds, colours on their spots: two reds on the baulk line, outside the yellow and the green, three down the middle between the blue and the black, and one by the black-end corner. Pot a red, then a colour of your choice, until the reds are gone — then clear the colours in order.',
+   why:'A whole break in miniature with only six reds, so every positional shot matters: the reds pull you from the black end up to baulk, and the colour you take sets up the next red. The player who filmed it scored 60; taking the black after every red makes 75.',
+   scoring:'Full points for every ball potted. Your visit ends when you miss.',
+   redSpots(){ return [[BAULK_X, SPOTS.yellow[1]-0.10], [BAULK_X, SPOTS.green[1]+0.11], [1.28, W/2], [2.31, W/2], [2.96, W/2], [3.46, 0.56]]; },
+   layout(){ return [...spotted(COLOURS), ...redsFrom(this.redSpots())]; }},
   {id:'lineUpVariants', group:'Break-building', name:'The line-up: no cushion, then off a cushion', level:'Gold', kind:'stations', n:8, target:16,
    goal:'The classic line-up: colours on their spots and eight reds in a line between the blue and the black (the two beside the pink are left out — the pink stands in the way of their pots into the corners). Pot the reds in order, keeping the cue ball travelling as little as possible. The first four shots must not touch a cushion; the last four must use a cushion on every shot.',
    why:'The line-up is the professional’s daily routine because it’s a whole break in miniature. The no-cushion half teaches you to kill the white with stun and screw; the cushion half teaches you to use the cushions for position instead of fearing them. Both halves are about the same thing: the white going no further than it has to.',
