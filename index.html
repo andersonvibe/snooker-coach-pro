@@ -1242,15 +1242,27 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
 .htpcard.side .htpbody p{font-size:13.5px;line-height:1.35}
 .htpcard.side .htpdots{display:none}
 
-.mfloat.rvcard{max-height:min(62vh, calc(100dvh - 190px));overflow-y:auto;border-color:#f2d488;gap:8px}
+.mfloat.rvcard{max-height:min(62vh, calc(100dvh - 190px));overflow-y:auto;border-color:var(--brass,#f2d488);gap:12px;padding:16px}
 .mfloat.rvcard.rvrun{display:none!important}
 .rvtop{font-size:14px}
-.rvhead{font:700 18px var(--display);letter-spacing:.01em;line-height:1.2;margin:2px 0 0!important}
-.rvlist{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}
-.rvfix{background:var(--soft);border-left:4px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:14px!important}
+.rvhead{font:700 20px var(--display);letter-spacing:.01em;line-height:1.25;margin:2px 0 0!important}
+/* the headline numbers, pulled out of the text so the eye lands on them first */
+.rvstats{display:flex;gap:8px}
+.rvstat{flex:1 1 0;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 6px 7px;text-align:center}
+.rvstat b{display:block;font:700 21px/1.1 var(--display);letter-spacing:.01em;color:var(--accent)}
+.rvstat span{display:block;margin-top:2px;font:600 10.5px var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.rvlist{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.55;color:var(--ink)}
+.rvlist li::marker{color:var(--brass,#c9a24a)}
+.rvlist b{color:var(--ink)}
+.rvfix{background:var(--soft);border-left:4px solid var(--brass,#c9a24a);border-radius:10px;padding:12px 14px;font-size:14px!important;line-height:1.5}
+.rvfix > b:first-child{display:block;font:700 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.rvcmp{font-size:13.5px;line-height:1.55;color:var(--ink)}
+.rvyours{font-weight:700;color:#d93a2b}
+.rvright{font-weight:700;color:#1e8a4c}
 .rvmuted{color:var(--muted)}
-.rvbtns{position:sticky;bottom:-12px;background:var(--surface);padding:6px 0 2px}
+.rvbtns{position:sticky;bottom:-12px;background:var(--surface);padding:8px 0 2px;display:flex;flex-wrap:wrap;gap:8px}
 .rvbtns button{flex:1 1 auto;min-height:40px}
+.rvshow{border-color:var(--brass,#c9a24a)!important;font-weight:700}
 .rvwhy{border-color:var(--accent)!important;font-weight:700}
 .rvoff{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);cursor:pointer}
 .mmorehead{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;padding:2px 0;font:400 13px var(--body)}
@@ -4721,6 +4733,9 @@ function startReplay(){
 function endReplay(){
   setLocked(false);
   if (state.replayRestore){ state.replay = state.replayRestore; state.replayRestore = null; }
+  // a "Show me one that goes in" replay leaves the pocket cam on: put the camera back on the
+  // whole table before the next draw, or it stays crouched behind the pocket
+  if (PV.open){ pvPotOff(); PV.cpuCut = false; PV.cpuBall = null; PV.potAt = null; pvSync(); pvSchedule(); }
   state.mode = state.replayFrom === 'after' ? 'after' : 'setup';
   draw();
 }
@@ -7124,6 +7139,7 @@ const SAVE_KEY = 'cbt-saved-frame';
 function saveMatch(){
   try {
     const m = state.match; if (!m || !state.game) return;
+    if (state.review && state.review.compare) return;   // the table is standing where it stood before the shot, not where the frame is
     if (m.matchOver){ localStorage.removeItem(SAVE_KEY); return; }
     if (state.mode === 'playing') return;      // mid-shot: the last save (before it) stands
     if (!state.setup.every(b => Number.isFinite(b.x) && Number.isFinite(b.y))) return;   // never save a broken table
@@ -10653,7 +10669,7 @@ document.getElementById('rotateOff').onclick = () => { document.getElementById('
    Down behind the cue, where a player's eyes are: the tip behind the white, the object ball, the ghost ball and
    contact point, and the pocket in the distance. View only: the shot is still played on the flat table and nothing
    here touches the physics. Slide sideways to fine-tune the aim; slide up or down to stand up or get down on it. */
-var PV = {potLine:null, potCap:false, open:false, guides:true, lines:'aim', t:1, t0:0, head:0.17, headGoal:null, step:0, st:0, zoom:1, zt:1, pts:new Map(), pinch:null, cap:'', pocket:null, drag:null, raf:0, hinted:false, away:null, walk:null, live:null, skip:false, view:'tv', tvYaw:0, net:new Map(), orb:{yaw:0, tilt:0, s:1}, cpuShot:false, cpuCut:false, cpuBall:null};
+var PV = {potLine:null, potCap:false, open:false, guides:true, lines:'aim', t:1, t0:0, head:0.17, headGoal:null, step:0, st:0, zoom:1, zt:1, pts:new Map(), pinch:null, cap:'', pocket:null, drag:null, raf:0, hinted:false, away:null, walk:null, live:null, skip:false, view:'tv', tvYaw:0, net:new Map(), orb:{yaw:0, tilt:0, s:1}, cpuShot:false, cpuCut:false, cpuBall:null, compare:null, potAt:null};
 const PV_WALK_MS = 1100;
 const PV_ZOOM = [1, 4], PV_SIDE = 0.4, PV_STAND = 0.62;
 const PV_HEAD = [0.1, 1.1], PV_NEAR = 0.03, PV_MS = 900;
@@ -10701,7 +10717,7 @@ const PV_PARTS = (() => {
   return parts;
 })();
 
-// the table itself in real 3D (three.js, loaded when the view first opens): a light wooden floor, turned legs, the
+// the table itself in real 3D (three.js, loaded when the view first opens): a deep red carpet floor, turned legs, the
 // wooden body and rails, bevelled cushions, and leather caps round rounded pocket openings. The balls, the cue and
 // the lines are still drawn on the canvas above it, with the same camera. If WebGL or the library isn't there, the
 // flat drawing below is used instead
@@ -11291,7 +11307,7 @@ function pvDraw(){
   }
   const cue = state.setup[0], aim = aimNow(), balls = allBalls.filter(b => b.z > R*0.5);
   if (!gl) balls.forEach(pvShadow);
-  const guides = PV.guides && guideOK() && !PV.live, tgt = state.target && balls.find(b => b.id === state.target);
+  const guides = PV.guides && guideOK() && !PV.live && !PV.compare, tgt = state.target && balls.find(b => b.id === state.target);
   const full = guides && PV.lines === 'full' && state.sim && state.mode === 'setup' ? pvFullLines(state.sim) : null;
   // your aim, on the cloth: from the white to the ghost ball (or on to the cushion)
   if (guides){
@@ -11327,8 +11343,9 @@ function pvDraw(){
     if (s && facing){ c.beginPath(); c.arc(s[0], s[1], Math.max(3, pvCam.F*R*0.2/q[2]), 0, Math.PI*2); c.fillStyle = '#7fd4ff'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = '#06324a'; c.stroke(); }
     pvLabel('contact point', [tgt.x, tgt.y, R*2.6], '#7fd4ff', -6);
   }
+  if (PV.compare) pvCompareDraw();
   if (full) full();
-  if (!PV.live) pvCue(cue, aim, gl);
+  if (!PV.live && !PV.compare) pvCue(cue, aim, gl);
 }
 // full lines, as on the flat table: where the white and the object ball go, the tangent line at contact, and where
 // they stop. Drawn on the cloth under the balls; the labels go on top (the function returned draws them)
@@ -11353,6 +11370,35 @@ function pvFullLines(sim){
     labels.push(['tangent line', [ct[0] + tx*sd*0.3, ct[1] + ty*sd*0.3, 0], '#7fd4ff']);
   }
   return () => labels.forEach(([t, p, col]) => pvLabel(t, p, col, -4));
+}
+// ---------- the "Show me" comparison: your aim against the aim that goes in ----------
+// The table is put back to how it stood before the shot, and both aim lines are drawn on it at
+// once: red is what you played, green is the correction. The two ghost balls show where the white
+// would be at contact on each line, and the two dots are the contact points on the object ball.
+// Drawn from behind the white (eye view) so the gap between the two lines is what you see.
+function pvCompareDraw(){
+  const C = PV.compare; if (!C) return;
+  const c = pvCtx, Z = 0.0012;
+  const line = (a, b, col, dash, w) => { c.save(); c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash); c.lineJoin = 'round'; if (pvLine([a[0], a[1], Z], [b[0], b[1], Z])) c.stroke(); c.restore(); };
+  const ghost = (p, col, fill) => { const q = pvTo([p[0], p[1], R]); if (q[2] <= PV_NEAR + R) return; const [x, y] = pvProj(q), r = pvCam.F*R/q[2]; c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.fillStyle = fill; c.fill(); c.lineWidth = 2; c.strokeStyle = col; c.stroke(); c.restore(); };
+  const dot = (p, col) => { const s = pvPt([p[0], p[1], Z]); if (!s) return; c.save(); c.beginPath(); c.arc(s[0], s[1], 5, 0, Math.PI*2); c.fillStyle = col; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#ffffff'; c.stroke(); c.restore(); };
+  // the pot line first, under the aim lines: where the ball has to go
+  line(C.obj, C.pocket, 'rgba(255,214,77,0.95)', [], 2);
+  // your aim, then the aim that goes in
+  line(C.cue, C.mine.ghost, 'rgba(255,107,94,0.95)', [7, 5], 2.5);
+  line(C.cue, C.fix.ghost, 'rgba(55,214,122,0.95)', [7, 5], 2.5);
+  // the ghost balls: where the white would be at contact on each line
+  ghost(C.mine.ghost, '#ff6b5e', 'rgba(255,107,94,0.20)');
+  ghost(C.fix.ghost, '#37d67a', 'rgba(55,214,122,0.20)');
+  // the contact points on the object ball
+  dot(C.mine.contact, '#ff6b5e');
+  dot(C.fix.contact, '#37d67a');
+  // labels on opposite sides, so they never sit on top of each other when the gap is a millimetre
+  pvLabel('Your aim', [C.mine.ghost[0], C.mine.ghost[1], 0], '#ff8a7a', 18);
+  pvLabel('The aim that goes in', [C.fix.ghost[0], C.fix.ghost[1], 0], '#7fe6a8', -18);
+  pvLabel('Your contact point', [C.mine.contact[0], C.mine.contact[1], R*2.6], '#ff8a7a', 16);
+  pvLabel('Correct contact point', [C.fix.contact[0], C.fix.contact[1], R*2.6], '#7fe6a8', -16);
+  pvLabel('Pocket', [C.pocket[0], C.pocket[1], 0], '#ffd64d', -8);
 }
 function pvSchedule(){ if (!PV.raf) PV.raf = requestAnimationFrame(pvDraw); }
 function pvSize(){
@@ -11389,7 +11435,9 @@ function openPV(opt = {}){
 }
 function closePV(){
   if (!PV.open) return;
-  PV.open = false; pvBox.hidden = true; PV.pocket = null; PV.potLine = null; PV.potCap = false; PV.cap = ''; PV.pts.clear(); PV.pinch = null; PV.away = PV.walk = PV.live = null; PV.awayCap = false; PV.cpuShot = PV.cpuCut = false; PV.cpuBall = null;
+  // leaving 3D while the "Show me" comparison is up: put the table back first
+  if (state.review && state.review.compare) rvCompareOff(state.review);
+  PV.open = false; pvBox.hidden = true; PV.pocket = null; PV.potLine = null; PV.potCap = false; PV.cap = ''; PV.pts.clear(); PV.pinch = null; PV.away = PV.walk = PV.live = null; PV.awayCap = false; PV.cpuShot = PV.cpuCut = false; PV.cpuBall = null; PV.compare = null; PV.potAt = null;
   document.querySelectorAll('[data-pv]').forEach(b => b.setAttribute('aria-pressed', 'false'));
   viewTogSync();
   draw();
@@ -11515,8 +11563,10 @@ function pvPotPockets(){
   return POCKETS.slice().sort((a, b) => ang(a) - ang(b)).slice(0, 3);
 }
 function pvPotCam(){
-  // the computer's pot: the ball is the one it is playing for, not the player's target
-  const o = (PV.cpuBall && state.setup.find(b => b.id === PV.cpuBall)) || (state.target && state.setup.find(b => b.id === state.target)), p = pocketNamed(PV.potLine);
+  // the computer's pot: the ball is the one it is playing for, not the player's target.
+  // potAt lets a replay aim the camera at where the ball was before the shot being replayed,
+  // which is not where it sits on the table now.
+  const o = (PV.potAt ? {x:PV.potAt[0], y:PV.potAt[1]} : (PV.cpuBall && state.setup.find(b => b.id === PV.cpuBall)) || (state.target && state.setup.find(b => b.id === state.target))), p = pocketNamed(PV.potLine);
   if (!o || !p) return null;
   const [px, py] = pocketAim(p), d = Math.hypot(px - o.x, py - o.y) || 1, ux = (px - o.x)/d, uy = (py - o.y)/d;
   const back = 0.6 + d*0.08, ex = o.x - ux*back, ey = o.y - uy*back;
@@ -13287,6 +13337,9 @@ function shotReview(S){
     return R_;
   }
   const pn = P.name, [px, py] = pocketAim(P), want = Math.atan2(py - O.y, px - O.x), d2 = Math.hypot(px - O.x, py - O.y);
+  // every version that goes in, tagged with where it goes and the aim it used, so the visual
+  // "Show me" views can draw it without re-running the search
+  const setFix = (txt, sm) => { R_.fix = txt; R_.fixSim = sm; R_.fixPocket = pn; R_.fixBall = O.id; R_.fixTheta = sm.aim && sm.aim.theta; return true; };
   const app = Math.acos(Math.max(-1, Math.min(1, Math.cos(want)*P.u[0] + Math.sin(want)*P.u[1])));
   const tolDeg = Math.atan(((P.knuckle < 0.03 ? 0.017 : 0.02)*Math.max(0.35, Math.cos(app*0.9)))/d2)*180/Math.PI;
   const s0 = rvRun(S, {}), sC = sideOn ? rvRun(S, {a:0}) : s0;
@@ -13304,7 +13357,7 @@ function shotReview(S){
     if (sw) R_.lines.push(sw);
     for (const b of [-0.3, 0, 0.3]) for (const k of [1, 0.8, 1.2]){
       if (Math.abs(b - S.b) < 0.1 && k === 1) continue;
-      const sm = rvRun(S, {b, pace:S.pace*k}); if (rvPots(sm, O.id, pn)){ R_.fix = `Same aim with ${strikeName(S.a, b).toLowerCase()}${k !== 1 ? (k < 1 ? ', a little softer' : ', a little harder') : ''}: the ${rvNm(O.id)} goes in and the white stays out.`; R_.fixSim = sm; return R_; }
+      const sm = rvRun(S, {b, pace:S.pace*k}); if (rvPots(sm, O.id, pn)){ setFix(`Same aim with ${strikeName(S.a, b).toLowerCase()}${k !== 1 ? (k < 1 ? ', a little softer' : ', a little harder') : ''}: the ${rvNm(O.id)} goes in and the white stays out.`, sm); return R_; }
     }
     return R_;
   }
@@ -13313,6 +13366,12 @@ function shotReview(S){
   const onLine = Math.abs(eAct) <= tolDeg*0.9;
   if (!onLine){
     R_.head = `The ${rvNm(O.id)} missed the ${pocketShort} pocket by about ${missCm < 1 ? 'a centimetre' : Math.round(missCm) + ' cm'}: you hit it ${thickThin(eAct)}.`;
+    // the headline numbers, pulled out for the card's stat strip
+    R_.stats = [
+      {v: missCm < 1 ? '~1 cm' : Math.round(missCm) + ' cm', l: 'missed by'},
+      {v: Math.abs(eAct).toFixed(1) + '°', l: thickThin(eAct)},
+      {v: '~' + mm(eAct) + ' mm', l: 'on the contact point'}
+    ];
     R_.lines.push(`To go in it needed to be within about ${tolDeg.toFixed(1)}° of the pocket line; it went ${Math.abs(eAct).toFixed(1)}° ${straight ? thickWord(eAct) : thickThin(eAct)}. That’s about ${mm(eAct)} mm on the contact point.`);
     // break the error down: your aim (plain ball), side (squirt, swerve, throw), the cue coming off line
     if (eC != null){
@@ -13344,13 +13403,17 @@ function shotReview(S){
     const jaw = info.events.some(e => e.type === 'cushion' && e.id === O.id && Math.hypot(e.x - P.m[0], e.y - P.m[1]) < 0.16);
     const end = sb.trace[sb.trace.length - 1], left = Math.hypot(end[0] - px, end[1] - py);
     if (jaw){ R_.head = `The ${rvNm(O.id)} was on line but caught the jaw of the ${pocketShort} pocket.`;
+      R_.stats = [
+        {v: Math.abs(eAct).toFixed(1) + '°', l: 'off the line'},
+        {v: tolDeg.toFixed(1) + '°', l: 'pocket window'}
+      ];
       R_.lines.push(`It was ${Math.abs(eAct).toFixed(1)}° off the pocket line, inside the ${tolDeg.toFixed(1)}° window, but ${S.pace > 2.6 ? 'at that pace the pocket plays smaller: a fast ball that touches a jaw bounces out' : 'it touched the near jaw on the way in'}.`); }
     else if (sb.on && left < d2){ R_.head = `The ${rvNm(O.id)} was on line but stopped ${Math.round(left*100)} cm short.`; R_.lines.push('Not enough pace: it needed a touch more to reach the pocket.'); }
     else { R_.head = `The ${rvNm(O.id)} was on line but didn’t drop.`; }
   }
   if (sw) R_.lines.push(sw);
   // a version that goes in, found by playing it again with one change at a time
-  const tryFix = (o, txt) => { const sm = rvRun(S, o); if (rvPots(sm, O.id, pn)){ R_.fix = txt; R_.fixSim = sm; return true; } return false; };
+  const tryFix = (o, txt) => { const sm = rvRun(S, o); if (rvPots(sm, O.id, pn)){ setFix(txt, sm); return true; } return false; };
   if (sideOn && (tryFix({a:0}, `Same aim with <b>no side</b> (${strikeName(0, S.b).toLowerCase()}): it goes in.`) ||
       tryFix({a:-S.a}, `Same aim with <b>${other}</b> instead: it goes in.`))) return R_;
   if (onLine){
@@ -13361,8 +13424,7 @@ function shotReview(S){
     const th = S.theta + sg*k*0.00025, sm = simulate({setup, theta:th, pace:S.pace, a:S.a, b:S.b, elev:S.elev, lite:true});
     if (!rvPots(sm, O.id, pn)) continue;
     const full = rvRun(S, {theta:th}), e1 = dirOf(full), de = e1 != null && e0 != null ? e1 - e0 : 0;
-    R_.fix = `Same strike, aimed about ${mm(de)} mm ${thickWord(de)} on the contact point (the ghost ball ${Math.max(1, Math.round(2*mm(de)))} mm over): it goes in.`;
-    R_.fixSim = full; return R_;
+    setFix(`Same strike, aimed about ${mm(de)} mm ${thickWord(de)} on the contact point (the ghost ball ${Math.max(1, Math.round(2*mm(de)))} mm over): it goes in.`, full); return R_;
   }
   if (!onLine && tryFix({a:0, b:S.b, pace:S.pace}, 'With centre ball it goes in.')) return R_;
   return R_;
@@ -13384,6 +13446,7 @@ function rvHold(m, then){
 }
 function rvGo(){
   const r = state.review; if (!r) return;
+  if (r.compare) rvCompareOff(r);
   state.review = null; closeCoachTip();
   if (state.mode === 'replaying'){ stopRoll(); endReplay(); }
   if (state.match === r.m) r.then();
@@ -13391,18 +13454,29 @@ function rvGo(){
 function rvRender(box){
   const r = state.review, g = state.game;
   box.hidden = false; box.className = 'mfloat rvcard';
+  // the "Show me" comparison is up: a short card over the 3D view, with the legend and the way back
+  if (r.compare && r.data){
+    const d = r.data;
+    box.innerHTML = `<p class="rvtop"><span class="rvhead">Your aim vs the aim that goes in</span></p>
+      <p class="rvcmp"><span class="rvyours">Red</span> is the aim you played. <span class="rvright">Green</span> is the aim that pots the ${rvNm(r.S.target)}. The two ghost balls show where the white would be at contact on each line — the dots are the contact points on the ball. Drag to walk round it.</p>
+      ${d.fix ? `<p class="rvfix"><b>What would have gone in:</b> ${d.fix}</p>` : ''}
+      <div class="prow rvbtns"><button class="chip" data-rv="back">‹ Back to the review</button></div>`;
+    box.querySelectorAll('button[data-rv]').forEach(b => b.onclick = () => rvAct(b.dataset.rv));
+    return;
+  }
   const last = r.data && r.data.head ? r.data.head : (g.last || '').replace(/^You: /, '');
   let body = '';
   if (r.open){
     const d = r.data;
     if (!d) body = '<p class="rvmuted">I couldn’t work this one out.</p>';
-    else body = `<ul class="rvlist">${d.lines.map(x => `<li>${x}</li>`).join('')}</ul>` +
+    else body = (d.stats ? `<div class="rvstats">${d.stats.map(s => `<div class="rvstat"><b>${s.v}</b><span>${s.l}</span></div>`).join('')}</div>` : '') +
+      `<ul class="rvlist">${d.lines.map(x => `<li>${x}</li>`).join('')}</ul>` +
       (d.fix ? `<p class="rvfix"><b>What would have gone in:</b> ${d.fix}</p>` : '');
   }
   box.innerHTML = `<p class="rvtop">${r.open ? '<span class="rvhead">' + last + '</span>' : '<b>Your shot:</b> ' + last}</p>${body}
     <div class="prow rvbtns">
       <button class="chip" data-rv="replay">▶ Replay my shot</button>
-      ${r.open ? (r.data && r.data.fixSim ? '<button class="chip" data-rv="fix">▶ Show me one that goes in</button>' : '') : '<button class="chip rvwhy" data-rv="why">What went wrong?</button>'}
+      ${r.open ? (r.data && r.data.fixSim ? '<button class="chip rvshow" data-rv="show">◉ Show me the difference</button><button class="chip" data-rv="fix">▶ Show me one that goes in</button>' : '') : '<button class="chip rvwhy" data-rv="why">What went wrong?</button>'}
       <button class="primary" data-rv="go">Computer’s turn</button>
     </div>
     <label class="rvoff"><input type="checkbox" data-rv="off"> Don’t stop after my misses</label>`;
@@ -13417,15 +13491,88 @@ function rvAct(k){
   if (k === 'why'){
     r.open = true; renderMatch(); return;
   }
+  if (k === 'show'){ rvCompareOn(r); return; }
+  if (k === 'back'){ rvCompareOff(r); return; }
   if (k === 'replay' || k === 'fix'){
     const keep = state.replay;
     if (k === 'fix'){ if (!r.data || !r.data.fixSim) return; state.replay = {sim:r.data.fixSim}; state.replayRestore = keep; }
     else state.replay = {sim:r.S.sim};
     const box = $m('mFloat'); box.classList.add('rvrun');
+    if (k === 'fix') rvFixTVSetup(r);
     startReplay();
-    const back = () => { if (state.mode === 'replaying'){ setTimeout(back, 200); return; } box.classList.remove('rvrun'); if (k === 'replay' && keep) state.replay = keep; if (state.review) renderMatch(); };
+    if (k === 'fix'){ PV.cap = `<b>The one that goes in:</b> ${r.data.fix}`; pvSync(); rvFixTVCut(r); }
+    const back = () => { if (state.mode === 'replaying'){ setTimeout(back, 200); return; } if (k === 'fix') rvFixTVClear(r); box.classList.remove('rvrun'); if (k === 'replay' && keep) state.replay = keep; if (state.review) renderMatch(); };
     setTimeout(back, 300);
   }
+}
+
+// ---------- the "Show me" comparison: your aim against the aim that goes in ----------
+// The table is put back to how it stood before the shot (and put back again on the way out),
+// the camera gets down behind the white, and both aim lines are drawn on the table at once.
+// Nothing about the game changes: no shot is played, no score is touched.
+function rvCompareOn(r){
+  const S = r.S, d = r.data;
+  if (!d || !d.fixSim || S.target == null) return;
+  const O = S.setup.find(b => b.id === S.target);
+  const pk = d.fixPocket && pocketNamed(d.fixPocket);
+  if (!O || !pk) return;
+  const th = d.fixTheta ?? S.theta;
+  const gh = t => { const dx = Math.cos(t), dy = Math.sin(t); return {ghost:[O.x - 2*R*dx, O.y - 2*R*dy], contact:[O.x - R*dx, O.y - R*dy]}; };
+  const [px, py] = pocketAim(pk);
+  r.compareRestore = {setup:state.setup, target:state.target, freeTheta:state.freeTheta};
+  state.setup = JSON.parse(JSON.stringify(S.setup));
+  state.target = null; state.freeTheta = S.theta;
+  if (!PV.open) openPV({eye:true});
+  else { pvPotOff(); pvGlideFromHere(800); PV.view = 'eye'; PV.orb = {yaw:0, tilt:0, s:1}; PV.zoom = 1; PV.away = null; PV.step = PV.st = 0; }
+  PV.compare = {cue:[state.setup[0].x, state.setup[0].y], obj:[O.x, O.y], objId:O.id, pocket:[px, py], pocketName:pk.name, mine:gh(S.theta), fix:gh(th)};
+  PV.cap = '<b>Red</b> is your aim · <b>Green</b> is the aim that goes in';
+  r.compare = true;
+  // re-render the card only: renderMatch would save the match, and right now the table is
+  // deliberately standing where it stood before the shot, not where the frame actually is
+  renderDecision(); pvSync(); pvSchedule();
+}
+function rvCompareOff(r){
+  if (!r || !r.compare) return;
+  r.compare = false; PV.compare = null; PV.cap = '';
+  if (r.compareRestore){ state.setup = r.compareRestore.setup; state.target = r.compareRestore.target; state.freeTheta = r.compareRestore.freeTheta; r.compareRestore = null; }
+  renderDecision(); draw(); pvSync(); pvSchedule();
+}
+
+// ---------- "Show me one that goes in" on television ----------
+// The corrected shot is replayed the way the computer's shots are: the television main shot
+// for the strike, then the pocket cam as the ball drops. The caption says what to do
+// differently, so the lesson is on screen while the ball is moving.
+function rvFixTVSetup(r){
+  const S = r.S, d = r.data;
+  const O = S.setup.find(b => b.id === S.target);
+  const pk = d.fixPocket && pocketNamed(d.fixPocket);
+  if (!O || !pk) return;
+  if (!PV.open) openPV();
+  // the television main shot, from the end the corrected shot plays from
+  const fdx = Math.cos(d.fixTheta ?? S.theta), cue = S.setup[0];
+  const yaw = Math.abs(fdx) < 0.35 ? (cue.x > L/2 ? Math.PI : 0) : (fdx > 0 ? 0 : Math.PI);
+  pvPotOff();
+  PV.view = 'tv'; PV.tvYaw = yaw; PV.orb = {yaw:0, tilt:0, s:1}; PV.zoom = 1; PV.away = null;
+  pvSync(); pvSchedule();
+}
+function rvFixTVCut(r){
+  const S = r.S, d = r.data;
+  const O = S.setup.find(b => b.id === S.target);
+  if (!O || !d.fixPocket) return;
+  // when the ball drops in the corrected shot, so the cut lands as it runs into the pocket
+  const oi = d.fixSim.bs.findIndex(b => b.id === O.id);
+  let potF = -1;
+  if (oi >= 0 && d.fixSim.frames) for (let i = 0; i < d.fixSim.frames.length; i++){ if (!d.fixSim.frames[i][oi]){ potF = i; break; } }
+  const sim = d.fixSim;
+  r.fixCutT = setTimeout(() => {
+    if (state.mode !== 'replaying' || !state.replay || state.replay.sim !== sim || !PV.open) return;
+    PV.potLine = d.fixPocket; PV.cpuBall = O.id; PV.cpuCut = true; PV.potAt = [O.x, O.y];
+    pvGlideFromHere(500); pvSync(); pvSchedule();
+  }, Math.max(0, (state.animStart - performance.now()) + (potF > 0 ? potF/60*1000 : 0) - 450));
+}
+function rvFixTVClear(r){
+  if (r.fixCutT){ clearTimeout(r.fixCutT); r.fixCutT = null; }
+  if (PV.open){ pvPotOff(); PV.cpuCut = false; PV.cpuBall = null; PV.potAt = null; PV.cap = ''; pvSync(); pvSchedule(); }
 }
 
 syncLand();
@@ -13441,21 +13588,6 @@ try {
 } catch (e) {}
 portTick();
 setTimeout(pvGLLoad, 3000);
-})();
-</script>
-<script>
-(function(){
-  var S = window.SCP_STANDALONE, k = document.getElementById('scpKey'), st = document.getElementById('scpStatus');
-  function show(){ var v = S.key(); k.value = v ? '••••••••' + v.slice(-4) : ''; st.textContent = v ? 'A key is saved on this phone.' : 'No key saved.'; }
-  document.getElementById('scpSave').onclick = async function(){
-    var v = k.value.trim();
-    if (v && v.indexOf('••') !== 0) { if (!/^sk-ant-/.test(v)) { st.textContent = 'That doesn’t look like an Anthropic API key. It starts with sk-ant-.'; return; } try { localStorage.setItem(S.KEY, v); } catch (e) {} }
-    if (!S.key()) { st.textContent = 'Paste your key first.'; return; }
-    st.textContent = 'Testing…';
-    try { await S.call('Reply with OK.', {maxTokens:5}); st.textContent = 'Connected. The coach’s write-up is ready in My game.'; k.value = '••••••••' + S.key().slice(-4); }
-    catch (e) { st.textContent = e && e.code === 'not_granted' ? 'That key wasn’t accepted. Check it in the Claude Console.' : 'Couldn’t connect: ' + ((e && e.message) || 'check your internet connection.'); }
-  };
-  document.getElementById('scpClear').onclick = function(){ try { localStorage.removeItem(S.KEY); } catch (e) {} show(); };
   // ---------------------------------------------------------------- back, the Android way
   // Glen's complaint was that the menu and the shot controls are a one-way street: you can open them,
   // but the system back gesture (edge swipe on a Pixel) does nothing, and there is no obvious on-screen
@@ -13483,6 +13615,7 @@ setTimeout(pvGLLoad, 3000);
     if (document.body.classList.contains('port-top')) return 'port-top';
     const ca = document.getElementById('cueAct'); if (ca && !ca.hidden) return 'cueact';
     if (document.getElementById('coachTip')) return 'coachtip';
+    if (state.review && state.review.compare) return 'compare';
     if (PV.open && PV.potLine) return 'potline';
     if (PV.open && PV.away) return 'away';
     if (PV.open && PV.view === 'eye') return 'eye';
@@ -13513,6 +13646,7 @@ setTimeout(pvGLLoad, 3000);
     if (layer === 'port-top'){ portDrawer('top', false); return false; }
     if (layer === 'cueact'){ closeCueAction(); return false; }
     if (layer === 'coachtip'){ closeCoachTip(); return false; }
+    if (layer === 'compare'){ if (state.review) rvCompareOff(state.review); return false; }
     if (layer === 'potline'){ pvPotOff(true); pvSync(); pvSchedule(); return false; }
     if (layer === 'away'){ pvSetAway(null); return false; }
     if (layer === 'eye'){ pvSetMode('tv'); return false; }
@@ -13528,6 +13662,22 @@ setTimeout(pvGLLoad, 3000);
   // Escape on a keyboard does the same as back, but only when something is open: it never asks to leave
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && navTopLayer()) navBack(); });
   navGuardPush();
+})();
+</script>
+<script>
+(function(){
+  var S = window.SCP_STANDALONE, k = document.getElementById('scpKey'), st = document.getElementById('scpStatus');
+  function show(){ var v = S.key(); k.value = v ? '••••••••' + v.slice(-4) : ''; st.textContent = v ? 'A key is saved on this phone.' : 'No key saved.'; }
+  document.getElementById('scpSave').onclick = async function(){
+    var v = k.value.trim();
+    if (v && v.indexOf('••') !== 0) { if (!/^sk-ant-/.test(v)) { st.textContent = 'That doesn’t look like an Anthropic API key. It starts with sk-ant-.'; return; } try { localStorage.setItem(S.KEY, v); } catch (e) {} }
+    if (!S.key()) { st.textContent = 'Paste your key first.'; return; }
+    st.textContent = 'Testing…';
+    try { await S.call('Reply with OK.', {maxTokens:5}); st.textContent = 'Connected. The coach’s write-up is ready in My game.'; k.value = '••••••••' + S.key().slice(-4); }
+    catch (e) { st.textContent = e && e.code === 'not_granted' ? 'That key wasn’t accepted. Check it in the Claude Console.' : 'Couldn’t connect: ' + ((e && e.message) || 'check your internet connection.'); }
+  };
+  document.getElementById('scpClear').onclick = function(){ try { localStorage.removeItem(S.KEY); } catch (e) {} show(); };
+  // (back navigation lives in the main script now: it needs the app’s own functions)
   show();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
