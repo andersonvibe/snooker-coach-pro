@@ -11707,8 +11707,8 @@ function pvPocketBag(T, add, p, outline){
   const ring = add(new T.TorusGeometry(r0, 0.003, 6, 32), PVGL.throatMat); ring.position.set(c[0], c[1], PV_NETTOP);
 }
 // the arena round the table, after the Crucible: a dark blue surround, steep banks of seats on three sides full
-// of spectators, the players' chairs and a water table at the side, and a scoreboard at each end. The floor stays
-// the light planks
+// of spectators, the players' chairs and a water table at the side, and a scoreboard at each end, over a deep
+// red carpet floor
 function pvArena(T, add, col){
   const F = PV_FLOOR, cx = L/2, cy = W/2;
   const box = (w, d, h, x, y, z, mat) => { const m = add(new T.BoxGeometry(w, d, h), mat); m.position.set(x, y, z); return m; };
