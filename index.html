@@ -1244,6 +1244,15 @@ body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
 
 .mfloat.rvcard{max-height:min(62vh, calc(100dvh - 190px));overflow-y:auto;border-color:var(--brass,#f2d488);gap:12px;padding:16px}
 .mfloat.rvcard.rvrun{display:none!important}
+/* the "Show me the difference" card is a compact sheet, not a panel: the ball it is about
+   has to stay visible above it while you read. So the legend is one line, the full
+   explanation hides behind "How to read this", and the card is capped shorter than the
+   review card — it scrolls rather than growing over the table. */
+.mfloat.rvcard.rvcmpact{max-height:min(44vh, calc(100dvh - 190px));padding:12px 14px;gap:8px}
+.rvcard.rvcmpact .rvhead{font-size:17px}
+.rvcard.rvcmpact .rvcmp{font-size:13px;line-height:1.45}
+.rvcard.rvcmpact .rvfix{padding:8px 10px;font-size:13.5px!important}
+.rvmini{background:none;border:0;color:var(--accent);font:600 12.5px var(--body);padding:0 0 0 6px;cursor:pointer;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .rvtop{font-size:14px}
 .rvhead{font:700 20px var(--display);letter-spacing:.01em;line-height:1.25;margin:2px 0 0!important}
 /* the headline numbers, pulled out of the text so the eye lands on them first */
@@ -6615,12 +6624,21 @@ function oppGameAfter(game, setup){
 }
 const SAFE_CUTS = [-0.92, -0.7, -0.4, 0, 0.4, 0.7, 0.92], SAFE_PACE = [0.9, 1.5, 2.3, 3.2, 4.0];
 function* findSafeties(mode, opt = {}){
+  // One time-box for the whole search, shared with the forceEscape recursion below: the
+  // snooker grid, the escape sweep and the mirror search all draw on the same 4 seconds, so
+  // the computer never sits thinking for half a minute before an ordinary safety. A fresh
+  // call starts its own budget; a recursive call inherits the one it was given.
+  const T0 = opt.deadline || performance.now(), CAP_MS = 4000;
+  const pastCap = () => performance.now() - T0 > CAP_MS;
   const setup = JSON.parse(JSON.stringify(state.setup)), game = JSON.parse(JSON.stringify(gameForSuggest()));
   const cue = setup[0];
   // the balls you can legally play: nearest few that can be hit directly
   let on = ballsOnFor(game, setup).map(id => setup.find(b => b.id === id)).filter(Boolean)
     .filter(o => canHitDirect(cue, o, setup))
     .sort((a, b) => Math.hypot(a.x-cue.x, a.y-cue.y) - Math.hypot(b.x-cue.x, b.y-cue.y));
+  // every ball on the white can reach directly, before the list below is cut down to the nearest few:
+  // in snooker mode the classic leave is often off one of the others, so those get a second pass below
+  const onAll = on.slice();
   // take the closest few, plus the furthest (thin safeties off the far end of a pack are classic)
   if (on.length > 3) on = [...on.slice(0, 2), on[on.length-1]];
   if (opt.quick && on.length > 2) on = [on[0], on[on.length-1]];
@@ -6638,9 +6656,13 @@ function* findSafeties(mode, opt = {}){
     // snookered: look all round for a way out off the cushions that hits a ball on first
     opt.escape = true;
     const ids = ballsOnFor(game, setup), res = [], N = opt.quick ? 180 : 300;
+    sweep:
     for (let i = 0; i < N; i++){
       const theta = i/N*2*Math.PI;
       for (const pace of [1.7, 2.8]){
+        // the sweep draws on the same time-box as the grid: on a tight pack a single
+        // simulation is slow, so check before every shot, not just every angle
+        if (pastCap()) break sweep;
         const r = evalShot(theta, pace, 0, 0, null, true);
         if (r && ids.includes(r.sm.info.firstHit)){ const diff = escapeHardship(r.sm, setup, r.sm.info.firstHit); res.push({kind:'safety', escape:true, id:r.sm.info.firstHit, theta, cut:0, pace, a:0, b:0, lv:r.lv, sc:r.sc - diff, diff, cueEnd:[r.after[0].x, r.after[0].y], nextSetup:r.after, next:{}}); }
       }
@@ -6658,13 +6680,20 @@ function* findSafeties(mode, opt = {}){
         lines.forEach((l1, i) => { const m1 = mirror([o.x, o.y], l1); aims.push({id, th:Math.atan2(m1[1] - cue.y, m1[0] - cue.x), n:1});
           lines.forEach((l2, j) => { if (j !== i){ const m2 = mirror(m1, l2); aims.push({id, th:Math.atan2(m2[1] - cue.y, m2[0] - cue.x), n:2}); } }); });
       }
+      // the mirror search is the most expensive part of the search, so it is skipped when the
+      // time-box is already spent: a late escape is no better than the ordinary safety that
+      // follows. The best-attempt fallback below needs no simulations, so it still runs past the cap.
+      if (!pastCap()){
       let k = 0;
+      mirror:
       for (const am of aims){
         for (const pace of [2.0, 3.2]) for (let d = -18; d <= 18; d++){
+          if (pastCap()) break mirror;
           const theta = am.th + d*0.0015, r = evalShot(theta, pace, 0, 0, null, true);
           if (r && ids.includes(r.sm.info.firstHit)){ const diff = escapeHardship(r.sm, setup, r.sm.info.firstHit); res.push({kind:'safety', escape:true, id:r.sm.info.firstHit, theta, cut:0, pace, a:0, b:0, lv:r.lv, sc:r.sc - diff, diff, cueEnd:[r.after[0].x, r.after[0].y], nextSetup:r.after, next:{}}); }
         }
         if (++k % 4 === 0) yield 0.8;
+      }
       }
       // still nothing: at least make a real attempt off the cushion at the ball, never a push into the ball in the way
       if (!res.length && aims.length){
@@ -6677,6 +6706,9 @@ function* findSafeties(mode, opt = {}){
     res.sort((x, y) => y.sc - x.sc);
     const top = res.slice(0, 6);
     for (const f of top){
+      // past the time-box, the sweep score stands: the jitter replays are a refinement, and
+      // the alternative is seconds more thinking for the same answer.
+      if (pastCap()){ f.score = f.sc; continue; }
       // escapes are touchy: keep the ones that still hit a ball on when slightly off line
       let ok = 0, sum = 0;
       for (const dth of [0, 0.003, -0.003]){ const r = evalShot(f.theta + dth, f.pace, 0, 0, null, false); if (r && ids.includes(r.sm.info.firstHit)){ ok++; sum += r.sc; } }
@@ -6690,25 +6722,69 @@ function* findSafeties(mode, opt = {}){
   // search for one is finer in pace and contact than for an ordinary safety
   const snk = mode === 'snooker';
   if (snk && on.length > 2) on = on.slice(0, 2);
-  const CUTS = snk ? [-0.95, -0.85, -0.7, -0.55, -0.4, -0.2, 0, 0.2, 0.4, 0.55, 0.7, 0.85, 0.95]
+  // the snooker search is the slowest thing the computer does: on a tight pack each simulation is
+  // expensive and the grid is wide, so it can sit thinking for half a minute before an ordinary
+  // safety. Time-box it — a few seconds, measured in the harness — and keep what it found by then.
+  // The thin cuts go first, both ways round, so the classic leaves are tried early and survive the cap.
+  // 0.98 is the thinnest clip the search tries: the Vafaei leave — the white frozen tight to the black —
+  // needs it, and the grid used to stop at 0.95.
+  // When the cap doesn't bind nothing changes: the same shots are tried and the list is sorted by score.
+  const CUTS = snk ? [-0.95, 0.95, -0.85, 0.85, -0.98, 0.98, -0.7, 0.7, -0.55, 0.55, -0.4, 0.4, -0.2, 0.2, 0]
     : opt.quick ? [-0.88, -0.45, 0, 0.45, 0.88] : SAFE_CUTS;
   const PACES = snk ? [0.45, 0.6, 0.8, 1.0, 1.25, 1.55, 1.9, 2.4, 3.0] : opt.quick ? [1.1, 2.1, 3.5] : SAFE_PACE;
-  const found = [], total = on.length*CUTS.length*PACES.length; let done = 0;
-  for (const obj of on){
-    for (const cut of CUTS){
-      const ad = aimDirection(cue, obj, cut), theta = Math.atan2(ad.dy, ad.dx);
-      for (const pace of PACES){
+  // the other balls on, for the second pass below: a snooker is usually laid off a ball that isn't the
+  // nearest — a thin clip off a ball further away that sends the white on behind the pack. Those get a
+  // thin-cut, running-pace grid only: the full grid on every ball would take far too long, and only
+  // these contacts can carry the white behind the pack. Capped to the three nearest of the rest
+  // (the classic leave is off a ball just beyond the nearest few) and two running paces, so the
+  // second pass stays quick even on a tight pack, where each simulation is expensive.
+  const snkExtra = snk ? onAll.filter(b => !on.some(o => o.id === b.id)).slice(0, 3) : [];
+  const XCUTS = [-0.95, -0.98, -0.55, 0, 0.55, 0.95, 0.98], XPACES = [1.9, 2.4, 3.0];
+  const found = [], total = on.length*CUTS.length*PACES.length + snkExtra.length*XCUTS.length*XPACES.length; let done = 0;
+  // thin cuts first, interleaved across the balls: a thin clip off either end of a row, at
+  // running pace, is tried in the first few dozen simulations, so the classic leaves are
+  // found well inside the time-box. Without the cap the order doesn't matter — the same
+  // shots are tried and the list is sorted by score before anything is picked.
+  grid:
+  for (const cut of CUTS){
+    for (const pace of PACES){
+      for (const obj of on){
+        if (pastCap()) break grid;
         done++;
+        const ad = aimDirection(cue, obj, cut), theta = Math.atan2(ad.dy, ad.dx);
         const r = evalShot(theta, pace, 0, 0, obj, true);
         if (r && r.sm.info.firstHit === obj.id) found.push({kind:'safety', id:obj.id, theta, cut, pace, a:0, b:0, lv:r.lv, sc:r.sc, cueEnd:[r.after[0].x, r.after[0].y], nextSetup:r.after, next:{}});
         yield done/total*0.6;
       }
     }
   }
+  // second pass, snooker mode only: if the nearest balls haven't produced a snooker, try the other
+  // balls on. A thin clip off one of those is how the white gets behind a central row of balls — the
+  // classic safety in the reel — and the nearest balls can't do it, because the white stops in front
+  // of the row or runs into it. Skipped when a snooker is already found, to keep the search quick —
+  // and skipped when the time-box is already spent, because a snooker found late here is no better
+  // than the ordinary safety that follows.
+  if (!pastCap() && snkExtra.length && !found.some(f => f.lv.snookered)){
+    extra:
+    for (const obj of snkExtra){
+      for (const cut of XCUTS){
+        const ad = aimDirection(cue, obj, cut), theta = Math.atan2(ad.dy, ad.dx);
+        for (const pace of XPACES){
+          if (pastCap()) break extra;
+          done++;
+          const r = evalShot(theta, pace, 0, 0, obj, true);
+          if (r && r.sm.info.firstHit === obj.id) found.push({kind:'safety', id:obj.id, theta, cut, pace, a:0, b:0, lv:r.lv, sc:r.sc, cueEnd:[r.after[0].x, r.after[0].y], nextSetup:r.after, next:{}});
+          yield done/total*0.6;
+        }
+      }
+    }
+  }
   // then try screw, top and a nudge of pace around the most promising, where spin often makes a safety
   found.sort((x, y) => y.sc - x.sc);
   const seeds = found.slice(0, opt.quick ? 3 : 6);
-  for (const sd of seeds){
+  // past the time-box, the seeds stand as they are: the spin variants are a refinement, and the
+  // grid scores they came from are good enough to choose from.
+  if (!pastCap()) for (const sd of seeds){
     // screw, top and side: side changes the angle off the cushions, which is how a break-off gets back to baulk
     for (const [b, a, kp] of (snk ? [[0, 0, 0.9], [0, 0, 1.1], [-0.3, 0, 1], [0.3, 0, 1], [0, 0.3, 1], [0, -0.3, 1]] : opt.quick ? [[-0.35, 0, 1], [0.3, 0, 1], [0, 0.3, 1], [0, -0.3, 1]] : [[-0.35, 0, 1], [0.3, 0, 1], [-0.35, 0, 1.25], [0.3, 0, 0.8], [0, 0.3, 1], [0, -0.3, 1], [0.2, 0.3, 1.2], [0.2, -0.3, 1.2]])){
       const pace = Math.min(4.2, sd.pace*kp), r = evalShot(sd.theta, pace, b, a, null, true);
@@ -6717,13 +6793,16 @@ function* findSafeties(mode, opt = {}){
     yield 0.6 + 0.1*(seeds.indexOf(sd)+1)/seeds.length;
   }
   if (!found.length){
-    if (!opt.forceEscape){ const g2 = findSafeties(mode, {...opt, forceEscape:true}); let r2; while (!(r2 = g2.next()).done) yield 0.9; return r2.value; }
+    if (!opt.forceEscape){ const g2 = findSafeties(mode, {...opt, forceEscape:true, deadline:T0}); let r2; while (!(r2 = g2.next()).done) yield 0.9; return r2.value; }
     return {list:[], reason:'No legal safety found that pots nothing.'};
   }
   // robustness: replay the best few a little softer, harder and off-line; safeties that hold up score better
   found.sort((x, y) => y.sc - x.sc);
   const top = found.slice(0, opt.quick ? 4 : 8);
   for (const f of top){
+    // past the time-box, the grid score stands: the full re-check and the jitter replays are a
+    // refinement, not a requirement, and the alternative is seconds more thinking for the same answer.
+    if (pastCap()){ f.score = f.sc; continue; }
     const base = evalShot(f.theta, f.pace, f.b, f.a);
     if (!base || base.sm.info.firstHit !== f.id){ f.score = -9; continue; }
     f.lv = base.lv; f.sc = base.sc; f.cueEnd = [base.after[0].x, base.after[0].y]; f.nextSetup = base.after;
@@ -7393,6 +7472,19 @@ function cpuTurnInner(){
         const s = r && r.list && r.list[0];
         if (s) cpuExecute({...s, safety:true}, L); else playSafe();
       });
+    } else if (m.level !== 'easy' && g.on !== ON_COLOUR){
+      // on medium and above, when the pot isn't on, the computer first looks for a genuine snooker —
+      // the classic safety that hides the white behind a row of balls — and takes it when the leave
+      // really snookers the opponent and holds up when the shot is slightly off. Medium only takes a
+      // strong, clear snooker; the stronger levels take one more readily, preferring it over an
+      // ordinary safety when the leave is good. Easy never looks: it just plays the ordinary safety.
+      const snkBar = {medium:1.0, advanced:0.7, expert:0.4, pro:0.4}[m.level];
+      thinkUI(true, 'The computer is looking for a snooker…');
+      runGen(findSafeties('snooker', {quick:true}), 0.7, 0.85, r => {
+        if (!state.match) return;
+        const s = r && r.list && r.list[0];
+        if (s && s.lv.snookered && s.score >= snkBar) cpuExecute({...s, safety:true}, L); else playSafe();
+      });
     } else playSafe();
   });
 }
@@ -7486,12 +7578,28 @@ function cpuExecute(shot, L){
     state.cpuBusy = false; state.cpuPlaying = true; thinkUI(false);
     if (!state.sim){ state.cpuPlaying = false; return; }
     document.getElementById('play').onclick();
-    // pocket cam for the pot itself: once the cue is through, cut in close behind the ball, down its line
-    // into the pocket — the television view for the shot that matters. Only when the computer is playing
-    // for a pot; safeties, escapes and the break-off stay on the wide.
+    // pocket cam for the pot itself — but not at the strike. The television wide (set by
+    // pvWatch when the shot starts) follows the white from the back of the table to contact,
+    // and only then does the camera cut to the pocket cam, as the ball drops: the cut is timed
+    // from the shot's own frames, the way the "Show me" replay does it, about half a second
+    // before the drop. The old cut fired at the strike, so the white's whole approach was
+    // behind the pocket camera and all you saw was the ball dropping. If the ball never drops
+    // in the sim (a miss), there is no pocket cam at all: the wide stays up.
     if (PV.open && shot.pocket && shot.id && shot.pNow != null && !shot.safety && !shot.escape){
       const pk = typeof shot.pocket === 'string' ? shot.pocket : shot.pocket.name;
-      if (pk){ PV.potLine = pk; PV.cpuBall = shot.id; PV.cpuCut = true; pvGlideFromHere(500); pvSync(); pvSchedule(); }
+      if (pk){
+        const sim = state.sim, oi = sim && sim.bs ? sim.bs.findIndex(b => b.id === shot.id) : -1;
+        let potF = -1;
+        if (oi >= 0 && sim.frames) for (let i = 0; i < sim.frames.length; i++){ if (!sim.frames[i][oi]){ potF = i; break; } }
+        if (potF > 0){
+          if (PV.cpuCutT) clearTimeout(PV.cpuCutT);
+          PV.cpuCutT = setTimeout(() => {
+            PV.cpuCutT = null;
+            if (!state.cpuPlaying || state.mode !== 'playing' || !PV.open) return;
+            PV.potLine = pk; PV.cpuBall = shot.id; PV.cpuCut = true; pvGlideFromHere(500); pvSync(); pvSchedule();
+          }, Math.max(0, (state.animStart - performance.now()) + potF/60*1000 - 450));
+        }
+      }
     }
     if (state.mode !== 'playing'){ state.cpuPlaying = false; }
   };
@@ -10730,7 +10838,7 @@ document.getElementById('rotateOff').onclick = () => { document.getElementById('
    Down behind the cue, where a player's eyes are: the tip behind the white, the object ball, the ghost ball and
    contact point, and the pocket in the distance. View only: the shot is still played on the flat table and nothing
    here touches the physics. Slide sideways to fine-tune the aim; slide up or down to stand up or get down on it. */
-var PV = {potLine:null, potCap:false, open:false, guides:true, lines:'aim', t:1, t0:0, head:0.17, headGoal:null, step:0, st:0, zoom:1, zt:1, pts:new Map(), pinch:null, cap:'', pocket:null, drag:null, raf:0, hinted:false, away:null, walk:null, live:null, skip:false, view:'tv', tvYaw:0, net:new Map(), orb:{yaw:0, tilt:0, s:1}, cpuShot:false, cpuCut:false, cpuBall:null, compare:null, potAt:null};
+var PV = {potLine:null, potCap:false, open:false, guides:true, lines:'aim', t:1, t0:0, head:0.17, headGoal:null, step:0, st:0, zoom:1, zt:1, pts:new Map(), pinch:null, cap:'', pocket:null, drag:null, raf:0, hinted:false, away:null, walk:null, live:null, skip:false, view:'tv', tvYaw:0, net:new Map(), orb:{yaw:0, tilt:0, s:1}, cpuShot:false, cpuCut:false, cpuBall:null, cpuCutT:null, compare:null, potAt:null};
 const PV_WALK_MS = 1100;
 const PV_ZOOM = [1, 4], PV_SIDE = 0.4, PV_STAND = 0.62;
 const PV_HEAD = [0.1, 1.1], PV_NEAR = 0.03, PV_MS = 900;
@@ -11331,8 +11439,10 @@ function pvDraw(){
     if (PV.view !== 'tv' || !pvOrbIdle() || Math.abs(Math.atan2(Math.sin(y - PV.tvYaw), Math.cos(y - PV.tvYaw))) > 0.01){ pvGlideFromHere(); PV.view = 'tv'; PV.tvYaw = y; PV.orb = {yaw:0, tilt:0, s:1}; }
     PV.step = PV.st = 0; PV.head = 0.17; PV.headGoal = null; pvSync();
     // the computer's shot is over: the pocket cam is done, and a player who prefers the flat table goes
-    // back to it for their own turn (a 3D player stays in 3D, as before)
-    if (PV.cpuShot){ PV.cpuShot = false; PV.cpuCut = false; PV.cpuBall = null; pvPotOff(); pvSync(); if (!pvStayHere()) setTimeout(() => { if (PV.open && !pvStayHere()) closePV(); }, 0); }
+    // back to it for their own turn (a 3D player stays in 3D, as before). Glide back to the wide first —
+    // the camera pulls out to the whole table instead of cutting hard off the pot. (The glide above only
+    // starts when the next shot's yaw differs, so a pot from the same end would otherwise jump.)
+    if (PV.cpuShot){ PV.cpuShot = false; PV.cpuCut = false; PV.cpuBall = null; if (PV.cpuCutT){ clearTimeout(PV.cpuCutT); PV.cpuCutT = null; } if (PV.potLine) pvGlideFromHere(900); pvPotOff(); pvSync(); if (!pvStayHere()) setTimeout(() => { if (PV.open && !pvStayHere()) closePV(); }, 0); }
   }
   if (PV.t < 1){ PV.t = Math.min(1, (performance.now() - PV.t0)/PV_MS); if (PV.t < 1) pvSchedule(); }
   // glide to a new place to look from, a new zoom or head height
@@ -11630,6 +11740,25 @@ function pvPotCam(){
   const o = (PV.potAt ? {x:PV.potAt[0], y:PV.potAt[1]} : (PV.cpuBall && state.setup.find(b => b.id === PV.cpuBall)) || (state.target && state.setup.find(b => b.id === state.target))), p = pocketNamed(PV.potLine);
   if (!o || !p) return null;
   const [px, py] = pocketAim(p), d = Math.hypot(px - o.x, py - o.y) || 1, ux = (px - o.x)/d, uy = (py - o.y)/d;
+  if (PV.cpuCut){
+    // television frames the whole shot, not just the drop: the white at contact, the contact itself,
+    // the object ball and the pocket all in one picture, the way the BBC's pot camera does it. So the
+    // camera stands further back and higher than a player's crouch — a medium shot from behind the ball,
+    // on a stand beyond the rail — and the lens is widened until the white and the pocket both fit.
+    // (The old close crouch showed little more than the ball dropping: the white was out of frame below
+    // it at contact, and its whole approach was behind the camera.)
+    const back = 1.15 + d*0.22, ex = o.x - ux*back, ey = o.y - uy*back;
+    const out = ex < 0.03 || ex > L - 0.03 || ey < 0.03 || ey > W - 0.03;
+    const e = [ex, ey, out ? 0.5 : 0.38];
+    const f = pvNorm([px - e[0], py - e[1], 0.01 - e[2]]);
+    const ghost = [o.x - ux*2*R, o.y - uy*2*R, R];   // the white at contact
+    const ang = q => { const v = pvNorm([q[0] - e[0], q[1] - e[1], q[2] - e[2]]); return Math.acos(Math.max(-1, Math.min(1, v[0]*f[0] + v[1]*f[1] + v[2]*f[2]))); };
+    const half = Math.max(ang(ghost), ang([o.x, o.y, R]), ang([px, py, 0.01]), 0.04) + 0.09;
+    const tan = x => Math.tan(x*Math.PI/180);
+    let F = 0.4*Math.min(pvW, pvH)/Math.tan(half);
+    F = Math.max((pvH/2)/tan(40), (pvW/2)/tan(42), Math.min((pvH/2)/tan(8), (pvW/2)/tan(10), F));
+    return pvFrame(e, f, F*PV.zt, pvH*0.36);
+  }
   const back = 0.6 + d*0.08, ex = o.x - ux*back, ey = o.y - uy*back;
   // crouched low behind the ball; over the rail if the line runs back off the table
   const out = ex < 0.03 || ex > L - 0.03 || ey < 0.03 || ey > W - 0.03;
@@ -13351,11 +13480,6 @@ function rvPocket(S, O){
   }
   return best;
 }
-// was this a pot you went for? (a safety played away from the pockets doesn't stop the game)
-function rvWasPot(S){
-  const O = S.target && S.setup.find(b => b.id === S.target);
-  return !!(O && rvPocket(S, O));
-}
 function shotReview(S){
   const setup = S.setup, cue = setup[0], sim = S.sim, info = sim.info, R_ = {head:'', lines:[], fix:null, fixSim:null};
   const O = (S.target && setup.find(b => b.id === S.target)) || (info.firstHit && setup.find(b => b.id === info.firstHit));
@@ -13492,15 +13616,38 @@ function shotReview(S){
   return R_;
 }
 
+// Did this shot actually go wrong? A foul, or a pot you went for and missed. The old gate only asked
+// whether the shot was aimed at a pocket, so the card popped up after every pot that went in and after
+// safeties whose aim line happened to point at a pocket. Now the card only stops the game when there is
+// something to coach: the ball you were potting didn't drop, and it was struck towards the pocket — it
+// missed the pocket by less than half a metre. A pot that went in never stops the game, and a safety —
+// hit thin or soft, the ball setting off well wide of the pocket — doesn't either. (The test is in
+// metres of miss, not degrees: a degree of aim error moves the contact point by millimetres, so the
+// object ball's direction is far more sensitive than the aim, and a degree test would throw out real
+// near misses on long pots.)
+function rvWentWrong(S, fouled){
+  if (fouled) return true;
+  if (S.breakOff) return false;
+  const O = S.target && S.setup.find(b => b.id === S.target);
+  if (!O) return false;
+  const P = rvPocket(S, O); if (!P) return false;
+  const sb = S.sim && S.sim.bs.find(b => b.id === O.id);
+  if (!sb || sb.pocket) return false;                       // it went in — nothing went wrong
+  const info = S.sim.info;
+  if (info.firstHit !== O.id || info.objDir == null) return false;   // the wrong ball first is a foul, handled above
+  const [px, py] = pocketAim(P), want = Math.atan2(py - O.y, px - O.x), d2 = Math.hypot(px - O.x, py - O.y);
+  return Math.abs(d2 * Math.sin(info.objDir - want)) <= 0.5;
+}
+
 // ---- the card that waits before the computer's turn ----
 function rvHold(m, then){
   const S = state.yourShot;
   if (!RV.pause || !S || m.pvp || state.review) return false;
-  const pend = m.pending;
-  if (!(pend && pend.offender === 'you') && (S.breakOff || !rvWasPot(S))) return false;
+  const pend = m.pending, fouled = !!(pend && pend.offender === 'you');
+  if (!rvWentWrong(S, fouled)) return false;
   let data = null; try { data = shotReview(S); } catch (e) {}
   // a foul: say the foul first, then what happened
-  if (pend && pend.offender === 'you' && data){ const f = (state.game.last || '').replace(/^You: /, '').split(/ (?:You|The computer|[A-Z][a-z]+) ha(?:s|ve) the cue ball in hand/)[0]; if (data.head) data.lines.unshift(data.head); data.head = f; }
+  if (fouled && data){ const f = (state.game.last || '').replace(/^You: /, '').split(/ (?:You|The computer|[A-Z][a-z]+) ha(?:s|ve) the cue ball in hand/)[0]; if (data.head) data.lines.unshift(data.head); data.head = f; }
   state.review = {m, S, then, open:false, data};
   setTimeout(closeCoachTip, 300);
   setLocked(false); renderMatch();
@@ -13516,11 +13663,15 @@ function rvGo(){
 function rvRender(box){
   const r = state.review, g = state.game;
   box.hidden = false; box.className = 'mfloat rvcard';
-  // the "Show me" comparison is up: a short card over the 3D view, with the legend and the way back
+  // the "Show me" comparison is up: a compact sheet over the 3D view, with the legend and the way back.
+  // It stays short on purpose — the ball it is about has to stay visible above it while you read — so
+  // the legend is one line and the full explanation hides behind "How to read this".
   if (r.compare && r.data){
     const d = r.data;
+    box.className = 'mfloat rvcard rvcmpact';
     box.innerHTML = `<p class="rvtop"><span class="rvhead">Your aim vs the aim that goes in</span></p>
-      <p class="rvcmp"><span class="rvyours">Red</span> is the aim you played. <span class="rvright">Green</span> is the aim that pots the ${rvNm(r.S.target)}. The two ghost balls show where the white would be at contact on each line — the dots are the contact points on the ball. Drag to walk round it.</p>
+      <p class="rvcmp"><span class="rvyours">Red</span> your aim · <span class="rvright">Green</span> the aim that pots the ${rvNm(r.S.target)}<button class="rvmini" data-rv="cmpmore">How to read this ▸</button></p>
+      <p class="rvcmp rvcmpfull" hidden>The two ghost balls show where the white would be at contact on each line — the dots are the contact points on the ball. Drag to walk round it.</p>
       ${d.fix ? `<p class="rvfix"><b>What would have gone in:</b> ${d.fix}</p>` : ''}
       <div class="prow rvbtns"><button class="chip" data-rv="back">‹ Back to the review</button></div>`;
     box.querySelectorAll('button[data-rv]').forEach(b => b.onclick = () => rvAct(b.dataset.rv));
@@ -13550,6 +13701,13 @@ function rvRender(box){
 function rvAct(k){
   const r = state.review; if (!r || state.mode === 'playing' || state.mode === 'replaying') return;
   if (k === 'go'){ rvGo(); return; }
+  if (k === 'cmpmore'){
+    // the compare card's "How to read this": show or hide the full legend in place, without
+    // re-rendering the card (a re-render would lose the toggle and jump the scroll).
+    const box = $m('mFloat'), full = box && box.querySelector('.rvcmpfull'), btn = box && box.querySelector('[data-rv="cmpmore"]');
+    if (full){ full.hidden = !full.hidden; if (btn) btn.textContent = full.hidden ? 'How to read this ▸' : 'Hide ▾'; }
+    return;
+  }
   if (k === 'why'){
     r.open = true; renderMatch(); return;
   }
@@ -13614,6 +13772,9 @@ function rvFixTVSetup(r){
   const fdx = Math.cos(d.fixTheta ?? S.theta), cue = S.setup[0];
   const yaw = Math.abs(fdx) < 0.35 ? (cue.x > L/2 ? Math.PI : 0) : (fdx > 0 ? 0 : Math.PI);
   pvPotOff();
+  // pan there slowly enough to follow: the old snap to the television view was over before
+  // you could see where the camera had gone. A second and a half, the way the walk-round glides.
+  pvGlideFromHere(1500);
   PV.view = 'tv'; PV.tvYaw = yaw; PV.orb = {yaw:0, tilt:0, s:1}; PV.zoom = 1; PV.away = null;
   pvSync(); pvSchedule();
 }
