@@ -4812,7 +4812,7 @@ function playShot(cueAct){
   if (state.micro) state.micro.played = {a:state.a, b:state.b, pace:state.pace, theta:aimNow().theta};
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   closeSheet(); PV.skip = false;
-  if (PV.open && (state.cpuPlaying || pvStayHere())) pvWatch(); else closePV();
+  if (PV.open && (state.cpuPlaying || pvStayHere() || (state.micro && state.micro.phase === 'demo'))) pvWatch(); else closePV();
   const wait = showTable();
   // the cue action: an off-line delivery or coming up early moves the shot off what was aimed
   // off a rest, spider or swan the cue doesn't go exactly where you aimed
@@ -10079,7 +10079,8 @@ document.getElementById('wcCourses').onclick = () => { wcEnd(); applyPreset('pra
 /* ---------- 60-second lessons: one idea, three shots ----------
    A micro-lesson in the shape of the short coaching reels: a concept card, then three
    variations of the same idea. Each one shows the strike point and the aim fraction,
-   the computer plays it, then you play the same position yourself. A point for the pot,
+   the computer plays it first-person, down on the cue like the reels, lifting to watch
+   the white finish, then you play the same position yourself. A point for the pot,
    a point for finishing the white in the circle. Positions and demo shots are checked
    against the physics: each demo pots and lands in the circle, and the wrong strike
    (follow for draw, plain follow for follow-with-side, and so on) misses it. */
@@ -10132,6 +10133,9 @@ function microStart(id){
 }
 function microEnd(){
   if (!state.micro) return;
+  const m = state.micro;
+  clearTimeout(m.revealT);
+  if (m.pvOpened && PV.open) closePV();
   state.micro = null; closeCoachTip();
   state.rules = false; state.game = null; document.getElementById('rulesOn').checked = false;
   setGuide(state.microGuide || 'short');
@@ -10182,17 +10186,52 @@ function microWatch(){
   microLoadVar(m.i);
   m.phase = 'demo'; setGuide('full');
   m.msg = '<b>Watch:</b> ' + microVar().tip;
-  microRender(); update();
+  // down on the cue, first-person like the coaching reels: the 3D view opens behind the white,
+  // cue in frame, and holds there while the strike and aim figures are read. The shot plays
+  // from that angle; microReveal lifts the camera once the red drops so the finish is clear.
+  const wasOpen = PV.open;
+  m.pvOpened = !wasOpen;
+  if (!wasOpen) openPV({eye:true, instant:true});
+  let glide = false;
+  if (wasOpen && (PV.view !== 'eye' || PV.away || PV.potLine || !pvOrbIdle())){ pvGlideFromHere(600); glide = true; }
+  PV.view = 'eye'; PV.away = null; pvPotOff();
+  PV.orb = {yaw:0, tilt:0, s:1}; PV.zoom = PV.zt = 1; PV.step = PV.st = 0;
+  PV.head = 0.17; PV.headGoal = null; PV.cap = ''; PV.hinted = true;
+  if (!glide) PV.walk = null;
+  microRender(); update(); pvSync(); pvSchedule();
   setTimeout(() => { if (state.micro === m && m.phase === 'demo' && m.demo){
     // play the exact resolved line, not the cut-slider rounding of it
     state.target = null; state.freeTheta = m.demo.theta; state.a = m.demo.a; state.b = m.demo.b; state.pace = m.demo.pace; paceEl.value = m.demo.pace;
     update();   // playShot plays the preview sim, so recompute it on the exact line
     document.getElementById('play').disabled = false; document.getElementById('play').onclick();
+    microReveal(m);
   } }, 900);
+}
+// the demonstration opens down on the cue; once the red drops, lift and pull back behind the
+// shot, as a player stands up to watch the white run, so it settling in (or out of) the circle
+// is plain to see. Timed from the shot's own frames, the way the pocket-cam cut is.
+function microReveal(m){
+  const sim = state.sim; if (!sim || !sim.frames || !PV.open) return;
+  const ri = sim.bs.findIndex(b => b.id === 'red1');
+  let potF = -1;
+  if (ri >= 0) for (let i = 0; i < sim.frames.length; i++){ if (!sim.frames[i][ri]){ potF = i; break; } }
+  const start = Math.min(1.4, Math.max(0.6, (potF > 0 ? potF/60 : 0.6) + 0.1));
+  clearTimeout(m.revealT);
+  m.revealT = setTimeout(() => {
+    if (state.micro !== m || m.phase !== 'demo' || state.mode !== 'playing' || !PV.open) return;
+    pvGlideFromHere(950);
+    PV.head = 1.05; PV.headGoal = null;
+    pvSync(); pvSchedule();
+  }, Math.max(0, (state.animStart - performance.now()) + start*1000));
 }
 function microTry(){
   const m = state.micro, v = microVar(); if (!m) return;
+  clearTimeout(m.revealT);
   microLoadVar(m.i);
+  // the demonstration borrowed the 3D view: hand it back, so your turn is on the flat table
+  // with the short guide, as it was. If the 3D view was already open, it stays open.
+  if (m.pvOpened && PV.open) closePV();
+  m.pvOpened = false;
   // your turn from the same position: aim on the pot, strike and pace yours to choose
   const r = wcResolve({pot:'red1', pocket:v.pocket, a:0, b:0, pace:1.4});
   state.a = 0; state.b = 0; state.pace = 1.4; paceEl.value = 1.4; setElev(4);
@@ -10239,6 +10278,7 @@ function microJudge(sim){
 }
 function microFinish(){
   const m = state.micro, sim = state.sim;
+  clearTimeout(m.revealT);
   state.mode = 'after';
   if (m.phase === 'demo'){
     m.phase = 'tryReady';
@@ -11559,8 +11599,8 @@ function pvWalkTo(sx, sy){
   pvSetMode('tv', Math.hypot(vx, vy) > 0.3 ? Math.atan2(vy, vx) : Math.atan2(C.f[1], C.f[0]));
   return true;
 }
-// a whole frame in the player's view: open by itself for every shot when it's set to, outside courses and tricks
-const pvStayHere = () => matchPrefs.view === 'eye' && !state.wc && !state.trick && !state.tour && !state.drill;
+// a whole frame in the player's view: open by itself for every shot when it's set to, outside courses, tricks and lessons
+const pvStayHere = () => matchPrefs.view === 'eye' && !state.wc && !state.trick && !state.tour && !state.drill && !state.micro;
 function pvAuto(){
   if (!pvStayHere() || PV.open || PV.skip || state.mode !== 'setup' || !state.setup.length) return;
   const menu = document.getElementById('menu'); if (menu && !menu.hidden) return;
@@ -11576,9 +11616,12 @@ function pvWatch(){
   PV.live = {t0:performance.now()}; PV.cap = ''; PV.awayCap = PV.spinCap = false;
   PV.cpuShot = !!state.cpuPlaying; // the computer's shot stays on the television main shot (see pvCpuMain)
   for (const b of state.setup) PV.net.delete(b.id);
-  // the moment the cue goes through, back up on the whole table to watch the balls run
+  // the moment the cue goes through, back up on the whole table to watch the balls run.
+  // A 60-second lesson demonstration is the exception: it stays down on the cue, first-person
+  // like the coaching reels, and microReveal lifts the camera once the red drops.
+  const microDemo = !!(state.micro && state.micro.phase === 'demo');
   if (state.cpuPlaying){ const d = Math.atan2(Math.sin(Math.PI - PV.tvYaw), Math.cos(Math.PI - PV.tvYaw)); if (PV.view !== 'tv' || Math.abs(d) > 0.02 || !pvOrbIdle()){ pvGlideFromHere(650); PV.view = 'tv'; PV.tvYaw = Math.PI; } }
-  else if (PV.view !== 'tv' || !pvOrbIdle()){ pvGlideFromHere(650); PV.view = 'tv'; PV.tvYaw = pvShotYaw(); }
+  else if (!microDemo && (PV.view !== 'tv' || !pvOrbIdle())){ pvGlideFromHere(650); PV.view = 'tv'; PV.tvYaw = pvShotYaw(); }
   PV.zoom = 1; PV.orb = {yaw:0, tilt:0, s:1}; pvSync(); pvSchedule();
 }
 function pvLiveBalls(){
@@ -11712,6 +11755,23 @@ function pvLabel(text, p, col, dy = -10){
   c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,0.6)'; c.strokeText(text, s[0], s[1] + dy); c.fillStyle = col; c.fillText(text, s[0], s[1] + dy); c.restore();
 }
 
+// the target circle (routines and 60-second lessons), on the cloth in 3D as on the flat table:
+// the same gold dashed ring drawZone paints, projected onto the cloth
+function pvZoneDraw(){
+  const z = (state.drill && !state.drill.done && state.drill.st && state.drill.st.zone)
+    || (state.micro && microLesson() && microLesson().zone); if (!z) return;
+  const c = pvCtx, pts = [];
+  for (let i = 0; i <= 56; i++){ const t = i/56*Math.PI*2; pts.push(pvPt([z.x + z.r*Math.cos(t), z.y + z.r*Math.sin(t), 0.0006])); }
+  c.save();
+  if (pts.every(Boolean)){
+    c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath();
+    c.fillStyle = 'rgba(242,212,136,0.16)'; c.fill();
+  }
+  c.beginPath(); let on = false;
+  for (const p of pts){ if (!p){ on = false; continue; } on ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); on = true; }
+  c.setLineDash([5, 4]); c.lineWidth = 2; c.strokeStyle = 'rgba(242,212,136,0.95)'; c.stroke();
+  c.restore();
+}
 function pvDraw(){
   PV.raf = 0;
   if (!PV.open) return;
@@ -11761,6 +11821,7 @@ function pvDraw(){
   }
   const cue = state.setup[0], aim = aimNow(), balls = allBalls.filter(b => b.z > R*0.5);
   if (!gl) balls.forEach(pvShadow);
+  pvZoneDraw();
   const guides = PV.guides && guideOK() && !PV.live && !PV.compare, tgt = state.target && balls.find(b => b.id === state.target);
   const full = guides && PV.lines === 'full' && state.sim && state.mode === 'setup' ? pvFullLines(state.sim) : null;
   // your aim, on the cloth: from the white to the ghost ball (or on to the cushion)
