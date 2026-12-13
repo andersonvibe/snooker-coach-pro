@@ -481,6 +481,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .cahint{margin:8px 0 0;font-size:14px;color:rgba(255,255,255,.85)}
 .mstar{border-color:#f2d488!important;box-shadow:0 0 0 1px #f2d488 inset}
 .wcteach{background:rgba(242,212,136,.14);border-radius:10px;padding:10px 12px}
+/* 60-second lessons: strike point and aim fraction figures */
+#microFig{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-start}
+.microfig{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.microfig b{color:var(--ink)}
+.microScores{margin:6px 0;padding-left:20px}
 .tkpop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,20,12,.55);backdrop-filter:blur(2px);animation:tkfade .25s ease-out}
 .tkpop .card{position:relative;max-width:340px;width:100%;text-align:center;border-radius:20px;padding:26px 20px 20px;color:#fff;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:tkzoom .55s cubic-bezier(.2,1.4,.4,1) both;overflow:hidden}
 .tkpop.win .card{background:radial-gradient(circle at 50% 0%,#2fa866,#145c36 70%);border:2px solid #f2d488}
@@ -1319,6 +1324,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <button class="mhowto" data-htp><span class="mhticon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8" fill="none" stroke="#f2d488" stroke-width="2" opacity=".85"/><rect x="13" y="8" width="6" height="21" rx="3" fill="#fffaf0"/><circle cx="16" cy="11" r="2" fill="#c4161c"/></svg></span><span><b>How to play</b><span>Start with the buttons: a two-minute tour in a real frame, step by step.</span></span></button>
       <button class="mtile mrow mpic" data-go="learn"><span class="mbanner mph-learn" aria-hidden="true"></span><b>New to snooker? Start here</b><span>The rules played out on the table, tactics, the history and the greats.</span></button>
       <button class="mtile mrow mpic bl" data-go="courses"><span class="mbanner mph-routines" aria-hidden="true"></span><b>Coaching courses</b><span>Fifteen courses, step by step: aiming, potting, pace, where the white goes, side and cushions, then break-building, the black and the pack, safety, snookers, plants, the pack and doubles. Watch, predict, then try it.</span></button>
+      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, three shots: watch it played, then play it yourself and finish the white in the circle. First lesson: parallel-ball position play.</span></button>
       <div class="mcard mprac"><span class="mbanner mph-practice" aria-hidden="true"></span><b>Practise</b><span>Set up any shot on a free table and see where every ball goes, or work through scored routines: line-ups, long pots and drills.</span>
         <div class="mpbtns"><button class="mtile mpb" data-go="practice">Free table</button><button class="mtile mpb" data-go="routines">Scored routines</button></div></div>
     </section>
@@ -1448,6 +1454,23 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
         <button class="chip" id="wcNext">Next ›</button>
         <button class="chip" id="wcCourses">All courses</button>
         <button class="chip" id="wcEnd">Menu</button>
+      </div>
+    </div>
+    <div class="scoreboard trickbar" id="microBar" hidden>
+      <div class="dhead"><span class="dname" id="microName"></span><span class="rlevel" id="microProg"></span></div>
+      <p class="lastshot wcteach" id="microTeach"></p>
+      <div id="microFig" hidden></div>
+      <p class="lastshot" id="microMsg" aria-live="polite"></p>
+      <div class="prow">
+        <button class="primary" id="microStart">Start the lesson</button>
+        <button class="primary" id="microWatchBtn" hidden>▶ Watch it</button>
+        <button class="chip" id="microAgain" hidden>Watch again</button>
+        <button class="primary" id="microNextBtn" hidden>Next shot ›</button>
+        <button class="primary" id="microReplay" hidden>Play the lesson again</button>
+      </div>
+      <div class="prow">
+        <button class="chip" id="microListBtn">All lessons</button>
+        <button class="chip" id="microEndBtn">Menu</button>
       </div>
     </div>
     <div class="scoreboard trickbar" id="trickBar" hidden>
@@ -1601,6 +1624,14 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
     </div>
     <p class="pstep">Fifteen courses in order. The skill courses teach one thing at a time; the game courses put them together in real situations, point you back to the skill that let you down, and finish with a mixed test. Each course opens when you finish the one before.</p>
     <div id="courseList"></div>
+  </section>
+  <section class="panel routines" id="microPanel" hidden>
+    <div class="phead">
+      <h2>60-second lessons</h2>
+      <button class="chip" id="microMenu">Menu</button>
+    </div>
+    <p class="pstep">One idea at a time, in three shots. Watch the computer play it — strike point, aim and all — then play the same position yourself. A point for the pot, a point for finishing the white in the circle.</p>
+    <div id="microList"></div>
   </section>
   <section class="panel routines" id="trickPanel" hidden>
     <div class="phead">
@@ -3626,7 +3657,7 @@ function landWanted(){
   const vw = window.innerWidth, vh = window.innerHeight;
   if (!(vw > vh && vh <= 540 && vw <= 1100)) return false;
   // course, trick and routine lists read better as a normal page
-  return !['coursePanel', 'trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'photoPanel'].some(id => { const el = document.getElementById(id); return el && !el.hidden; });
+  return !['coursePanel', 'trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'photoPanel', 'microPanel'].some(id => { const el = document.getElementById(id); return el && !el.hidden; });
 }
 function syncLand(){
   const on = landWanted();
@@ -3721,7 +3752,8 @@ function drawLeather(p){
 }
 
 function drawZone(){
-  const z = state.drill && !state.drill.done && state.drill.st && state.drill.st.zone; if (!z) return;
+  const z = (state.drill && !state.drill.done && state.drill.st && state.drill.st.zone)
+    || (state.micro && microLesson() && microLesson().zone); if (!z) return;
   ctx.save(); ctx.beginPath(); ctx.arc(X(z.x, z.y), Y(z.x, z.y), z.r*s, 0, Math.PI*2);
   ctx.fillStyle = 'rgba(242,212,136,0.16)'; ctx.fill(); ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(242,212,136,0.95)'; ctx.stroke(); ctx.restore();
 }
@@ -3759,7 +3791,7 @@ function draw(){
   if (PV && PV.open){ if (state.mode === 'setup' || PV.live) pvSchedule(); else closePV(); }
   else pvAuto();
   dockSummary();
-  document.getElementById('playOn').hidden = state.mode !== 'after' || !!state.drill;
+  document.getElementById('playOn').hidden = state.mode !== 'after' || !!state.drill || !!state.micro;
   document.getElementById('undo').hidden = !state.history.length || (state.mode === 'playing' || state.mode === 'replaying');
   { const dpr = window.devicePixelRatio || 1; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cw,ch); clampTV(); ctx.setTransform(dpr*tv.z,0,0,dpr*tv.z,dpr*tv.ox,dpr*tv.oy); }
   // wooden rail
@@ -3824,7 +3856,7 @@ function draw(){
 
   if (state.mode === 'after'){
     if (pathsOn()) drawPaths(bs, 0.9);
-    drawWC(); drawTour();
+    drawZone(); drawWC(); drawTour();
     state.setup.forEach(b => { ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.setLineDash([2,3]); circle(b.x,b.y,R*s); ctx.stroke(); ctx.setLineDash([]); });
     bs.forEach(b => { if (b.on) drawBall(b.x,b.y,b.id); });
     return;
@@ -4582,6 +4614,7 @@ function paceText(){
 function cap(t){ return t[0].toUpperCase()+t.slice(1); }
 function results(){
   if (state.trick){ document.getElementById('resultList').innerHTML = '<li>Trick shots: no hints. Judge it yourself.</li>'; return; }
+  if (state.micro && state.micro.phase === 'try'){ document.getElementById('resultList').innerHTML = '<li>Your shot: pot the red, finish the white in the circle. Judge the strike and pace yourself.</li>'; return; }
   if (state.match && !pathsOn()){ document.getElementById('resultList').innerHTML = '<li>In a frame, where the balls will go is hidden: you judge it, as on a real table. Set the guide to Full paths to see it.</li>'; return; }
   const {bs, info} = state.sim; const out = [];
   const tname = state.target ? INFO[kindOf(state.target)].name : null;
@@ -4666,8 +4699,8 @@ function equipFor(setup, theta){
 // keep the strike within what the bridge allows (and remember what the player chose, to go back to afterwards)
 function enforceEquip(){
   const th = state.target || state.freeTheta != null ? aimNow().theta : null;
-  // trick shots are set up to be played with the hand, as exhibition players do
-  const eq = state.equip = state.trick || (state.wc && !(crs(state.wc.cid) || {}).equip) || state.tour ? {key:'hand', ...EQUIP.hand, reach:0} : equipFor(state.setup, th);
+  // trick shots and 60-second lessons are set up to be played with the hand, as exhibition players do
+  const eq = state.equip = state.trick || state.micro || (state.wc && !(crs(state.wc.cid) || {}).equip) || state.tour ? {key:'hand', ...EQUIP.hand, reach:0} : equipFor(state.setup, th);
   if (state.userElev == null) state.userElev = state.elev;
   const want = Math.max(state.userElev, eq.elevMin);
   if (state.elev !== want){ state.elev = want; elevEl.value = want; document.getElementById('elevRead').textContent = elevLabel(want) + `${eq.elevMin > 4 ? ' (forced)' : ''}`; }
@@ -4769,12 +4802,14 @@ function playShot(cueAct){
   if (!Number.isFinite(aimNow().theta)) return;   // no aim, no shot (a bad aim must never fire the white into nowhere)
   if (state.match && ((state.match.turn !== 'you' && !state.match.pvp) || state.match.pending || state.match.frameOver) && !state.cpuPlaying) return;
   if (state.trick && state.trick.phase !== 'try' && state.trick.phase !== 'demo') return;
+  if (state.micro && state.micro.phase !== 'try' && state.micro.phase !== 'demo') return;
   // swipe to cue: in a match, the player's own shot goes through the cue action first
   if (!cueAct && swipeOn()){ openCueAction(); return; }
   if (state.match && !state.cpuPlaying) playTrack.startAt = Date.now();
   const rvMine = !!(state.match && !state.cpuPlaying && !state.match.pvp && state.match.turn === 'you');
   const rvPre = rvMine ? {setup:JSON.parse(JSON.stringify(state.setup)), theta:aimNow().theta, pace:state.pace, a:state.a, b:state.b, elev:state.elev, target:state.target, cut:state.cut, pocket:(typeof PV !== 'undefined' && PV.pocket) || null, breakOff:!!(state.game && state.game.shots === 0)} : null;
   if (state.wc){ state.wc.pre = {setup:JSON.parse(JSON.stringify(state.setup)), game:JSON.parse(JSON.stringify(state.game || {}))}; state.wc.shotPlayed = {a:state.a, b:state.b, pace:state.pace, theta:aimNow().theta, elev:state.elev}; }
+  if (state.micro) state.micro.played = {a:state.a, b:state.b, pace:state.pace, theta:aimNow().theta};
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   closeSheet(); PV.skip = false;
   if (PV.open && (state.cpuPlaying || pvStayHere())) pvWatch(); else closePV();
@@ -4782,14 +4817,14 @@ function playShot(cueAct){
   // the cue action: an off-line delivery or coming up early moves the shot off what was aimed
   // off a rest, spider or swan the cue doesn't go exactly where you aimed
   const eqp = state.equip;
-  if (eqp && eqp.aimMul > 1 && !state.cpuPlaying && !(state.trick && state.trick.phase === 'demo') && !(state.wc && state.wc.phase !== 'practice' && state.wc.phase !== 'test')){
+  if (eqp && eqp.aimMul > 1 && !state.cpuPlaying && !(state.trick && state.trick.phase === 'demo') && !(state.micro && state.micro.phase === 'demo') && !(state.wc && state.wc.phase !== 'practice' && state.wc.phase !== 'test')){
     const th = state.sim.aim.theta + gauss()*AIM_SIGMA*eqp.aimMul, pace = state.pace*(1 + gauss()*0.02*eqp.aimMul);
     state.sim = simulate({theta:th, pace, elev:state.elev});
   }
   // struck past the normal miscue limit (a massé struck wide): less accurate, and now and then the tip slips off
   state.miscued = false;
   const overLim = Math.hypot(state.a, state.b) - MISCUE;
-  if (overLim > 0.005 && !state.cpuPlaying && !(state.trick && state.trick.phase === 'demo') && !(state.wc && state.wc.phase !== 'practice' && state.wc.phase !== 'test')){
+  if (overLim > 0.005 && !state.cpuPlaying && !(state.trick && state.trick.phase === 'demo') && !(state.micro && state.micro.phase === 'demo') && !(state.wc && state.wc.phase !== 'practice' && state.wc.phase !== 'test')){
     const k = Math.min(1, overLim/(MASSE_REACH - MISCUE)), th0 = state.sim.aim.theta;
     if (Math.random() < 0.25*k){
       // a miscue: the tip skids off the side of the ball, so the white goes off weakly with little spin and off line
@@ -4800,7 +4835,7 @@ function playShot(cueAct){
     }
   }
   // a power shot: a good player keeps it on line most of the time, but now and then it comes off a fraction
-  if (!state.cpuPlaying && state.pace > 3.4 && !(state.trick && state.trick.phase === 'demo') && !(state.wc && state.wc.phase !== 'practice' && state.wc.phase !== 'test') && Math.random() < 0.3){
+  if (!state.cpuPlaying && state.pace > 3.4 && !(state.trick && state.trick.phase === 'demo') && !(state.micro && state.micro.phase === 'demo') && !(state.wc && state.wc.phase !== 'practice' && state.wc.phase !== 'test') && Math.random() < 0.3){
     const k = Math.min(1, (state.pace - 3.4)/1.1), th = state.sim.aim.theta + gauss()*k*0.15*Math.PI/180;
     state.sim = simulate({theta:th, pace:state.pace, elev:state.elev});
   }
@@ -4824,6 +4859,7 @@ const swipeOn = () => {
   if (matchPrefs.cueing !== 'swipe' || state.cpuPlaying) return false;
   if (state.match) return state.match.turn === 'you' || state.match.pvp;
   if (state.tour) return false;
+  if (state.micro) return state.micro.phase === 'try';
   if (state.wc) return state.wc.phase === 'practice' || state.wc.phase === 'test';
   if (state.trick) return state.trick.phase === 'try';
   return true;
@@ -4901,6 +4937,7 @@ document.querySelectorAll('.nudge[data-d]').forEach(b => b.onclick = () => {
   setAimTheta(aimNow().theta + parseFloat(b.dataset.d)*Math.PI/180); schedule();
 });
 document.getElementById('reset').onclick = () => {
+  if (state.micro){ if (state.mode !== 'playing'){ microLoadVar(state.micro.i); state.micro.phase = 'watch'; setGuide('full'); state.micro.msg = microVar().tip; microRender(); update(); } return; }
   if (state.drill){ document.getElementById('dRestart').click(); return; }
   if (state.preset === 'photo' && state.photoSetup){
     state.setup = JSON.parse(JSON.stringify(state.photoSetup)); state.history = []; state.mode = 'setup'; state.freeTheta = null;
@@ -4912,7 +4949,9 @@ document.getElementById('reset').onclick = () => {
 
 /* ---------- setups, adding balls, playing on ---------- */
 function applyPreset(key){
+  if (state.micro) microEnd();
   if (state.trick) endTricks();
+  if (!PRESETS[key]) key = 'practice';
   state.replay = null;
   state.drill = null; document.getElementById('play').disabled = false;
   const pr = PRESETS[key];
@@ -5082,6 +5121,7 @@ function finishShot(){
   if (state.match){ matchFinish(); return; }
   if (state.tour){ tourFinish(); return; }
   if (state.wc){ wcFinish(); return; }
+  if (state.micro){ microFinish(); return; }
   if (state.trick){ trickFinish(); return; }
   if (state.drill && !state.drill.done){ drillFinish(); return; }
   // practice: the next shot is played from wherever the balls stopped (Undo goes back, Replay shows the last one)
@@ -5110,6 +5150,7 @@ function renderScore(){
   const box = document.getElementById('scoreboard');
   if (state.tour){ box.hidden = true; document.getElementById('undo').hidden = true; tourRender(); return; }
   if (state.wc){ box.hidden = true; document.getElementById('undo').hidden = true; wcRender(); return; }
+  if (state.micro){ box.hidden = true; document.getElementById('undo').hidden = true; microRender(); return; }
   if (state.trick){ box.hidden = true; document.getElementById('undo').hidden = true; renderTrick(); return; }
   if (state.match){ box.hidden = true; document.getElementById('undo').hidden = true; renderMatch(); return; }
   box.hidden = !state.rules;
@@ -6139,6 +6180,7 @@ function drillGame(){
 }
 function startRoutine(id){
   const def = ROUTINES.find(r => r.id === id); if (!def) return;
+  if (state.micro) microEnd();
   if (state.trick) endTricks();
   state.rules = false; document.getElementById('rulesOn').checked = false; state.game = null;
   state.preset = 'routine'; state.history = []; state.suggestions = null;
@@ -6514,6 +6556,7 @@ function landChipText(){
   if (m && g) return (m.pvp ? `${m.names.you} ${g.score} – ${g.opp} ${m.names.cpu}` : `You ${g.score} – ${g.opp} Computer`) + (m.frameOver ? '' : ` · ${m.turn === 'you' || m.pvp ? 'your turn' : 'computer’s turn'}`);
   if (state.wc){ const c = crs(state.wc.cid), st = c && c.steps[state.wc.i]; return c ? `${c.name}${st ? ' · ' + st.name : ''}` : 'Course'; }
   if (state.trick){ const t = trickNow(); return t ? `Trick: ${t.name}` : 'Trick shots'; }
+  if (state.micro){ const l = microLesson(); return l ? `60-second lesson · ${l.name}` : '60-second lessons'; }
   if (state.tour) return 'Learn snooker';
   if (state.drill) return 'Routine';
   return 'Notes';
@@ -6530,7 +6573,7 @@ function dockSummary(){
   else c = 'free aim';
   const p = state.pace, pn = p < 0.55 ? 'very slow' : p < 1.05 ? 'slow' : p < 1.85 ? 'medium' : p < 2.8 ? 'firm' : p < 3.5 ? 'hard' : 'power';
   const mm = state.match;
-  const msg = state.trick && state.trick.phase === 'demo' ? 'Watch the computer' : mm && !mm.frameOver && mm.turn === 'cpu' && !mm.pvp ? 'Computer’s turn' : mm && mm.pending && (mm.turn === 'you' || mm.pvp) ? 'Your choice: see above' : '';
+  const msg = state.micro && state.micro.phase === 'demo' ? 'Watch the computer' : state.trick && state.trick.phase === 'demo' ? 'Watch the computer' : mm && !mm.frameOver && mm.turn === 'cpu' && !mm.pvp ? 'Computer’s turn' : mm && mm.pending && (mm.turn === 'you' || mm.pvp) ? 'Your choice: see above' : '';
   document.getElementById('dockSum').textContent = msg || `${v}${sd} · ${c} · ${pn}`;
   document.getElementById('dock').classList.toggle('dk-msg', !!msg);
   { const sd = a > 0.08 ? 'right' : a < -0.08 ? 'left' : '', vs = v === 'Strong top' ? 'Top' : v === 'Deep screw' ? 'Screw' : v;
@@ -7670,7 +7713,7 @@ function leaveMatch(){
   showMatchUI(false);
 }
 $m('mStart').onclick = () => closeMenu(() => {
-  endTricks(); wcEnd(); tourEnd(); clearSavedMatch();
+  endTricks(); wcEnd(); tourEnd(); microEnd(); clearSavedMatch();
   state.match = newMatch();
   if (!state.match || state.practiceGuide == null) state.practiceGuide = state.guide; setGuide(matchPrefs.guide);
   startFrame();
@@ -7689,7 +7732,7 @@ menuEl.querySelectorAll('.mtile, .mhero, .mtabgo').forEach(t => t.onclick = () =
   if (go === 'learn'){ openLearn('rules'); return; }
   if (go === 'settings'){ menuView('me'); return; }
   closeMenu(() => {
-    leaveMatch(); endTricks(); wcEnd(); tourEnd(); $m('trickPanel').hidden = true; $m('gamePanel').hidden = true; $m('coursePanel').hidden = true;
+    leaveMatch(); endTricks(); wcEnd(); tourEnd(); microEnd(); $m('trickPanel').hidden = true; $m('gamePanel').hidden = true; $m('coursePanel').hidden = true; $m('microPanel').hidden = true;
     if (go === 'practice'){ applyPreset('practice'); }
     if (go === 'routines'){ applyPreset('practice'); $m('routinesOpen').click(); setTimeout(() => $m('routinePanel').scrollIntoView({block:'start'}), 50); }
     if (go === 'photo'){ applyPreset('practice'); cfOpen(); }
@@ -7698,6 +7741,7 @@ menuEl.querySelectorAll('.mtile, .mhero, .mtabgo').forEach(t => t.onclick = () =
     if (go === 'mygame'){ openGame(false); }
     if (go === 'whitecourse'){ wcStart('white'); }
     if (go === 'courses'){ applyPreset('practice'); openCoursePanel(); }
+    if (go === 'micro'){ applyPreset('practice'); openMicroPanel(); }
     if (go === 'strategy'){ tourStart('strategy'); }
   });
 });
@@ -7721,7 +7765,7 @@ function appTabsTick(){
   if (!show) return;
   document.body.style.setProperty('--tabH', appTabs.offsetHeight + 'px');
   const tp = document.getElementById('trickPanel');
-  const cur = learnOpen ? 'learn' : B.contains('cfflow') ? 'photo' : (tp && !tp.hidden) ? 'tricks' : ['coursePanel','routinePanel'].some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent; }) ? 'learn' : '';
+  const cur = learnOpen ? 'learn' : B.contains('cfflow') ? 'photo' : (tp && !tp.hidden) ? 'tricks' : ['coursePanel','routinePanel','microPanel'].some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent; }) ? 'learn' : '';
   appTabs.querySelectorAll('[data-at]').forEach(b => { if (b.dataset.at === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 setInterval(appTabsTick, 250); appTabsTick();
@@ -8037,7 +8081,7 @@ document.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { const
    up a shot on the practice table, with the paths showing, so you can see the idea work, and a link to the
    practice round that drills it. */
 function lessonShot(balls, target, pocket, strike){
-  closeMenuIfOpen(); leaveMatch(); endTricks(); wcEnd(); tourEnd(); state.drill = null; state.rules = false; document.getElementById('rulesOn').checked = false; state.game = null;
+  closeMenuIfOpen(); leaveMatch(); endTricks(); wcEnd(); tourEnd(); microEnd(); state.drill = null; state.rules = false; document.getElementById('rulesOn').checked = false; state.game = null;
   state.preset = 'lesson'; state.history = []; state.replay = null; state.suggestions = null; sugList.innerHTML = '';
   state.setup = balls.map(b => ({...b})); state.mode = 'setup'; state.target = target; state.freeTheta = null;
   setGuide('full');
@@ -8062,7 +8106,7 @@ function trickMade(){ try { return JSON.parse(localStorage.getItem('cbt-tricks-m
 function trickOpen(id){ return TRICK_ORDER.indexOf(id) < TRICK_FREE || trickMade().includes(id); }
 function trickBest(){ let b = 0; try { b = +(localStorage.getItem('cbt-tricks') || 0); } catch (e) {} return b; }
 function beginTricks(mode, order){
-  closePop(); wcEnd(); tourEnd();
+  closePop(); wcEnd(); tourEnd(); microEnd();
   leaveMatch(); state.drill = null; state.rules = false; document.getElementById('rulesOn').checked = false; state.game = null;
   document.getElementById('trickPanel').hidden = true;
   if (!state.trick) state.savedGuide = state.guide;
@@ -9065,9 +9109,9 @@ const TOURS = {
 };
 function tourScenes(key){ const out = []; TOURS[key].chapters.forEach((c, ci) => c.scenes.forEach((s, si) => out.push({...s, chapter:c.name, ci, links: si === c.scenes.length - 1 ? c.links : null}))); return out; }
 function tourStart(key, ci){
-  closeMenuIfOpen(); leaveMatch(); endTricks(); wcEnd(); state.drill = null;
+  closeMenuIfOpen(); leaveMatch(); endTricks(); wcEnd(); microEnd(); state.drill = null;
   const lo = document.getElementById('learn'); if (lo) lo.hidden = true;
-  ['trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'coursePanel'].forEach(id => { const el = $m(id); if (el) el.hidden = true; });
+  ['trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'coursePanel', 'microPanel'].forEach(id => { const el = $m(id); if (el) el.hidden = true; });
   if (!state.tour) state.tourGuide = state.guide;
   state.tour = {key, scenes:tourScenes(key), i:0, phase:'intro', say:'', running:false};
   if (ci) state.tour.i = Math.max(0, state.tour.scenes.findIndex(sc => sc.ci === ci));
@@ -9415,8 +9459,8 @@ const wcFreeAim = () => { const w = state.wc; return !!(w && (w.phase === 'pract
 
 // ---- start, end, move between steps ----
 function wcStart(cid, i, opt = {}){
-  closeMenuIfOpen(); leaveMatch(); endTricks(); tourEnd(); state.drill = null;
-  ['trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'coursePanel'].forEach(id => { const el = $m(id); if (el) el.hidden = true; });
+  closeMenuIfOpen(); leaveMatch(); endTricks(); tourEnd(); microEnd(); state.drill = null;
+  ['trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'coursePanel', 'microPanel'].forEach(id => { const el = $m(id); if (el) el.hidden = true; });
   cid = cid || 'white';
   if (!state.wc) state.wcGuide = state.guide;
   const sv = cSaved(cid); if (!sv.started){ sv.started = true; cSave(cid, sv); }
@@ -10031,6 +10075,245 @@ document.getElementById('wcPrev').onclick = () => { if (state.wc && !state.wc.te
 document.getElementById('wcNext').onclick = () => { if (state.wc && !state.wc.test && state.wc.i < wcCourse().steps.length - 1 && state.mode !== 'playing'){ state.wc.i++; state.wc.ret = null; wcEnter(); } };
 document.getElementById('wcEnd').onclick = () => { wcEnd(); applyPreset('practice'); openMenu(); };
 document.getElementById('wcCourses').onclick = () => { wcEnd(); applyPreset('practice'); openCoursePanel(); };
+
+/* ---------- 60-second lessons: one idea, three shots ----------
+   A micro-lesson in the shape of the short coaching reels: a concept card, then three
+   variations of the same idea. Each one shows the strike point and the aim fraction,
+   the computer plays it, then you play the same position yourself. A point for the pot,
+   a point for finishing the white in the circle. Positions and demo shots are checked
+   against the physics: each demo pots and lands in the circle, and the wrong strike
+   (follow for draw, plain follow for follow-with-side, and so on) misses it. */
+const MICRO_LESSONS = [
+  {id:'parallel', name:'Parallel-ball position play',
+   blurb:'The red is a straightforward pot — the skill is where the white finishes. Draw it back, follow it through, then use side off the cushion, each time landing in the circle for the black.',
+   concept:'When the white, the red and the pocket are roughly in a line, the pot looks after itself. The real shot is choosing where the white goes next. Strike <b>low</b> and it draws back towards you; strike <b>high</b> and it follows through; add <b>side</b> and the cushion sends it somewhere new. Three versions of the same idea: pot the red, and finish the white in the <b>circle</b>, on the black. One point for the pot, one for the circle.',
+   zone:{x:2.88, y:W/2, r:0.22},
+   vars:[
+     {name:'Draw it back', strikeLabel:'DRAW',
+      tip:'The white is already past the circle. Strike low — <b>draw</b> — and pull it back into position.',
+      cue:[3.20, 0.82], red:[3.30, 0.52], pocket:CP.RT, shot:{a:0, b:-0.42, pace:2.0}},
+     {name:'Follow it through', strikeLabel:'FOLLOW',
+      tip:'The white is short of the circle. Strike high — <b>follow</b> — through the red, and let the top cushion bring it back into position.',
+      cue:[2.50, 0.89], red:[3.08, 0.62], pocket:CP.RT, shot:{a:0, b:0.38, pace:1.7}},
+     {name:'Follow with side', strikeLabel:'FOLLOW + RIGHT',
+      tip:'Plain follow stops short of the circle, up-table. <b>Follow with right-hand side</b>, and the side changes the rebound off the top cushion into the circle.',
+      cue:[3.10, 0.65], red:[3.28, 0.32], pocket:CP.RT, shot:{a:0.38, b:0.32, pace:2.4}},
+   ]},
+];
+const microLesson = () => state.micro && MICRO_LESSONS.find(l => l.id === state.micro.id);
+const microVar = () => { const m = state.micro, l = microLesson(); return l && l.vars[m.i]; };
+function microBest(id){ try { return +(localStorage.getItem('cbt-micro-' + id) || 0); } catch (e) { return 0; } }
+function openMicroPanel(){
+  const box = document.getElementById('microList');
+  box.innerHTML = '<div class="cgrid">' + MICRO_LESSONS.map((l, i) => {
+    const best = microBest(l.id);
+    return `<article class="ccard">
+      <div class="chead"><span class="cnum">${i + 1}</span><b>${l.name}</b>${best === 6 ? '<span class="tkdone">✓</span>' : ''}</div>
+      <p>${l.blurb}</p>
+      <p class="rmeta">Three shots · about a minute${best ? ` · your best ${best} of 6` : ''}</p>
+      <button class="primary cgo" data-id="${l.id}">${best ? 'Play it again' : 'Start'}</button>
+    </article>`;
+  }).join('') + '</div>';
+  box.querySelectorAll('.cgo').forEach(b => b.onclick = () => microStart(b.dataset.id));
+  const p = document.getElementById('microPanel'); p.hidden = false;
+  setTimeout(() => { try { p.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) {} }, 50);
+}
+function microStart(id){
+  closeMenuIfOpen(); leaveMatch(); endTricks(); wcEnd(); tourEnd(); state.drill = null;
+  ['trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'coursePanel', 'microPanel'].forEach(pid => { const el = $m(pid); if (el) el.hidden = true; });
+  if (!state.micro) state.microGuide = state.guide;
+  state.micro = {id, i:0, phase:'concept', scores:[null, null, null], msg:'', demo:null, demoSim:null, played:null};
+  state.preset = 'micro'; state.suggestions = null; sugList.innerHTML = '';
+  document.querySelector('.panel.setup').hidden = true; document.querySelector('.suggest').hidden = true; document.body.classList.add('in-match');
+  microLoadVar(0);
+  setGuide('off');
+  microRender(); schedule();
+  setTimeout(() => { try { document.getElementById('microBar').scrollIntoView({block:'start'}); } catch (e) {} }, 60);
+}
+function microEnd(){
+  if (!state.micro) return;
+  state.micro = null; closeCoachTip();
+  state.rules = false; state.game = null; document.getElementById('rulesOn').checked = false;
+  setGuide(state.microGuide || 'short');
+  document.querySelector('.panel.setup').hidden = false; document.querySelector('.suggest').hidden = false; document.body.classList.remove('in-match');
+  document.getElementById('microBar').hidden = true; document.getElementById('play').disabled = false;
+}
+function microExit(){ microEnd(); applyPreset('practice'); openMenu('learn'); }
+// lay out a variation and line the demonstration shot up (aim, strike and pace set for you)
+function microLoadVar(i){
+  const m = state.micro, l = microLesson(), v = l.vars[i];
+  m.i = i;
+  state.setup = [{id:'cue', x:v.cue[0], y:v.cue[1]}, {id:'red1', x:v.red[0], y:v.red[1]}, ...spotted(['black'])];
+  state.mode = 'setup'; state.freeTheta = null; state.history = []; state.replay = null; state.cut = 0; cutEl.value = 0;
+  state.rules = true; state.game = {...newGame(state.setup), on:ON_RED};
+  state.target = 'red1';
+  const r = wcResolve({pot:'red1', pocket:v.pocket, a:v.shot.a, b:v.shot.b, pace:v.shot.pace});
+  m.demo = r; m.demoSim = null;
+  if (r){
+    state.a = r.a; state.b = r.b; state.pace = r.pace; paceEl.value = r.pace; setElev(4);
+    setAimTheta(r.theta);
+    m.demoSim = simulate({theta:r.theta, pace:r.pace, a:r.a, b:r.b, elev:4, lite:true});
+  }
+  update();
+}
+// the strike point and the aim fraction, drawn like the spin pad and the contact diagram
+function microAimText(){
+  const m = state.micro;
+  if (!m || !m.demo) return '';
+  return contactOf(state.setup, m.demo.theta, 'red1').replace(/ \(.*\)$/, '').toLowerCase();
+}
+function microStrikeSVG(v){
+  const a = v.shot.a, b = v.shot.b, gx = 34 + state.cut*30;
+  return `<span class="microfig"><svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true">
+    <defs><radialGradient id="microBall" cx="38%" cy="34%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#efeadb"/><stop offset="100%" stop-color="#c9c1a8"/></radialGradient></defs>
+    <circle cx="24" cy="24" r="21" fill="url(#microBall)" stroke="rgba(40,40,40,.25)"/>
+    <path d="M3 24 H45 M24 3 V45" stroke="rgba(40,40,40,.25)"/>
+    <circle cx="24" cy="24" r="10.5" fill="none" stroke="rgba(160,40,40,.5)" stroke-dasharray="3 3"/>
+    <circle cx="${(24 + a*21).toFixed(1)}" cy="${(24 - b*21).toFixed(1)}" r="4.5" fill="#2a68a8" stroke="#fff" stroke-width="1.6"/>
+  </svg><b>${v.strikeLabel}</b></span>
+  <span class="microfig"><svg viewBox="0 0 68 48" width="68" height="52" aria-hidden="true">
+    <circle cx="34" cy="24" r="15" fill="#c21d29"/>
+    <circle cx="${gx.toFixed(1)}" cy="24" r="15" fill="rgba(245,242,230,.55)" stroke="rgba(120,120,120,.9)" stroke-width="1.2"/>
+    <path d="M${gx.toFixed(1)} 3 V45" stroke="rgba(120,120,120,.9)" stroke-dasharray="3 3"/>
+  </svg><b>Aim: ${microAimText()}</b></span>`;
+}
+function microWatch(){
+  const m = state.micro; if (!m || state.mode === 'playing') return;
+  microLoadVar(m.i);
+  m.phase = 'demo'; setGuide('full');
+  m.msg = '<b>Watch:</b> ' + microVar().tip;
+  microRender(); update();
+  setTimeout(() => { if (state.micro === m && m.phase === 'demo' && m.demo){
+    // play the exact resolved line, not the cut-slider rounding of it
+    state.target = null; state.freeTheta = m.demo.theta; state.a = m.demo.a; state.b = m.demo.b; state.pace = m.demo.pace; paceEl.value = m.demo.pace;
+    update();   // playShot plays the preview sim, so recompute it on the exact line
+    document.getElementById('play').disabled = false; document.getElementById('play').onclick();
+  } }, 900);
+}
+function microTry(){
+  const m = state.micro, v = microVar(); if (!m) return;
+  microLoadVar(m.i);
+  // your turn from the same position: aim on the pot, strike and pace yours to choose
+  const r = wcResolve({pot:'red1', pocket:v.pocket, a:0, b:0, pace:1.4});
+  state.a = 0; state.b = 0; state.pace = 1.4; paceEl.value = 1.4; setElev(4);
+  if (r) setAimTheta(r.theta);
+  m.phase = 'try'; setGuide('short');
+  m.msg = '<b>Your turn:</b> pot the red and finish the white in the circle. Choose the strike and pace in Shot controls.';
+  microRender(); update();
+}
+function microJudge(sim){
+  const m = state.micro, l = microLesson(), v = microVar(), z = l.zone;
+  const red = sim.bs.find(b => b.id === 'red1'), cue = sim.bs[0], blk = sim.bs.find(b => b.id === 'black'), sh = m.played || {};
+  const potted = red.pocket === v.pocket, inOff = !!cue.pocket;
+  const d = cue.on ? Math.hypot(cue.x - z.x, cue.y - z.y) : Infinity;
+  const inZone = potted && !inOff && d <= z.r;
+  const pts = (potted && !inOff ? 1 : 0) + (inZone ? 1 : 0);
+  let msg;
+  if (inOff) msg = '<b>In-off!</b> The white followed the red in. ' + (v.shot.b < -0.1 ? 'Draw needs the strike low and a smooth stroke through the ball.' : 'A touch less pace, or strike a fraction lower, keeps the white out.');
+  else if (blk.pocket) msg = '<b>The black went in</b> — in a frame that’s a foul, and it leaves you nothing. The circle is left of the black for a reason.';
+  else if (inZone) msg = '<b>Potted, and the white finished in the circle — that’s the shot.</b> You’re on the black.';
+  else if (potted){
+    const cm = Math.round(Math.max(0, d - z.r)*100);
+    let why = '';
+    if (Math.abs(v.shot.a) > 0.1 && Math.abs(sh.a || 0) < 0.1) why = ' This one needs the side: plain follow can’t change the angle off the cushion.';
+    else if (Math.abs(v.shot.a) > 0.1 && Math.sign(sh.a || 0) !== Math.sign(v.shot.a)) why = ' The side was on the wrong side of the ball.';
+    else if (v.shot.b < -0.1 && (sh.b || 0) > -0.1) why = ' It needed draw: strike low so the white pulls back.';
+    else if (v.shot.b > 0.1 && (sh.b || 0) < 0.1) why = ' It needed follow: strike high so the white rolls through.';
+    else if (m.demoSim && sim.info.cueAfter > m.demoSim.info.cueAfter + 0.15) why = ' Right idea, too much pace.';
+    else if (m.demoSim && sim.info.cueAfter < m.demoSim.info.cueAfter - 0.15) why = ' Right idea, not quite enough pace.';
+    msg = `<b>Potted</b> — but the white stopped ${cm} cm outside the circle.${why}`;
+  }
+  else if (red.pocket) msg = `<b>Wrong pocket</b> — it went in the ${red.pocket}. This one is for the ${v.pocket}.`;
+  else if (sim.info.firstHit !== 'red1') msg = '<b>Missed the red altogether.</b> Find the contact point first, then play the position.';
+  else {
+    const pk = pocketNamed(v.pocket), [px, py] = pocketAim(pk);
+    const o0 = {x:v.red[0], y:v.red[1]}, want = Math.atan2(py - o0.y, px - o0.x);
+    const off = sim.info.objDir == null ? 0 : Math.abs(wrapA(sim.info.objDir - want))*180/Math.PI;
+    const cueDir = Math.atan2(o0.y - v.cue[1], o0.x - v.cue[0]);
+    const thin = sim.info.objDir != null && Math.abs(wrapA(sim.info.objDir - cueDir)) > Math.abs(wrapA(want - cueDir));
+    msg = red.len < Math.hypot(px - o0.x, py - o0.y) - 0.05 && off < 1.2
+      ? '<b>Right line, not enough pace</b> to reach the pocket.'
+      : `<b>The red didn’t go in</b> — ${thin ? 'too thin (you cut it too much)' : 'too thick (not enough cut)'}.`;
+  }
+  return {pts, msg, potted, inZone};
+}
+function microFinish(){
+  const m = state.micro, sim = state.sim;
+  state.mode = 'after';
+  if (m.phase === 'demo'){
+    m.phase = 'tryReady';
+    m.msg = 'That’s the shot. <b>Your turn</b> from the same position.';
+    microRender(); requestAnimationFrame(draw);
+    setTimeout(() => { if (state.micro === m && m.phase === 'tryReady') microTry(); }, 1600);
+    return;
+  }
+  if (m.phase === 'try'){
+    const r = microJudge(sim);
+    if (m.scores[m.i] == null || r.pts > m.scores[m.i]) m.scores[m.i] = r.pts;
+    m.msg = r.msg + ` <b>${r.pts} of 2</b> on this one.`;
+    if (r.pts === 2) applause();
+    m.phase = 'result';
+    microRender(); requestAnimationFrame(draw);
+  }
+}
+function microNext(){
+  const m = state.micro, l = microLesson(); if (!m || state.mode === 'playing') return;
+  if (m.i < l.vars.length - 1){
+    microLoadVar(m.i + 1);
+    m.phase = 'watch'; setGuide('full');
+    m.msg = microVar().tip;
+    microRender(); update();
+  } else {
+    m.phase = 'end'; setGuide('off');
+    const total = m.scores.reduce((s, x) => s + (x || 0), 0);
+    if (total > microBest(m.id)){ try { localStorage.setItem('cbt-micro-' + m.id, String(total)); } catch (e) {} }
+    m.msg = '';
+    microRender(); update();
+  }
+  setTimeout(() => { try { document.getElementById('microBar').scrollIntoView({block:'start'}); } catch (e) {} }, 60);
+}
+function microEndHTML(){
+  const m = state.micro, l = microLesson();
+  const total = m.scores.reduce((s, x) => s + (x || 0), 0);
+  const rows = l.vars.map((v, i) => {
+    const s = m.scores[i] || 0;
+    return `<li><b>${v.name}:</b> ${s === 2 ? 'pot and circle ✓✓' : s === 1 ? 'pot, no circle ✓' : 'no score ✗'}</li>`;
+  }).join('');
+  const verdict = total === 6 ? 'Full marks. Same pot, three finishes — and you chose the right strike every time.'
+    : total >= 4 ? 'Nearly there. The pot is the easy half; the strike decides the finish.'
+    : 'That’s the lesson: the pot looks after itself, the strike decides where the white goes. Play it again and watch the strike point each time.';
+  return `<b>${total} of 6.</b><ul class="microScores">${rows}</ul>${verdict}<br><b>Lesson over.</b>`;
+}
+function microRender(){
+  const bar = document.getElementById('microBar'), m = state.micro;
+  bar.hidden = !m; if (!m) return;
+  const l = microLesson(), v = microVar(), $w = id => document.getElementById(id), ph = m.phase;
+  $w('microName').textContent = l.name;
+  $w('microProg').textContent = ph === 'concept' ? '60-second lesson' : ph === 'end' ? 'Lesson over' : `Shot ${m.i + 1} of ${l.vars.length} · ${v.name}`;
+  $w('microTeach').innerHTML = ph === 'concept' ? l.concept
+    : ph === 'end' ? microEndHTML()
+    : v.tip;
+  const fig = $w('microFig');
+  if (ph === 'watch' || ph === 'demo'){ fig.innerHTML = microStrikeSVG(v); fig.hidden = false; }
+  else { fig.innerHTML = ''; fig.hidden = true; }
+  $w('microMsg').innerHTML = m.msg || '';
+  $w('microStart').hidden = ph !== 'concept';
+  $w('microWatchBtn').hidden = ph !== 'watch';
+  $w('microAgain').hidden = !(ph === 'try' || ph === 'result');
+  $w('microAgain').textContent = ph === 'result' ? 'Try that one again' : 'Watch again';
+  $w('microNextBtn').hidden = ph !== 'result';
+  $w('microNextBtn').textContent = m.i < l.vars.length - 1 ? 'Next shot ›' : 'See your score ›';
+  $w('microReplay').hidden = ph !== 'end';
+  document.getElementById('play').disabled = ph !== 'try';
+}
+document.getElementById('microStart').onclick = () => { const m = state.micro; if (!m || state.mode === 'playing') return; microLoadVar(0); m.phase = 'watch'; setGuide('full'); m.msg = microVar().tip; microRender(); update(); };
+document.getElementById('microWatchBtn').onclick = () => microWatch();
+document.getElementById('microAgain').onclick = () => { const m = state.micro; if (!m || state.mode === 'playing') return; if (m.phase === 'result') microTry(); else microWatch(); };
+document.getElementById('microNextBtn').onclick = () => microNext();
+document.getElementById('microReplay').onclick = () => { if (state.mode !== 'playing' && state.micro) microStart(state.micro.id); };
+document.getElementById('microListBtn').onclick = () => { if (state.mode === 'playing') return; microEnd(); applyPreset('practice'); openMicroPanel(); };
+document.getElementById('microEndBtn').onclick = () => { if (state.mode !== 'playing') microExit(); };
+document.getElementById('microMenu').onclick = () => { document.getElementById('microPanel').hidden = true; openMenu('learn'); };
 
 // ---- the list of courses ----
 function openCoursePanel(){
@@ -12214,7 +12497,7 @@ const $pt = id => document.getElementById(id);
 function portWanted(){
   const vw = window.innerWidth, vh = window.innerHeight;
   if (PORT.off || document.body.classList.contains('land') || !(vh > vw && vw <= 600)) return false;
-  return !['coursePanel', 'trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'photoPanel'].some(id => { const el = $pt(id); return el && !el.hidden; });
+  return !['coursePanel', 'trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'photoPanel', 'microPanel'].some(id => { const el = $pt(id); return el && !el.hidden; });
 }
 function portDrawer(which, open){
   if (open && which === 'bot' && isCpuTurn()) return; // the shot-controls drawer stays shut on the computer's turn
@@ -13843,6 +14126,7 @@ setTimeout(pvGLLoad, 3000);
     if (PV.open && PV.away) return 'away';
     if (PV.open && PV.view === 'eye') return 'eye';
     if (PV.open) return 'tv';
+    if (state.micro) return 'micro';
     return null;
   }
   let navExitArmed = 0, navLeaving = false, navGuardOn = false;
@@ -13874,6 +14158,7 @@ setTimeout(pvGLLoad, 3000);
     if (layer === 'away'){ pvSetAway(null); return false; }
     if (layer === 'eye'){ pvSetMode('tv'); return false; }
     if (layer === 'tv'){ closePV(); return false; }
+    if (layer === 'micro'){ if (state.mode !== 'playing') microExit(); return false; }
     return false;
   }
   window.addEventListener('popstate', () => {
