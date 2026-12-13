@@ -1324,7 +1324,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <button class="mhowto" data-htp><span class="mhticon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8" fill="none" stroke="#f2d488" stroke-width="2" opacity=".85"/><rect x="13" y="8" width="6" height="21" rx="3" fill="#fffaf0"/><circle cx="16" cy="11" r="2" fill="#c4161c"/></svg></span><span><b>How to play</b><span>Start with the buttons: a two-minute tour in a real frame, step by step.</span></span></button>
       <button class="mtile mrow mpic" data-go="learn"><span class="mbanner mph-learn" aria-hidden="true"></span><b>New to snooker? Start here</b><span>The rules played out on the table, tactics, the history and the greats.</span></button>
       <button class="mtile mrow mpic bl" data-go="courses"><span class="mbanner mph-routines" aria-hidden="true"></span><b>Coaching courses</b><span>Fifteen courses, step by step: aiming, potting, pace, where the white goes, side and cushions, then break-building, the black and the pack, safety, snookers, plants, the pack and doubles. Watch, predict, then try it.</span></button>
-      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, three shots: watch it played, then play it yourself and finish the white in the circle. First lesson: parallel-ball position play.</span></button>
+      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, three shots: watch it played, then play it yourself and finish the white in the target. Parallel-ball position play, and stop it in the ring.</span></button>
       <div class="mcard mprac"><span class="mbanner mph-practice" aria-hidden="true"></span><b>Practise</b><span>Set up any shot on a free table and see where every ball goes, or work through scored routines: line-ups, long pots and drills.</span>
         <div class="mpbtns"><button class="mtile mpb" data-go="practice">Free table</button><button class="mtile mpb" data-go="routines">Scored routines</button></div></div>
     </section>
@@ -1630,7 +1630,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <h2>60-second lessons</h2>
       <button class="chip" id="microMenu">Menu</button>
     </div>
-    <p class="pstep">One idea at a time, in three shots. Watch the computer play it — strike point, aim and all — then play the same position yourself. A point for the pot, a point for finishing the white in the circle.</p>
+    <p class="pstep">One idea at a time, in three shots. Watch the computer play it — strike point, aim and all — then play the same position yourself. A point for the pot, a point for finishing the white in the target.</p>
     <div id="microList"></div>
   </section>
   <section class="panel routines" id="trickPanel" hidden>
@@ -3754,8 +3754,21 @@ function drawLeather(p){
 function drawZone(){
   const z = (state.drill && !state.drill.done && state.drill.st && state.drill.st.zone)
     || (state.micro && microLesson() && microLesson().zone); if (!z) return;
-  ctx.save(); ctx.beginPath(); ctx.arc(X(z.x, z.y), Y(z.x, z.y), z.r*s, 0, Math.PI*2);
-  ctx.fillStyle = 'rgba(242,212,136,0.16)'; ctx.fill(); ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(242,212,136,0.95)'; ctx.stroke(); ctx.restore();
+  ctx.save();
+  if (z.ring){
+    // a ring on the cloth, not a filled circle: the white has to stop inside it
+    const ri = Math.max(0.02, z.r - 0.035);
+    ctx.beginPath(); ctx.arc(X(z.x, z.y), Y(z.x, z.y), z.r*s, 0, Math.PI*2);
+    ctx.arc(X(z.x, z.y), Y(z.x, z.y), ri*s, 0, Math.PI*2, true);
+    ctx.fillStyle = 'rgba(242,212,136,0.55)'; ctx.fill();
+    ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(242,212,136,0.95)';
+    ctx.beginPath(); ctx.arc(X(z.x, z.y), Y(z.x, z.y), z.r*s, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(X(z.x, z.y), Y(z.x, z.y), ri*s, 0, Math.PI*2); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(X(z.x, z.y), Y(z.x, z.y), z.r*s, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(242,212,136,0.16)'; ctx.fill(); ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(242,212,136,0.95)'; ctx.stroke();
+  }
+  ctx.restore();
 }
 const guideOK = () => !state.trick && !(state.match && state.match.turn === 'cpu' && !state.match.pvp);
 const pathsOn = () => (state.guide === 'full' || state.guide === 'coach') && guideOK();
@@ -4614,7 +4627,7 @@ function paceText(){
 function cap(t){ return t[0].toUpperCase()+t.slice(1); }
 function results(){
   if (state.trick){ document.getElementById('resultList').innerHTML = '<li>Trick shots: no hints. Judge it yourself.</li>'; return; }
-  if (state.micro && state.micro.phase === 'try'){ document.getElementById('resultList').innerHTML = '<li>Your shot: pot the red, finish the white in the circle. Judge the strike and pace yourself.</li>'; return; }
+  if (state.micro && state.micro.phase === 'try'){ const zw = microLesson() && microLesson().zone.ring ? 'ring' : 'circle'; document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
   if (state.match && !pathsOn()){ document.getElementById('resultList').innerHTML = '<li>In a frame, where the balls will go is hidden: you judge it, as on a real table. Set the guide to Full paths to see it.</li>'; return; }
   const {bs, info} = state.sim; const out = [];
   const tname = state.target ? INFO[kindOf(state.target)].name : null;
@@ -5959,6 +5972,24 @@ const ROUTINES = [
    judge(sim, st){ const r = stationJudge(sim, st); if (!r.pts) return r;
      const cue = sim.bs[0], d = Math.hypot(cue.x - st.zone.x, cue.y - st.zone.y);
      return d <= st.zone.r ? {pts:2, msg:`Potted, and the cue ball finished in the circle (${st.zone.label}): 2 points.`} : {pts:1, msg:`Potted, but the cue ball missed the circle by ${Math.round((d - st.zone.r)*100)} cm: 1 point.`}; },
+   layout(){ return this.station(0).balls; }},
+  {id:'ringStop', pace:1.7, group:'Cue action and potting', name:'Stop it in the ring', level:'Silver · Gold', kind:'stations', n:10, target:20,
+   goal:'A gold ring on the cloth, left of the black. Ten reds into the right-hand top pocket: first stop the white dead in the ring, then follow it in, then draw it back in, and finish with follow and side. The centre of the white has to stop inside the ring.',
+   why:'Coaches put a ring (or a sheet of paper) on the cloth because it turns pace control into a yes-or-no test: the white either stops in it or it doesn’t. Working through stun, follow and draw into the same ring teaches you how much each strike moves the white after contact, which is the whole of position play in miniature.',
+   scoring:'1 point for the pot, 2 if the white also stops inside the ring. How far from the centre it finished is shown every shot.',
+   cfg:[[[2.70, 1.16], [2.91, 0.85], 'dead stop'], [[2.65, 1.20], [2.92, 0.84], 'dead stop'], [[2.55, 1.28], [2.94, 0.82], 'dead stop, further back'],
+        [[2.45, 1.38], [2.95, 0.81], 'dead stop, longest'], [[2.50, 0.89], [3.08, 0.62], 'follow it in'], [[2.58, 0.95], [3.10, 0.64], 'follow it in'],
+        [[2.52, 0.84], [3.06, 0.59], 'follow it in'], [[3.20, 0.82], [3.30, 0.52], 'draw it back'], [[3.20, 0.82], [3.30, 0.52], 'draw it back, firmer'],
+        [[3.10, 0.65], [3.28, 0.32], 'follow with right-hand side']],
+   station(i){
+     const [cue, red, label] = this.cfg[i], pk = pocketNamed('right-hand top pocket');
+     return {balls:[{id:'cue', x:cue[0], y:cue[1]}, {id:'red1', x:red[0], y:red[1]}, ...spotted(['black'])],
+             target:'red1', pocket:pk, zone:{x:2.88, y:W/2, r:0.15, ring:true, label}};
+   },
+   judge(sim, st){ const r = stationJudge(sim, st); if (!r.pts) return r;
+     const cue = sim.bs[0], d = Math.hypot(cue.x - st.zone.x, cue.y - st.zone.y), cm = Math.round(d*100);
+     return d <= st.zone.r ? {pts:2, msg:`Potted, and the white stopped in the ring, ${cm} cm from the centre (${st.zone.label}): 2 points.`}
+       : {pts:1, msg:`Potted, but the white stopped ${cm} cm from the centre of the ring, ${Math.round((d - st.zone.r)*100)} cm outside it: 1 point.`}; },
    layout(){ return this.station(0).balls; }},
   {id:'angles', pace:1.7, group:'Cue action and potting', name:'Angle ladder', level:'Bronze · Silver', kind:'stations', n:10, target:10,
    goal:'The pink on its spot. Pot it into a top corner from five angles each side: straight, three-quarter ball, half ball, quarter ball and thin.',
@@ -10090,15 +10121,30 @@ const MICRO_LESSONS = [
    concept:'When the white, the red and the pocket are roughly in a line, the pot looks after itself. The real shot is choosing where the white goes next. Strike <b>low</b> and it draws back towards you; strike <b>high</b> and it follows through; add <b>side</b> and the cushion sends it somewhere new. Three versions of the same idea: pot the red, and finish the white in the <b>circle</b>, on the black. One point for the pot, one for the circle.',
    zone:{x:2.88, y:W/2, r:0.22},
    vars:[
-     {name:'Draw it back', strikeLabel:'DRAW',
+     {name:'Draw it back', kind:'draw', strikeLabel:'DRAW',
       tip:'The white is already past the circle. Strike low — <b>draw</b> — and pull it back into position.',
       cue:[3.20, 0.82], red:[3.30, 0.52], pocket:CP.RT, shot:{a:0, b:-0.42, pace:2.0}},
-     {name:'Follow it through', strikeLabel:'FOLLOW',
+     {name:'Follow it through', kind:'follow', strikeLabel:'FOLLOW',
       tip:'The white is short of the circle. Strike high — <b>follow</b> — through the red, and let the top cushion bring it back into position.',
       cue:[2.50, 0.89], red:[3.08, 0.62], pocket:CP.RT, shot:{a:0, b:0.38, pace:1.7}},
-     {name:'Follow with side', strikeLabel:'FOLLOW + RIGHT',
+     {name:'Follow with side', kind:'side', strikeLabel:'FOLLOW + RIGHT',
       tip:'Plain follow stops short of the circle, up-table. <b>Follow with right-hand side</b>, and the side changes the rebound off the top cushion into the circle.',
       cue:[3.10, 0.65], red:[3.28, 0.32], pocket:CP.RT, shot:{a:0.38, b:0.32, pace:2.4}},
+   ]},
+  {id:'ring', name:'Stop it in the ring',
+   blurb:'A ring on the cloth, left of the black. Stop the white dead in it, follow it in, then draw it back in — pace and strike point decide where the white finishes.',
+   concept:'Coaches put a ring on the cloth because it makes pace control a yes-or-no test: the white either stops <b>inside the ring</b> or it doesn’t. The centre of the white inside the ring counts. Three ways in: <b>stun</b> it dead where it meets the red, <b>follow</b> through into the ring, then <b>draw</b> back into it. One point for the pot, one for the ring.',
+   zone:{x:2.88, y:W/2, r:0.15, ring:true},
+   vars:[
+     {name:'Dead stop', kind:'stop', strikeLabel:'STUN',
+      tip:'Straight at the red, and the ring is where the white meets it. Strike just below centre — <b>stun</b> — firmly enough that the white arrives sliding, and it stops dead in the ring.',
+      cue:[2.65, 1.20], red:[2.92, 0.84], pocket:CP.RT, shot:{a:0, b:-0.20, pace:1.8}},
+     {name:'Follow it in', kind:'follow', strikeLabel:'FOLLOW',
+      tip:'The white starts short of the ring. Strike high — <b>follow</b> — through the red, off the top cushion and back into the ring. Pace is everything: too soft and it dies short, too hard and it runs through.',
+      cue:[2.58, 0.95], red:[3.10, 0.64], pocket:CP.RT, shot:{a:0, b:0.38, pace:1.7}},
+     {name:'Draw it back', kind:'draw', strikeLabel:'DRAW',
+      tip:'The white is past the ring. Strike low — <b>draw</b> — and pull it back into the ring. Smooth through the ball: jabbing at it kills the screw.',
+      cue:[3.20, 0.82], red:[3.30, 0.52], pocket:CP.RT, shot:{a:0, b:-0.42, pace:1.9}},
    ]},
 ];
 const microLesson = () => state.micro && MICRO_LESSONS.find(l => l.id === state.micro.id);
@@ -10237,30 +10283,32 @@ function microTry(){
   state.a = 0; state.b = 0; state.pace = 1.4; paceEl.value = 1.4; setElev(4);
   if (r) setAimTheta(r.theta);
   m.phase = 'try'; setGuide('short');
-  m.msg = '<b>Your turn:</b> pot the red and finish the white in the circle. Choose the strike and pace in Shot controls.';
+  m.msg = `<b>Your turn:</b> pot the red and finish the white in the ${microLesson().zone.ring ? 'ring' : 'circle'}. Choose the strike and pace in Shot controls.`;
   microRender(); update();
 }
 function microJudge(sim){
   const m = state.micro, l = microLesson(), v = microVar(), z = l.zone;
   const red = sim.bs.find(b => b.id === 'red1'), cue = sim.bs[0], blk = sim.bs.find(b => b.id === 'black'), sh = m.played || {};
-  const potted = red.pocket === v.pocket, inOff = !!cue.pocket;
+  const potted = red.pocket === v.pocket, inOff = !!cue.pocket, zw = z.ring ? 'ring' : 'circle';
   const d = cue.on ? Math.hypot(cue.x - z.x, cue.y - z.y) : Infinity;
   const inZone = potted && !inOff && d <= z.r;
   const pts = (potted && !inOff ? 1 : 0) + (inZone ? 1 : 0);
   let msg;
   if (inOff) msg = '<b>In-off!</b> The white followed the red in. ' + (v.shot.b < -0.1 ? 'Draw needs the strike low and a smooth stroke through the ball.' : 'A touch less pace, or strike a fraction lower, keeps the white out.');
-  else if (blk.pocket) msg = '<b>The black went in</b> — in a frame that’s a foul, and it leaves you nothing. The circle is left of the black for a reason.';
-  else if (inZone) msg = '<b>Potted, and the white finished in the circle — that’s the shot.</b> You’re on the black.';
+  else if (blk.pocket) msg = `<b>The black went in</b> — in a frame that’s a foul, and it leaves you nothing. The ${zw} is left of the black for a reason.`;
+  else if (inZone) msg = `<b>Potted, and the white finished in the ${zw} — that’s the shot.</b> You’re on the black.`;
   else if (potted){
     const cm = Math.round(Math.max(0, d - z.r)*100);
     let why = '';
     if (Math.abs(v.shot.a) > 0.1 && Math.abs(sh.a || 0) < 0.1) why = ' This one needs the side: plain follow can’t change the angle off the cushion.';
     else if (Math.abs(v.shot.a) > 0.1 && Math.sign(sh.a || 0) !== Math.sign(v.shot.a)) why = ' The side was on the wrong side of the ball.';
-    else if (v.shot.b < -0.1 && (sh.b || 0) > -0.1) why = ' It needed draw: strike low so the white pulls back.';
-    else if (v.shot.b > 0.1 && (sh.b || 0) < 0.1) why = ' It needed follow: strike high so the white rolls through.';
+    else if (v.kind === 'stop' && (sh.b || 0) > -0.05) why = ' It needed stun: strike just below centre so the white stops where it meets the red.';
+    else if (v.kind === 'stop' && (sh.b || 0) < -0.3) why = ' Too much draw: a stun strike is just below centre, not deep screw.';
+    else if (v.kind === 'draw' && (sh.b || 0) > -0.25) why = ' It needed draw: strike low so the white pulls back.';
+    else if (v.kind === 'follow' && (sh.b || 0) < 0.1) why = ' It needed follow: strike high so the white rolls through.';
     else if (m.demoSim && sim.info.cueAfter > m.demoSim.info.cueAfter + 0.15) why = ' Right idea, too much pace.';
     else if (m.demoSim && sim.info.cueAfter < m.demoSim.info.cueAfter - 0.15) why = ' Right idea, not quite enough pace.';
-    msg = `<b>Potted</b> — but the white stopped ${cm} cm outside the circle.${why}`;
+    msg = `<b>Potted</b> — but the white stopped ${cm} cm outside the ${zw}.${why}`;
   }
   else if (red.pocket) msg = `<b>Wrong pocket</b> — it went in the ${red.pocket}. This one is for the ${v.pocket}.`;
   else if (sim.info.firstHit !== 'red1') msg = '<b>Missed the red altogether.</b> Find the contact point first, then play the position.';
@@ -10317,11 +10365,16 @@ function microEndHTML(){
   const total = m.scores.reduce((s, x) => s + (x || 0), 0);
   const rows = l.vars.map((v, i) => {
     const s = m.scores[i] || 0;
-    return `<li><b>${v.name}:</b> ${s === 2 ? 'pot and circle ✓✓' : s === 1 ? 'pot, no circle ✓' : 'no score ✗'}</li>`;
+    const zw = l.zone.ring ? 'ring' : 'circle';
+    return `<li><b>${v.name}:</b> ${s === 2 ? `pot and ${zw} ✓✓` : s === 1 ? `pot, no ${zw} ✓` : 'no score ✗'}</li>`;
   }).join('');
-  const verdict = total === 6 ? 'Full marks. Same pot, three finishes — and you chose the right strike every time.'
-    : total >= 4 ? 'Nearly there. The pot is the easy half; the strike decides the finish.'
-    : 'That’s the lesson: the pot looks after itself, the strike decides where the white goes. Play it again and watch the strike point each time.';
+  const verdict = l.zone.ring
+    ? (total === 6 ? 'Full marks. Dead stop, follow, draw — the white finished in the ring every time.'
+      : total >= 4 ? 'Nearly there. The pot is the easy half; pace and strike point decide whether the white stops in the ring.'
+      : 'That’s the lesson: where the white finishes is pace and strike point, nothing else. Play it again and watch the strike point each time.')
+    : (total === 6 ? 'Full marks. Same pot, three finishes — and you chose the right strike every time.'
+      : total >= 4 ? 'Nearly there. The pot is the easy half; the strike decides the finish.'
+      : 'That’s the lesson: the pot looks after itself, the strike decides where the white goes. Play it again and watch the strike point each time.');
   return `<b>${total} of 6.</b><ul class="microScores">${rows}</ul>${verdict}<br><b>Lesson over.</b>`;
 }
 function microRender(){
@@ -11760,16 +11813,18 @@ function pvLabel(text, p, col, dy = -10){
 function pvZoneDraw(){
   const z = (state.drill && !state.drill.done && state.drill.st && state.drill.st.zone)
     || (state.micro && microLesson() && microLesson().zone); if (!z) return;
-  const c = pvCtx, pts = [];
-  for (let i = 0; i <= 56; i++){ const t = i/56*Math.PI*2; pts.push(pvPt([z.x + z.r*Math.cos(t), z.y + z.r*Math.sin(t), 0.0006])); }
+  const c = pvCtx, ringPts = rr => { const a = []; for (let i = 0; i <= 56; i++){ const t = i/56*Math.PI*2; a.push(pvPt([z.x + rr*Math.cos(t), z.y + rr*Math.sin(t), 0.0006])); } return a; };
+  const pts = ringPts(z.r), inner = z.ring ? ringPts(Math.max(0.02, z.r - 0.035)) : null;
   c.save();
   if (pts.every(Boolean)){
     c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath();
-    c.fillStyle = 'rgba(242,212,136,0.16)'; c.fill();
+    if (inner && inner.every(Boolean)){ inner.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); }
+    c.fillStyle = z.ring ? 'rgba(242,212,136,0.55)' : 'rgba(242,212,136,0.16)'; c.fill(z.ring ? 'evenodd' : 'nonzero');
   }
-  c.beginPath(); let on = false;
-  for (const p of pts){ if (!p){ on = false; continue; } on ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); on = true; }
-  c.setLineDash([5, 4]); c.lineWidth = 2; c.strokeStyle = 'rgba(242,212,136,0.95)'; c.stroke();
+  const strokePts = a => { c.beginPath(); let on = false;
+    for (const p of a){ if (!p){ on = false; continue; } on ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); on = true; }
+    c.setLineDash([5, 4]); c.lineWidth = 2; c.strokeStyle = 'rgba(242,212,136,0.95)'; c.stroke(); };
+  strokePts(pts); if (inner) strokePts(inner);
   c.restore();
 }
 function pvDraw(){
