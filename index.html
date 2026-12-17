@@ -1324,7 +1324,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <button class="mhowto" data-htp><span class="mhticon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8" fill="none" stroke="#f2d488" stroke-width="2" opacity=".85"/><rect x="13" y="8" width="6" height="21" rx="3" fill="#fffaf0"/><circle cx="16" cy="11" r="2" fill="#c4161c"/></svg></span><span><b>How to play</b><span>Start with the buttons: a two-minute tour in a real frame, step by step.</span></span></button>
       <button class="mtile mrow mpic" data-go="learn"><span class="mbanner mph-learn" aria-hidden="true"></span><b>New to snooker? Start here</b><span>The rules played out on the table, tactics, the history and the greats.</span></button>
       <button class="mtile mrow mpic bl" data-go="courses"><span class="mbanner mph-routines" aria-hidden="true"></span><b>Coaching courses</b><span>Fifteen courses, step by step: aiming, potting, pace, where the white goes, side and cushions, then break-building, the black and the pack, safety, snookers, plants, the pack and doubles. Watch, predict, then try it.</span></button>
-      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, a few shots: watch it played, then play it yourself and finish the white in the target. Parallel-ball position play, stop it in the ring, and same pot, five finishes.</span></button>
+      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, a few shots: watch it played, then play it yourself and finish the white in the target. Parallel-ball position play, stop it in the ring, same pot five finishes, same bank four rebounds, play for the next ball, the impossible frozen pot, and find the contact point.</span></button>
       <div class="mcard mprac"><span class="mbanner mph-practice" aria-hidden="true"></span><b>Practise</b><span>Set up any shot on a free table and see where every ball goes, or work through scored routines: line-ups, long pots and drills.</span>
         <div class="mpbtns"><button class="mtile mpb" data-go="practice">Free table</button><button class="mtile mpb" data-go="routines">Scored routines</button></div></div>
     </section>
@@ -3753,7 +3753,7 @@ function drawLeather(p){
 
 function drawZone(){
   if (state.micro && microLesson() && microLesson().zones){
-    // same pot, five finishes: every finish ring on the cloth, the called one gold
+    // numbered zones (five finishes, four rebounds): every ring on the cloth, the called one gold
     const l = microLesson();
     ctx.save();
     l.zones.forEach((zz, i) => {
@@ -3770,7 +3770,7 @@ function drawZone(){
     ctx.restore(); return;
   }
   const z = (state.drill && !state.drill.done && state.drill.st && state.drill.st.zone)
-    || (state.micro && microLesson() && microLesson().zone); if (!z) return;
+    || (state.micro && microZone()); if (!z) return;
   ctx.save();
   if (z.ring){
     // a ring on the cloth, not a filled circle: the white has to stop inside it
@@ -3878,7 +3878,7 @@ function draw(){
   const {bs, info, aim} = sim;
 
   if (state.mode === 'playing'){
-    drawZone();
+    drawZone(); drawMicroAim();
     try { drawPlaying(sim, bs, info); }
     catch (err){ stopRoll(); finishShot(); }
     return;
@@ -3889,6 +3889,7 @@ function draw(){
     drawZone(); drawWC(); drawTour();
     state.setup.forEach(b => { ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.setLineDash([2,3]); circle(b.x,b.y,R*s); ctx.stroke(); ctx.setLineDash([]); });
     bs.forEach(b => { if (b.on) drawBall(b.x,b.y,b.id); });
+    drawMicroAim();
     return;
   }
 
@@ -3948,6 +3949,7 @@ function draw(){
     else drawBall(b.x,b.y,b.id);
   });
   drawTouching(info);
+  drawMicroAim();
   // target ring
   const t = state.target && state.setup.find(b => b.id === state.target);
   if (t){ ctx.strokeStyle = '#ffe680'; ctx.lineWidth = 1.5; circle(t.x,t.y,R*s+4); ctx.stroke(); }
@@ -4644,7 +4646,7 @@ function paceText(){
 function cap(t){ return t[0].toUpperCase()+t.slice(1); }
 function results(){
   if (state.trick){ document.getElementById('resultList').innerHTML = '<li>Trick shots: no hints. Judge it yourself.</li>'; return; }
-  if (state.micro && state.micro.phase === 'try'){ const zw = microZoneWord(); document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
+  if (state.micro && state.micro.phase === 'try'){ const ml = microLesson(); if (ml && ml.aim){ document.getElementById('resultList').innerHTML = '<li>Your shot: pot the red dead down the pocket line. Pocket line, contact point, ghost ball — aim the white’s centre at the ghost.</li>'; return; } const zw = microZoneWord(); document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
   if (state.match && !pathsOn()){ document.getElementById('resultList').innerHTML = '<li>In a frame, where the balls will go is hidden: you judge it, as on a real table. Set the guide to Full paths to see it.</li>'; return; }
   const {bs, info} = state.sim; const out = [];
   const tname = state.target ? INFO[kindOf(state.target)].name : null;
@@ -10184,11 +10186,156 @@ const MICRO_LESSONS = [
       tip:'Finish <b>5</b>, wide off the cushion. <b>Follow with left-hand side</b>: the side grips the top cushion and throws the white out wide, away from the plain-follow line.',
       cue:[2.35, 1.20], red:[3.00, 0.35], pocket:CP.RT, shot:{a:-0.38, b:0.32, pace:1.8}},
    ]},
+  {id:'bankRebounds', name:'Same bank, four rebounds',
+   blurb:'One red, one pocket, and the white banks off the left-hand cushion every time. Top, centre, bottom, then low-left: move the tip, not the aim, and call the rebound.',
+   concept:'Same red, same pocket, same bank off the <b>left-hand cushion</b> — what changes is where the white rebounds to. Four <b>numbered rebounds</b> are marked on the cloth, and the gold one is called before each shot. The cushion <b>grips</b> the spinning white, so the strike point chooses the rebound: <b>top spin</b> sends it straight back across the table, <b>centre ball</b> is the baseline rebound, <b>bottom spin</b> checks it back towards the cushion, and <b>low-left</b> grips and throws it widest of all. Keep the aim and <b>move the tip</b>, firm pace every time. One point for the pot, one for the called rebound.',
+   zoneWord:'called rebound', endWord:'rebound',
+   inZoneMsg:'<b>Potted, and the white rebounded into the called finish — that’s the bank.</b>',
+   verdicts:['Full marks. Same bank, four rebounds — and you moved the tip, not the aim, every time.',
+             'Nearly there. The pot and the bank never changed; the strike point chose the rebound.',
+             'That’s the lesson: same aim, same cushion, and the tip decides where the white rebounds. Play it again and watch the strike point each time.'],
+   zones:[{x:3.00, y:0.42, r:0.18}, {x:2.92, y:0.91, r:0.18}, {x:2.26, y:1.57, r:0.18}, {x:2.05, y:1.24, r:0.20}],
+   vars:[
+     {name:'Rebound 1 — top spin, straight', kind:'top', strikeLabel:'TOP',
+      tip:'Rebound <b>1</b>, straight back across the table. Strike high — <b>top spin</b> — firm: the white arrives at the cushion still rolling, and the grip sends it on the longest, straightest rebound.',
+      cue:[2.35, 0.778], red:[2.95, 1.478], pocket:CP.LT, shot:{a:0, b:0.42, pace:2.75}},
+     {name:'Rebound 2 — centre ball', kind:'centre', strikeLabel:'CENTRE',
+      tip:'Rebound <b>2</b>, the baseline. Strike <b>centre ball</b>, firm, and let the cushion send the white back on its natural line — no top to drive it on, no screw to check it.',
+      cue:[2.35, 0.778], red:[2.95, 1.478], pocket:CP.LT, shot:{a:0, b:0, pace:2.75}},
+     {name:'Rebound 3 — bottom spin', kind:'bottom', strikeLabel:'BOTTOM',
+      tip:'Rebound <b>3</b>, checked back towards the cushion. Strike low — <b>bottom spin</b> — firm: the screw is still on the white when it meets the cushion, and it holds the rebound up short and wide of the baseline.',
+      cue:[2.35, 0.778], red:[2.95, 1.478], pocket:CP.LT, shot:{a:0, b:-0.42, pace:2.75}},
+     {name:'Rebound 4 — low-left, widest', kind:'side', strikeLabel:'LOW + LEFT',
+      tip:'Rebound <b>4</b>, the widest of the four. Strike <b>low with left-hand side</b>, firm: here left is running side, so it grips the cushion and throws the rebound out wide. Side squirts the white off line, so the aim shifts a touch from plain ball — watch the aim figure: quarter ball here, not half.',
+      cue:[2.35, 0.778], red:[2.95, 1.478], pocket:CP.LT, shot:{a:-0.40, b:-0.25, pace:2.75}},
+   ]},
+  {id:'nextBall', name:'Play for the next ball',
+   blurb:'Break-building in four shots: every red is potted for the ball after it. Follow through for the black, screw back for the pink, side off the cushion for the next red, then stun and hold.',
+   concept:'Amateurs pot the ball in front of them; break-builders pot it <b>for the next one</b>. Before every shot, decide where the white has to finish — the gold <b>position zone</b> — and choose the strike that sends it there: <b>follow</b> through, <b>screw</b> back, <b>side</b> off the cushion to come round, or <b>stun</b> and hold. The next ball is on the table every time: leave it alone and finish on it. One point for the pot, one for the position.',
+   zoneWord:'position zone', endWord:'position',
+   verdicts:['Full marks. Four reds, four next balls left on — that is break-building.',
+             'Nearly there. The pots are the easy half; calling the white’s finish before the shot is the skill.',
+             'That’s the lesson: decide where the white finishes before you get down, then pick the strike that sends it there. Play it again and call each finish out loud.'],
+   vars:[
+     {name:'Follow through for the black', kind:'follow', strikeLabel:'FOLLOW', nextName:'black',
+      tip:'Red to the right-hand top pocket, and the black is next. Strike high — <b>follow</b> — through the red and off the top cushion, and the white settles in the zone below the black. Stun or centre ball leaves it up against the cushion with no angle.',
+      inZoneMsg:'<b>Potted, and the white is in the zone below the black.</b> Red-black, just like a break.',
+      cue:[2.55, 0.62], red:[3.12, 0.40], pocket:CP.RT, shot:{a:0, b:0.38, pace:1.7}, zone:{x:3.02, y:0.72, r:0.18}},
+     {name:'Screw back for the pink', kind:'draw', strikeLabel:'SCREW', nextName:'pink',
+      tip:'This red goes to the left-hand top pocket, but the pink is the next ball, back down the table. Strike low — <b>screw</b> — firmly, and pull the white back into the zone beside the pink. Anything else leaves it stranded up-table.',
+      inZoneMsg:'<b>Potted, and the white screwed back beside the pink.</b> You’re on it.',
+      cue:[2.55, 0.95], red:[3.05, 1.35], pocket:CP.LT, shot:{a:0, b:-0.45, pace:2.4}, zone:{x:2.52, y:0.97, r:0.17},
+      extra:[['pink', SPOTS.pink[0], SPOTS.pink[1]]]},
+     {name:'Side off the cushion for the next red', kind:'side', strikeLabel:'FOLLOW + RIGHT', nextName:'next red',
+      tip:'The next red is over on the right, so plain follow strands the white on the wrong side. <b>Follow with right-hand side</b>: the side grips the cushion and throws the white round into the zone, on the next red. Watch the aim figure — side squirts the white off line.',
+      inZoneMsg:'<b>Potted, and the side brought the white round onto the next red.</b> That’s using the cushion on purpose.',
+      cue:[2.20, 1.30], red:[2.90, 0.95], pocket:CP.RT, shot:{a:0.38, b:0.32, pace:2.1}, zone:{x:2.49, y:0.82, r:0.18},
+      extra:[['red2', 2.90, 0.50]]},
+     {name:'Stun and hold for the black', kind:'stop', strikeLabel:'STUN', nextName:'black',
+      tip:'Same black to finish on, opposite problem: follow runs the white to the cushion and screw pulls it away. Strike just below centre — <b>stun</b> — firmly, and the white slides along the tangent and holds in the zone, short of the black with the angle on.',
+      inZoneMsg:'<b>Potted, and the white held in the zone short of the black.</b> Position kept, not chased.',
+      cue:[2.45, 1.05], red:[3.00, 0.55], pocket:CP.RT, shot:{a:0, b:-0.20, pace:2.4}, zone:{x:3.00, y:0.58, r:0.16}},
+   ]},
+  {id:'frozenPot', name:'The impossible frozen pot',
+   blurb:'A red frozen to the blue near the cushion, and the direct cut is dead: the blue kicks it down the kiss line, past the pocket. Aim fuller than feels right, with a touch of draw, and the frozen contact throws it in.',
+   concept:'The red is <b>frozen</b> to the blue, a ball off the cushion. Cut it straight at the pocket and the blue kicks it along the <b>kiss line</b> — parallel to the cushion, too far out to drop. The trick (Bob Jewett’s frozen-ball system, from pool) is to aim <b>fuller</b>: run the line through the two balls to the cushion, then aim the red at a spot on the cushion about <b>two-thirds of the way to the pocket</b>, with a <b>slight draw</b> and firm pace. Pinned between white and blue for an instant, the red is thrown past the kiss line and into the pocket. It only works frozen — with a gap, the same shot stays on the kiss line. One point for the pot, one for finishing the white in the <b>zone</b> with the blue still on the table.',
+   zoneWord:'finish zone', endWord:'finish',
+   tryMsg:'<b>Your turn:</b> the aim starts on the direct line to the pocket — that one misses. Aim <b>fuller</b>, at the cushion spot two-thirds of the way to the pocket, strike <b>low</b> for a touch of draw, firm pace, and finish the white in the zone. Fine aim is in Shot controls.',
+   missMsg:'<b>The red didn’t go in.</b> Direct at the pocket is too thin — the blue kicks it down the kiss line. Aim fuller, at the cushion spot two-thirds of the way to the pocket, with a touch of draw and firm pace.',
+   verdicts:['Full marks. Three frozen reds, three impossible pots — fuller than feels right, every time.',
+             'Nearly there. The aim is the trick: fuller than the direct line, at the cushion spot, with a touch of draw.',
+             'That’s the lesson: frozen to the blue, the direct cut is dead. Aim at the cushion spot two-thirds to the pocket and let the frozen contact throw it in. Play it again and watch where the red is aimed.'],
+   vars:[
+     {name:'Frozen to the blue', kind:'draw', strikeLabel:'DRAW', blockerName:'blue',
+      tip:'Red frozen to the blue, a ball off the cushion. Aim the red at the cushion spot <b>two-thirds of the way to the pocket</b> — much fuller than the direct cut — strike <b>low</b> for a touch of draw, firm pace. The frozen contact throws it past the kiss line.',
+      inZoneMsg:'<b>Potted, and the white finished in the zone.</b> The impossible pot, first try at the geometry.',
+      cue:[2.70, 1.10], red:[3.20, 1.6593], pocket:CP.LT, shot:{a:0, b:-0.3, pace:1.9, theta:0.869196}, tryTheta:0.881141,
+      extra:[['blue', 3.20, 1.7118]], zone:{x:3.13, y:1.64, r:0.14}},
+     {name:'Same trick, further out', kind:'draw', strikeLabel:'DRAW', blockerName:'blue',
+      tip:'Same frozen pair, further from the pocket, so it needs <b>firmer pace</b> to carry. Same aim: the cushion spot <b>two-thirds of the way to the pocket</b>, touch of <b>draw</b>. The white should pull back into the zone.',
+      inZoneMsg:'<b>Potted from further out, white in the zone.</b> Same spot on the cushion, same throw.',
+      cue:[2.60, 1.35], red:[3.00, 1.6733], pocket:CP.LT, shot:{a:0, b:-0.3, pace:2.3, theta:0.725891}, tryTheta:0.735940,
+      extra:[['blue', 3.00, 1.7258]], zone:{x:2.64, y:1.25, r:0.18}},
+     {name:'Further still', kind:'draw', strikeLabel:'DRAW', blockerName:'blue',
+      tip:'Further still — the red has the best part of a metre to travel along the cushion. <b>Firm pace</b>, touch of <b>draw</b>, and the same cushion spot <b>two-thirds to the pocket</b>. Too soft and it dies on the kiss line.',
+      inZoneMsg:'<b>Potted from distance, white in the zone.</b> Frozen balls really do break the kiss-line rule.',
+      cue:[2.35, 1.35], red:[2.75, 1.6468], pocket:CP.LT, shot:{a:0, b:-0.3, pace:2.3, theta:0.683444}, tryTheta:0.693974,
+      extra:[['blue', 2.75, 1.6993]], zone:{x:2.44, y:1.49, r:0.17}},
+   ]},
+  {id:'contactPoint', name:'Find the contact point', aim:true,
+   blurb:'Aiming from standing up: pocket line through the red, perpendicular to find the contact point, ghost ball behind it — then aim the white’s centre at the ghost. A corner, a middle, a thin reverse cut, then no construction lines at all.',
+   concept:'Find the line <b>before</b> you get down. <b>1.</b> Stand behind the red and run the <b>pocket line</b> from the pocket through its centre. <b>2.</b> Where that line leaves the back of the red, drop a <b>perpendicular</b> — the line at right angles that just touches the red. The touching point is the <b>contact point</b>. <b>3.</b> Picture the <b>ghost ball</b> resting against the red there: its centre is half a ball behind the contact point, on the pocket line. <b>4.</b> Walk behind the white and aim its <b>centre at the ghost ball’s centre</b>, then shoot straight. The common mistake is aiming the white’s centre at the contact point itself — that hits the red too full and undercuts it every time. Plain ball, firm pace. One point for the pot, one for sending the red <b>dead down the pocket line</b>, not rattled in off a jaw. The construction lines fade shot by shot. Once this is automatic, slow cuts need a hair thinner for throw — that’s the sequel, in the aiming course.',
+   zoneWord:'pocket line', endWord:'line',
+   verdicts:['Full marks. Pocket line, perpendicular, ghost ball — and no lines needed by the end. That is how you aim standing up.',
+             'Nearly there. Build the construction standing up every time: pocket line, contact point, ghost ball, centre to centre.',
+             'That’s the lesson: never aim the white’s centre at the contact point. Find the ghost ball behind it and aim centre to centre. Play it again and say the four steps out loud.'],
+   vars:[
+     {name:'Corner cut, every line drawn', kind:'centre', strikeLabel:'CENTRE', lines:3,
+      tip:'Corner pocket, every line drawn: <b>pocket line</b> through the red, <b>perpendicular</b> touching it at the <b>contact point</b>, <b>ghost ball</b> behind. Aim the white’s centre at the ghost’s centre, plain ball, firm.',
+      tryMsg:'<b>Your turn:</b> the aim starts with the white’s centre on the <b>contact point</b> — the common mistake, and it undercuts. Move the aim until the white would fill the <b>ghost ball</b>, plain ball, and pot it dead down the pocket line. Fine aim is in Shot controls.',
+      inZoneMsg:'<b>Potted, dead down the pocket line.</b> Centre to centre — that’s the construction working.',
+      cue:[2.207, 0.489], red:[2.95, 0.45], pocket:CP.RT, shot:{a:0, b:0, pace:1.7, geo:true}, tryTheta:-0.032816, tryPace:1.7},
+     {name:'Middle pocket, fewer lines', kind:'centre', strikeLabel:'CENTRE', lines:2,
+      tip:'Middle pocket this time. Same construction — pocket line, contact point, ghost ball — but in your turn the <b>perpendicular and labels go</b>: you keep the pocket line, the contact dot and the ghost.',
+      tryMsg:'<b>Your turn:</b> no perpendicular, no labels. Pocket line through the red, contact point where it leaves the back, ghost ball behind it — aim the white’s centre at the ghost. The aim starts on the contact point again: that’s too full.',
+      inZoneMsg:'<b>Potted, dead down the pocket line.</b> Middle pockets punish a rattled ball — that one was clean.',
+      cue:[1.567, 1.115], red:[1.55, 0.42], pocket:CP.RM, shot:{a:0, b:0, pace:1.7, geo:true}, tryTheta:-1.614609, tryPace:1.7},
+     {name:'Thin reverse cut, ghost only', kind:'centre', strikeLabel:'CENTRE', lines:1,
+      tip:'A thin cut the other way, and thin cuts are where centre-at-the-contact-point misses by miles. In your turn only the <b>contact dot and a faint ghost</b> remain. Firm pace: a slow thin cut gets dragged fuller by throw.',
+      tryMsg:'<b>Your turn:</b> just the contact dot and the faint ghost. Build the pocket line in your head, check the ghost sits on it, and aim centre to centre, firm and plain.',
+      inZoneMsg:'<b>Potted, dead down the pocket line.</b> A thin cut, found standing up.',
+      cue:[2.370, 1.513], red:[3.02, 1.32], pocket:CP.LT, shot:{a:0, b:0, pace:2.0, geo:true}, tryTheta:-0.321485, tryPace:2.0},
+     {name:'No construction lines', kind:'centre', strikeLabel:'CENTRE', lines:0,
+      tip:'Down to the baulk pocket, and in your turn there are <b>no construction lines at all</b> — as on a real table. Pocket line, perpendicular, contact point, ghost ball: build all four standing up, then get down on the line.',
+      tryMsg:'<b>Your turn:</b> no construction lines. Stand behind the red in your mind: pocket line through it, contact point at the back, ghost ball behind that. Aim the white’s centre at the ghost, plain and firm.',
+      inZoneMsg:'<b>Potted, dead down the pocket line, with no lines drawn.</b> That’s the whole method — now it’s yours.',
+      cue:[1.319, 0.576], red:[0.58, 0.52], pocket:CP.RB, shot:{a:0, b:0, pace:1.7, geo:true}, tryTheta:-3.088105, tryPace:1.7},
+   ]},
 ];
 const microLesson = () => state.micro && MICRO_LESSONS.find(l => l.id === state.micro.id);
 const microVar = () => { const m = state.micro, l = microLesson(); return l && l.vars[m.i]; };
-const microZone = () => { const l = microLesson(); return l && (l.zones ? l.zones[state.micro.i] : l.zone); };
-const microZoneWord = () => { const l = microLesson(); return l && l.zones ? 'called finish' : (l && l.zone && l.zone.ring ? 'ring' : 'circle'); };
+const microZone = () => { const l = microLesson(), v = microVar(); return l && (v && v.zone ? v.zone : l.zones ? l.zones[state.micro.i] : l.zone); };
+const microZoneWord = () => { const l = microLesson(); return l && l.zoneWord ? l.zoneWord : l && l.zones ? 'called finish' : (l && l.zone && l.zone.ring ? 'ring' : 'circle'); };
+// the aiming lesson's construction on the cloth: pocket line through the red, the
+// perpendicular touching it at the contact point, and the ghost ball behind. Full
+// while you watch; in your turn it fades shot by shot (v.lines: 3 full, 2 no
+// perpendicular or labels, 1 contact dot and faint ghost, 0 nothing).
+function drawMicroAim(){
+  const m = state.micro; if (!m) return;
+  const l = microLesson(); if (!l || !l.aim) return;
+  const v = microVar(); if (!v) return;
+  const level = m.phase === 'try' ? (v.lines != null ? v.lines : 3) : 3;
+  if (level <= 0) return;
+  const o = state.setup.find(b => b.id === 'red1'), pk = pocketNamed(v.pocket); if (!o || !pk) return;
+  const [px, py] = pocketAim(pk), d = Math.hypot(px - o.x, py - o.y), ux = (px - o.x)/d, uy = (py - o.y)/d;
+  const cx = o.x - ux*R, cy = o.y - uy*R, gx = o.x - ux*2*R, gy = o.y - uy*2*R;
+  const cue = state.setup[0], sd = ((cue.x - o.x)*-uy + (cue.y - o.y)*ux) > 0 ? 1 : -1;
+  ctx.save(); ctx.lineCap = 'round';
+  const label = (txt, x, y, col) => { ctx.font = `600 ${Math.max(11, s*0.04)}px Barlow, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText(txt, X(x, y) + 6, Y(x, y)); ctx.fillStyle = col; ctx.fillText(txt, X(x, y) + 6, Y(x, y)); };
+  if (level >= 2){
+    ctx.strokeStyle = 'rgba(127,212,255,0.95)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+    poly([[px, py], [gx - ux*0.09, gy - uy*0.09]]); ctx.stroke(); ctx.setLineDash([]);
+    if (level >= 3) label('pocket line', o.x + ux*d*0.45 - uy*0.05*sd, o.y + uy*d*0.45 + ux*0.05*sd, '#7fd4ff');
+  }
+  if (level >= 3){
+    // the perpendicular: at right angles to the pocket line, just touching the red
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
+    poly([[cx + uy*0.15, cy - ux*0.15], [cx - uy*0.15, cy + ux*0.15]]); ctx.stroke();
+    const q = 0.035, qx = -uy*sd, qy = ux*sd;
+    ctx.lineWidth = 1.4; poly([[cx + ux*q, cy + uy*q], [cx + ux*q + qx*q, cy + uy*q + qy*q], [cx + qx*q, cy + qy*q]]); ctx.stroke();
+    label('perpendicular', cx - uy*0.15*sd, cy + ux*0.15*sd, '#ffffff');
+  }
+  ctx.strokeStyle = level >= 2 ? 'rgba(255,214,77,0.95)' : 'rgba(255,214,77,0.55)'; ctx.lineWidth = 2;
+  circle(gx, gy, R*s); ctx.stroke();
+  ctx.fillStyle = '#7fd4ff'; ctx.beginPath(); ctx.arc(X(cx, cy), Y(cx, cy), Math.max(3, R*s*0.28), 0, Math.PI*2); ctx.fill();
+  ctx.lineWidth = 1.2; ctx.strokeStyle = '#06324a'; ctx.stroke();
+  if (level >= 3){
+    label('contact point', cx - uy*0.09*sd, cy + ux*0.09*sd, '#7fd4ff');
+    label('ghost ball', gx + uy*0.06*sd, gy - ux*0.06*sd, '#ffd64d');
+  }
+  ctx.restore();
+}
+
 function microBest(id){ try { return +(localStorage.getItem('cbt-micro-' + id) || 0); } catch (e) { return 0; } }
 function openMicroPanel(){
   const box = document.getElementById('microList');
@@ -10233,11 +10380,13 @@ function microExit(){ microEnd(); applyPreset('practice'); openMenu('learn'); }
 function microLoadVar(i){
   const m = state.micro, l = microLesson(), v = l.vars[i];
   m.i = i;
-  state.setup = [{id:'cue', x:v.cue[0], y:v.cue[1]}, {id:'red1', x:v.red[0], y:v.red[1]}, ...spotted(['black'])];
+  state.setup = [{id:'cue', x:v.cue[0], y:v.cue[1]}, {id:'red1', x:v.red[0], y:v.red[1]}, ...spotted(['black']), ...(v.extra || []).map(e => ({id:e[0], x:e[1], y:e[2]}))];
   state.mode = 'setup'; state.freeTheta = null; state.history = []; state.replay = null; state.cut = 0; cutEl.value = 0;
   state.rules = true; state.game = {...newGame(state.setup), on:ON_RED};
   state.target = 'red1';
-  const r = wcResolve({pot:'red1', pocket:v.pocket, a:v.shot.a, b:v.shot.b, pace:v.shot.pace});
+  const r = v.shot.theta != null ? {theta:v.shot.theta, a:v.shot.a, b:v.shot.b, pace:v.shot.pace}
+    : v.shot.geo ? wcResolve({geo:{id:'red1', pocket:v.pocket, to:'ghost'}, a:v.shot.a, b:v.shot.b, pace:v.shot.pace})
+    : wcResolve({pot:'red1', pocket:v.pocket, a:v.shot.a, b:v.shot.b, pace:v.shot.pace});
   m.demo = r; m.demoSim = null;
   if (r){
     state.a = r.a; state.b = r.b; state.pace = r.pace; paceEl.value = r.pace; setElev(4);
@@ -10319,24 +10468,33 @@ function microTry(){
   if (m.pvOpened && PV.open) closePV();
   m.pvOpened = false;
   // your turn from the same position: aim on the pot, strike and pace yours to choose
-  const r = wcResolve({pot:'red1', pocket:v.pocket, a:0, b:0, pace:1.4});
-  state.a = 0; state.b = 0; state.pace = 1.4; paceEl.value = 1.4; setElev(4);
+  const r = v.tryTheta != null ? {theta:v.tryTheta} : wcResolve({pot:'red1', pocket:v.pocket, a:0, b:0, pace:1.4});
+  state.a = 0; state.b = 0; state.pace = v.tryPace != null ? v.tryPace : 1.4; paceEl.value = state.pace; setElev(4);
   if (r) setAimTheta(r.theta);
   m.phase = 'try'; setGuide('short');
-  m.msg = `<b>Your turn:</b> pot the red and finish the white in the ${microZoneWord()}. Choose the strike and pace in Shot controls.`;
+  m.msg = v.tryMsg || microLesson().tryMsg || `<b>Your turn:</b> pot the red and finish the white in the ${microZoneWord()}${v.nextName ? `, on the ${v.nextName}` : ''}. Choose the strike and pace in Shot controls.`;
   microRender(); update();
 }
 function microJudge(sim){
   const m = state.micro, l = microLesson(), v = microVar(), z = microZone();
   const red = sim.bs.find(b => b.id === 'red1'), cue = sim.bs[0], blk = sim.bs.find(b => b.id === 'black'), sh = m.played || {};
   const potted = red.pocket === v.pocket, inOff = !!cue.pocket, zw = microZoneWord();
-  const d = cue.on ? Math.hypot(cue.x - z.x, cue.y - z.y) : Infinity;
-  const inZone = potted && !inOff && d <= z.r;
-  const pts = (potted && !inOff ? 1 : 0) + (inZone ? 1 : 0);
+  const d = z && cue.on ? Math.hypot(cue.x - z.x, cue.y - z.y) : Infinity;
+  const nxt = v.extra && v.extra.length ? sim.bs.find(b => b.id === v.extra[0][0]) : null;
+  const aimLesson = !!l.aim;
+  let lineDev = null;
+  if (aimLesson && sim.info.objDir != null){ const pk0 = pocketNamed(v.pocket), [qx, qy] = pocketAim(pk0); lineDev = Math.abs(wrapA(sim.info.objDir - Math.atan2(qy - v.red[1], qx - v.red[0])))*180/Math.PI; }
+  const inZone = potted && !inOff && !(nxt && nxt.pocket) && (aimLesson ? (lineDev != null && lineDev <= 1.6) : d <= z.r);
+  const blockerIn = !!(v.blockerName && nxt && nxt.pocket);
+  const pts = blockerIn ? 0 : (potted && !inOff ? 1 : 0) + (inZone ? 1 : 0);
   let msg;
   if (inOff) msg = '<b>In-off!</b> The white followed the red in. ' + (v.shot.b < -0.1 ? 'Draw needs the strike low and a smooth stroke through the ball.' : 'A touch less pace, or strike a fraction lower, keeps the white out.');
-  else if (blk.pocket) msg = `<b>The black went in</b> — in a frame that’s a foul, and it leaves you nothing. The ${zw} is left of the black for a reason.`;
-  else if (inZone) msg = `<b>Potted, and the white finished in the ${zw} — that’s the shot.</b> You’re on the black.`;
+  else if (blk.pocket && v.nextName !== 'black') msg = `<b>The black went in</b> — in a frame that’s a foul, and it leaves you nothing.${l.zones || v.zone ? '' : ` The ${zw} is left of the black for a reason.`}`;
+  else if (blockerIn) msg = `<b>The ${v.blockerName} went in</b> — in a frame that’s a foul, and the red doesn’t count. The ${v.blockerName} has to stay on the table: it’s the wall the red is thrown off.`;
+  else if (nxt && nxt.pocket) msg = `<b>You cannoned the ${v.nextName} in.</b> The next ball has to still be there — position means leaving it alone.`;
+  else if (blk.pocket) msg = '<b>The black went in</b> — that was the next ball, not this one. Leave it on its spot.';
+  else if (inZone) msg = v.inZoneMsg || l.inZoneMsg || `<b>Potted, and the white finished in the ${zw} — that’s the shot.</b> You’re on the black.`;
+  else if (potted && aimLesson) msg = `<b>Potted</b> — but the red was ${lineDev != null ? lineDev.toFixed(1) + '°' : 'well'} off the pocket line and caught the jaw on its way in. Centre of the white at the centre of the ghost ball sends it dead straight.`;
   else if (potted){
     const cm = Math.round(Math.max(0, d - z.r)*100);
     let why = '';
@@ -10348,6 +10506,8 @@ function microJudge(sim){
     else if (v.kind === 'follow' && (sh.b || 0) < 0.1) why = ' It needed follow: strike high so the white rolls through.';
     else if (v.kind === 'centre' && (sh.b || 0) < -0.1) why = ' Too low: centre ball lets the white roll on — screw holds it back.';
     else if (v.kind === 'centre' && (sh.b || 0) > 0.1) why = ' Too high: centre ball, not follow — top spin drives it too far.';
+    else if (v.kind === 'top' && (sh.b || 0) < 0.15) why = ' It needed top spin: strike high so the cushion sends the white straight back across.';
+    else if (v.kind === 'bottom' && (sh.b || 0) > -0.25) why = ' It needed bottom spin: strike low so the screw checks the rebound back towards the cushion.';
     else if (m.demoSim && sim.info.cueAfter > m.demoSim.info.cueAfter + 0.15) why = ' Right idea, too much pace.';
     else if (m.demoSim && sim.info.cueAfter < m.demoSim.info.cueAfter - 0.15) why = ' Right idea, not quite enough pace.';
     msg = `<b>Potted</b> — but the white stopped ${cm} cm outside the ${zw}.${why}`;
@@ -10360,9 +10520,12 @@ function microJudge(sim){
     const off = sim.info.objDir == null ? 0 : Math.abs(wrapA(sim.info.objDir - want))*180/Math.PI;
     const cueDir = Math.atan2(o0.y - v.cue[1], o0.x - v.cue[0]);
     const thin = sim.info.objDir != null && Math.abs(wrapA(sim.info.objDir - cueDir)) > Math.abs(wrapA(want - cueDir));
-    msg = red.len < Math.hypot(px - o0.x, py - o0.y) - 0.05 && off < 1.2
+    msg = v.missMsg || l.missMsg || (aimLesson
+      ? (thin ? '<b>The red didn’t go in</b> — too thin: you cut it too much. The ghost ball sits on the pocket line, half a ball behind the contact point; aim the white’s centre there, no wider.'
+              : '<b>The red didn’t go in</b> — too thick, not enough cut. That is centre-at-the-contact-point: the white’s edge meets the contact point, so its centre has to go half a ball wider, to the ghost ball.')
+      : (red.len < Math.hypot(px - o0.x, py - o0.y) - 0.05 && off < 1.2
       ? '<b>Right line, not enough pace</b> to reach the pocket.'
-      : `<b>The red didn’t go in</b> — ${thin ? 'too thin (you cut it too much)' : 'too thick (not enough cut)'}.`;
+      : `<b>The red didn’t go in</b> — ${thin ? 'too thin (you cut it too much)' : 'too thick (not enough cut)'}.`));
   }
   return {pts, msg, potted, inZone};
 }
@@ -10408,10 +10571,12 @@ function microEndHTML(){
   const max = l.vars.length*2;
   const rows = l.vars.map((v, i) => {
     const s = m.scores[i] || 0;
-    const zw = l.zones ? 'finish' : (l.zone.ring ? 'ring' : 'circle');
+    const zw = l.endWord || (l.zones ? 'finish' : (l.zone && l.zone.ring ? 'ring' : 'circle'));
     return `<li><b>${v.name}:</b> ${s === 2 ? `pot and ${zw} ✓✓` : s === 1 ? `pot, no ${zw} ✓` : 'no score ✗'}</li>`;
   }).join('');
-  const verdict = l.zones
+  const verdict = l.verdicts
+    ? (total === max ? l.verdicts[0] : total >= max - 3 ? l.verdicts[1] : l.verdicts[2])
+    : l.zones
     ? (total === max ? 'Full marks. Same pot, five finishes — and you chose the right strike every time.'
       : total >= max - 3 ? 'Nearly there. The pot is the easy half; the strike point decides which finish you get.'
       : 'That’s the lesson: the pot never changed, only the strike point did. Play it again and watch where the tip strikes each time.')
@@ -11878,7 +12043,7 @@ function pvZoneDraw(){
     return;
   }
   const z = (state.drill && !state.drill.done && state.drill.st && state.drill.st.zone)
-    || (state.micro && microLesson() && microLesson().zone); if (!z) return;
+    || (state.micro && microZone()); if (!z) return;
   const ringPts = rr => { const a = []; for (let i = 0; i <= 56; i++){ const t = i/56*Math.PI*2; a.push(pvPt([z.x + rr*Math.cos(t), z.y + rr*Math.sin(t), 0.0006])); } return a; };
   const pts = ringPts(z.r), inner = z.ring ? ringPts(Math.max(0.02, z.r - 0.035)) : null;
   c.save();
