@@ -1300,6 +1300,67 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
 #menuBack{position:fixed;top:12px;left:12px;z-index:5;font-size:26px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 /* a small toast for "press back again to leave", usable in any orientation */
 .navtoast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:999px;font:600 14px var(--body);box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none}
+/* ---------- score a real frame: match tracker ---------- */
+.trk{position:fixed;inset:0;z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#eef3ee;
+  background:radial-gradient(120% 80% at 50% 0%,#1d6b3f 0%,#0f3d24 45%,#08170f 100%)}
+.trkin{max-width:560px;margin:0 auto;padding:14px 14px 40px;display:flex;flex-direction:column;gap:12px}
+.trkhead{display:flex;align-items:center;gap:10px}
+.trkhead h2{flex:1;margin:0;font:700 24px var(--display);letter-spacing:.02em;color:#fff;text-transform:none}
+.trkback,.trkheadbtn{border:1px solid rgba(242,212,136,.55);background:rgba(0,0,0,.25);color:#f2d488;border-radius:999px;min-height:40px;padding:6px 14px;font:600 14px var(--body);cursor:pointer}
+.trkback{font-size:20px;line-height:1;padding:6px 13px}
+.trkcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.trklabel{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#9fb5a5;font-weight:600}
+.trknames{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trknames input{font:600 16px var(--body);padding:11px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;min-width:0}
+.trkseg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.trkseg button{min-width:0;padding:11px 2px;white-space:nowrap;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.18);color:#e6efe8;font:600 14px var(--body);cursor:pointer}
+.trkseg button[aria-pressed="true"]{background:#f2d488;border-color:#f2d488;color:#1a1205}
+.trkgo{padding:15px 18px;border:0;border-radius:12px;font:700 21px var(--display);letter-spacing:.04em;color:#1a1205;cursor:pointer;
+  background:linear-gradient(180deg,#f6dc95,#c9a24a);box-shadow:0 8px 22px rgba(201,162,74,.35)}
+.trkhint{font-size:13px;color:#9fb5a6;line-height:1.45;margin:0}
+.trkmatchline{text-align:center;font:600 14px var(--body);color:#cfe0d2}
+.trkmatchline b{color:#f2d488;font-size:17px}
+.trkplayers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trkplayer{background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}
+.trkplayer.on{border-color:#f2d488;background:rgba(242,212,136,.13);box-shadow:0 0 0 1px #f2d488,0 8px 22px rgba(0,0,0,.3)}
+.trkpname{font:700 17px var(--display);letter-spacing:.03em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trkpscore{font:700 64px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
+.trkpsub{font-size:12.5px;color:#a9bdad;min-height:17px}
+.trkpturn{font:700 12px var(--body);text-transform:uppercase;letter-spacing:.12em;color:#f2d488;min-height:15px}
+.trkstatus{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:14.5px;color:#cfe0d2;text-align:center}
+.trkstatus b{color:#fff}
+.trkstatus .need{color:#ffb37a;font-weight:700}
+.trkdot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;box-shadow:inset -2px -2px 3px rgba(0,0,0,.4)}
+.trkballs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.trkball{border:2px solid transparent;background:rgba(255,255,255,.05);border-radius:16px;padding:10px 2px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;color:#e6efe8;font:600 13px var(--body);min-height:92px}
+.trkball .ball{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 22px var(--display);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);box-shadow:inset -6px -8px 12px rgba(0,0,0,.45),inset 5px 7px 10px rgba(255,255,255,.28),0 4px 10px rgba(0,0,0,.35)}
+.trkball.legal{border-color:#f2d488;background:rgba(242,212,136,.14)}
+.trkball:disabled{opacity:.28;cursor:default}
+.trkactions{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:8px}
+.trkactions button{min-height:56px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font:700 16px var(--body);cursor:pointer;padding:8px 4px}
+.trkactions button:disabled{opacity:.35;cursor:default}
+.trkactions .miss{background:linear-gradient(180deg,#2a8a55,#17683f);border-color:#2a8a55}
+.trkfoul{display:flex;flex-direction:column;gap:10px}
+.trkfoulvals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.trkfoulvals button{min-height:56px;border-radius:12px;border:1px solid #e8920c;background:rgba(232,146,12,.16);color:#ffd9a8;font:700 22px var(--display);cursor:pointer}
+.trkcheck{display:flex;gap:8px;align-items:center;font-size:14.5px;color:#e6efe8;cursor:pointer}
+.trkcheck input{accent-color:#f2d488;width:20px;height:20px}
+.trkmsg{margin:0;text-align:center;font-size:15px;color:#e6efe8;min-height:22px}
+.trkmore{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.trkmore button{min-height:46px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.22);color:#e6efe8;font:600 13.5px var(--body);cursor:pointer;padding:6px 4px}
+.trkmore button:disabled{opacity:.35;cursor:default}
+.trkover{text-align:center;align-items:center}
+.trkover .big{font:700 30px var(--display);color:#fff;margin:0}
+.trkloglist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.trkloglist li{display:flex;gap:12px;align-items:baseline;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}
+.trkloglist .pts{font:700 24px var(--display);color:#f2d488;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.trkloglist .who{flex:1;color:#fff;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trkloglist .when{color:#9fb5a6;font-size:13px;white-space:nowrap}
+.trkghost{padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 15px var(--body);cursor:pointer}
+@media (max-width:380px){ .trkpscore{font-size:52px} .trkball .ball{width:46px;height:46px} .trkactions button{font-size:14px} }
+.menu .mfourt.trkwide{grid-column:1/-1}
+.menu .mfourt.trkwide .mart.mph{aspect-ratio:auto;height:84px}
+
 </style>
 
 <div class="menu" id="menu" role="dialog" aria-label="Snooker Coach Pro menu">
@@ -1317,6 +1378,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
         <button class="mtile mfourt" data-go="photo"><span class="mart mph mph-photo" aria-hidden="true"></span><b>Coach me at the table</b><span>In a real frame? Snap the table and get the shot to play.</span></button>
         <button class="mtile mfourt" data-go="practice"><span class="mart mph mph-practice" aria-hidden="true"></span><b>Practise on a free table</b><span>Set up any shot and see where every ball goes.</span></button>
         <button class="mtile mfourt" data-go="routines"><span class="mart mph mph-routines" aria-hidden="true"></span><b>Scored routines</b><span>Line-ups, long pots and drills, scored Bronze to Gold.</span></button>
+        <button class="mtile mfourt trkwide" data-go="tracker"><span class="mart mph mph-play" aria-hidden="true"></span><b>Score a real frame</b><span>At the club? Keep score on your phone: breaks, reds and points left, snookers needed, and a log of your 20+ breaks.</span></button>
       </div>
     </section>
     <section class="mview" data-view="learn" hidden>
@@ -1349,6 +1411,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       </div>
       <button class="mghost" id="mResume" hidden>Resume your frame</button>
     </section>
+      <button class="mtile mrow mpic" data-go="tracker"><span class="mbanner mph-play" aria-hidden="true"></span><b>Score a real frame</b><span>Playing a real person at a real table? Score the frame here — big buttons, break counting, snookers-required maths and a high-break log.</span></button>
       <button class="mhowto" data-htp><span class="mhticon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8" fill="none" stroke="#f2d488" stroke-width="2" opacity=".85"/><rect x="13" y="8" width="6" height="21" rx="3" fill="#fffaf0"/><circle cx="16" cy="11" r="2" fill="#c4161c"/></svg></span><span><b>How to play</b><span>New to the app? Take the two-minute tour of the buttons first.</span></span></button>
     </section>
     <section class="mview" data-view="me" hidden>
@@ -1393,6 +1456,81 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
     <div class="ltabs" id="learnTabs"><button data-t="rules">Rules</button><button data-t="tactics">Tactics</button><button data-t="history">History</button><button data-t="greats">Greats</button></div>
     <p class="lstart"><b>Start here:</b> <button class="lstartbtn" data-lt="rules">1 · Rules</button> → <button class="lstartbtn" data-lt="tactics">2 · Tactics</button> → <button class="lstartbtn" id="lStartCourses">3 · Courses</button></p>
     <div id="learnBody"></div>
+  </div>
+</div>
+<div class="trk" id="tracker" hidden role="dialog" aria-label="Score a real frame">
+  <div class="trkin">
+    <div class="trkhead">
+      <button class="trkback" id="trkClose" aria-label="Back to menu">‹</button>
+      <h2>Score a real frame</h2>
+      <button class="trkheadbtn" id="trkLogBtn">Breaks</button>
+    </div>
+
+    <section class="trkcard" id="trkSetup">
+      <div>
+        <span class="trklabel">Players</span>
+        <div class="trknames" style="margin-top:6px">
+          <input id="trkName1" maxlength="16" placeholder="You" aria-label="Player 1 name">
+          <input id="trkName2" maxlength="16" placeholder="Opponent" aria-label="Player 2 name">
+        </div>
+      </div>
+      <div>
+        <span class="trklabel">Match</span>
+        <div class="trkseg" id="trkBest" style="margin-top:6px"></div>
+      </div>
+      <div>
+        <span class="trklabel">Who breaks first?</span>
+        <div class="trkseg" id="trkBreaker" style="margin-top:6px"></div>
+      </div>
+      <button class="trkgo" id="trkStart">Start frame</button>
+      <p class="trkhint">Tap each ball as it’s potted. The tracker keeps the score, the break, reds and points left, and tells you when snookers are needed. Breaks of 20 or more are saved to your break log. Everything is kept on this phone and works offline.</p>
+    </section>
+
+    <section id="trkScore" hidden style="display:flex;flex-direction:column;gap:12px">
+      <p class="trkmatchline" id="trkMatchLine"></p>
+      <div class="trkplayers" id="trkPlayers"></div>
+      <div class="trkstatus" id="trkStatus"></div>
+      <p class="trkmsg" id="trkMsg" aria-live="polite"></p>
+      <div class="trkballs" id="trkBalls"></div>
+      <div class="trkactions">
+        <button class="miss" id="trkMiss">Miss · end break</button>
+        <button id="trkFoulBtn">Foul</button>
+        <button id="trkFreeBtn">Free ball</button>
+        <button id="trkUndo">Undo</button>
+      </div>
+      <section class="trkcard trkfoul" id="trkFoulPanel" hidden>
+        <span class="trklabel" id="trkFoulLabel">Foul — points to opponent</span>
+        <div class="trkseg trkfoulvals" id="trkFoulVals"></div>
+        <label class="trkcheck"><input type="checkbox" id="trkFoulPotted"> The ball on was potted on the foul (it stays down)</label>
+        <button class="trkghost" id="trkFoulCancel">Cancel</button>
+      </section>
+      <section class="trkcard trkfoul" id="trkConcedePanel" hidden>
+        <span class="trklabel">Who concedes the frame?</span>
+        <div class="trkseg" id="trkConcedeWho"></div>
+        <button class="trkghost" id="trkConcedeCancel">Cancel</button>
+      </section>
+      <section class="trkcard trkover" id="trkOver" hidden>
+        <p class="big" id="trkOverText"></p>
+        <button class="trkgo" id="trkNext" style="align-self:stretch">Next frame</button>
+        <button class="trkghost" id="trkOverNew" style="align-self:stretch">New match</button>
+      </section>
+      <div class="trkmore" id="trkMore">
+        <button id="trkConcede">Concede frame</button>
+        <button id="trkSwitch">Switch turn</button>
+        <button id="trkRedsMinus">Reds −1</button>
+        <button id="trkRedsPlus">Reds +1</button>
+        <button id="trkNew">New match</button>
+        <button id="trkLogBtn2">Break log</button>
+      </div>
+    </section>
+
+    <section class="trkcard" id="trkLog" hidden>
+      <span class="trklabel">Break log — breaks of 20+</span>
+      <p class="trkhint" id="trkLogBest"></p>
+      <ul class="trkloglist" id="trkLogList"></ul>
+      <button class="trkghost" id="trkLogBack">Back to the frame</button>
+      <button class="trkghost" id="trkLogClear">Clear break log</button>
+    </section>
   </div>
 </div>
 <div class="wrap">
@@ -7781,6 +7919,7 @@ menuEl.querySelectorAll('.mtile, .mhero, .mtabgo').forEach(t => t.onclick = () =
   const go = t.dataset.go; if (!go) return;
   if (go === 'learn'){ openLearn('rules'); return; }
   if (go === 'settings'){ menuView('me'); return; }
+  if (go === 'tracker'){ openTracker(); return; }
   closeMenu(() => {
     leaveMatch(); endTricks(); wcEnd(); tourEnd(); microEnd(); $m('trickPanel').hidden = true; $m('gamePanel').hidden = true; $m('coursePanel').hidden = true; $m('microPanel').hidden = true;
     if (go === 'practice'){ applyPreset('practice'); }
@@ -14441,6 +14580,398 @@ try {
 } catch (e) {}
 portTick();
 setTimeout(pvGLLoad, 3000);
+/* ---------- score a real frame: match tracker (logic) ---------- */
+/*TRK-LOGIC-START*/
+const TRK = (() => {
+  const BALLS = [
+    { id:'red',    name:'Red',    value:1, colour:'#c4161c' },
+    { id:'yellow', name:'Yellow', value:2, colour:'#e6c22a' },
+    { id:'green',  name:'Green',  value:3, colour:'#1d7a46' },
+    { id:'brown',  name:'Brown',  value:4, colour:'#7a4a22' },
+    { id:'blue',   name:'Blue',   value:5, colour:'#2456b8' },
+    { id:'pink',   name:'Pink',   value:6, colour:'#e58bb1' },
+    { id:'black',  name:'Black',  value:7, colour:'#191919' },
+  ];
+  const SEQ = ['yellow','green','brown','blue','pink','black'];
+  const val = id => BALLS.find(b => b.id === id).value;
+  const SEQ_SUM = [27,25,22,18,13,7,0]; // points left from seqIdx 0..6
+
+  function newMatch(opts){
+    opts = opts || {};
+    const names = [String(opts.name1 || 'You').trim() || 'You',
+                   String(opts.name2 || 'Opponent').trim() || 'Opponent'];
+    const s = {
+      id: 'm' + Date.now().toString(36),
+      names, bestOf: [0,3,5,7,9].includes(opts.bestOf) ? opts.bestOf : 0,
+      frames: [0,0], frameNo: 1,
+      breaker: opts.breaker === 1 ? 1 : 0,
+      breakSeq: 0,
+    };
+    startFrame(s, s.breaker);
+    return s;
+  }
+  function startFrame(s, breaker){
+    s.breaker = breaker; s.turn = breaker;
+    s.scores = [0,0]; s.reds = 15; s.phase = 'red'; s.seqIdx = 0;
+    s.brk = 0; s.brkBalls = []; s.highest = [0,0];
+    s.frameOver = false; s.winner = null; s.matchOver = false;
+    s.freeFrom = null; s.msg = s.names[breaker] + ' to break.';
+    return s;
+  }
+  // balls that may legally be potted next
+  function legal(s){
+    if (s.frameOver) return [];
+    if (s.phase === 'red') return ['red'];
+    if (s.phase === 'colour') return SEQ.slice();
+    if (s.phase === 'seq') return [SEQ[s.seqIdx]];
+    if (s.phase === 'free') return SEQ.slice();
+    return [];
+  }
+  function ballOnLabel(s){
+    if (s.frameOver) return 'Frame over';
+    if (s.phase === 'red') return 'Red';
+    if (s.phase === 'colour') return 'Any colour';
+    if (s.phase === 'seq') return BALLS.find(b => b.id === SEQ[s.seqIdx]).name;
+    if (s.phase === 'free') return 'Free ball (as ' + (s.freeFrom === 'red' ? 'a red' : 'the ' + SEQ[s.seqIdx]) + ')';
+    return '';
+  }
+  function pointsRemaining(s){
+    if (s.frameOver) return 0;
+    if (s.phase === 'red') return s.reds * 8 + 27;
+    if (s.phase === 'colour') return 7 + s.reds * 8 + 27;
+    if (s.phase === 'seq') return SEQ_SUM[s.seqIdx];
+    if (s.phase === 'free'){
+      if (s.freeFrom === 'red') return 1 + 7 + s.reds * 8 + 27;
+      return val(SEQ[s.seqIdx]) + SEQ_SUM[s.seqIdx];
+    }
+    return 0;
+  }
+  // snookers the trailing player needs (4-point fouls assumed); 0 if none
+  function snookersNeeded(s){
+    const diff = Math.abs(s.scores[0] - s.scores[1]);
+    const left = pointsRemaining(s);
+    if (diff <= left) return 0;
+    return Math.ceil((diff - left) / 4);
+  }
+  function trailing(s){ return s.scores[0] === s.scores[1] ? null : (s.scores[0] < s.scores[1] ? 0 : 1); }
+
+  // ends the current break; returns a log entry if it was 20+
+  function endBreak(s){
+    let entry = null;
+    if (s.brk > s.highest[s.turn]) s.highest[s.turn] = s.brk;
+    if (s.brk >= 20){
+      s.breakSeq++;
+      entry = { id: s.id + '-' + s.breakSeq, player: s.names[s.turn], pts: s.brk, at: Date.now() };
+    }
+    s.brk = 0; s.brkBalls = [];
+    return entry;
+  }
+  function phaseAfterVisit(s){
+    // ball on for the incoming player after a miss/foul
+    if (s.phase === 'seq') return;                    // same colour stays on
+    if (s.phase === 'free' && s.freeFrom === 'seq'){ s.phase = 'seq'; return; }
+    if (s.reds > 0){ s.phase = 'red'; }
+    else { s.phase = 'seq'; s.seqIdx = 0; }
+    s.freeFrom = null;
+  }
+  function finishFrame(s, winner, why){
+    const entry = endBreak(s);
+    s.frameOver = true; s.winner = winner;
+    s.frames[winner]++;
+    if (s.bestOf && s.frames[winner] > s.bestOf / 2) s.matchOver = true;
+    s.msg = why || (s.names[winner] + ' wins the frame ' + s.scores[0] + '–' + s.scores[1] + '.');
+    if (s.matchOver) s.msg += ' ' + s.names[winner] + ' wins the match ' + s.frames[0] + '–' + s.frames[1] + '.';
+    return entry;
+  }
+  function pot(s, id){
+    if (s.frameOver || !legal(s).includes(id)) return null;
+    let pts, entry = null;
+    if (s.phase === 'free'){
+      pts = s.freeFrom === 'red' ? 1 : val(SEQ[s.seqIdx]);
+      s.scores[s.turn] += pts; s.brk += pts; s.brkBalls.push(id);
+      if (s.freeFrom === 'red') s.phase = 'colour';
+      else s.phase = 'seq'; // nominated ball respotted; the colour itself is now on
+      s.freeFrom = null;
+      s.msg = 'Free ball potted for ' + pts + '.';
+    } else if (id === 'red'){
+      pts = 1; s.scores[s.turn] += 1; s.brk += 1; s.brkBalls.push(id); s.reds--;
+      s.phase = 'colour';
+      s.msg = s.names[s.turn] + ' pots a red.';
+    } else if (s.phase === 'colour'){
+      pts = val(id); s.scores[s.turn] += pts; s.brk += pts; s.brkBalls.push(id);
+      if (s.reds > 0) s.phase = 'red';
+      else { s.phase = 'seq'; s.seqIdx = 0; }
+      s.msg = s.names[s.turn] + ' pots the ' + id + '.';
+    } else { // seq
+      pts = val(id); s.scores[s.turn] += pts; s.brk += pts; s.brkBalls.push(id);
+      s.seqIdx++;
+      s.msg = s.names[s.turn] + ' pots the ' + id + '.';
+      if (s.seqIdx > 5){
+        if (s.scores[0] === s.scores[1]){
+          // respotted black
+          const b = s.brk; entry = endBreak(s);
+          s.seqIdx = 5; s.phase = 'seq'; s.turn = 1 - s.turn;
+          s.msg = 'Scores level — respotted black. ' + s.names[s.turn] + ' to play (tap Switch turn if the toss went the other way).';
+          return entry;
+        }
+        entry = finishFrame(s, s.scores[0] > s.scores[1] ? 0 : 1);
+      }
+    }
+    if (s.brk > s.highest[s.turn]) s.highest[s.turn] = s.brk;
+    return entry;
+  }
+  function miss(s){
+    if (s.frameOver) return null;
+    const entry = endBreak(s);
+    phaseAfterVisit(s);
+    s.turn = 1 - s.turn;
+    s.msg = s.names[s.turn] + ' to play.';
+    return entry;
+  }
+  // value 4-7 to the opponent; potted=true if the ball on went down on the foul (it stays down)
+  function foul(s, value, potted){
+    if (s.frameOver) return null;
+    value = Math.min(7, Math.max(4, value | 0));
+    const fouler = s.turn, other = 1 - s.turn;
+    const entry = endBreak(s);
+    s.scores[other] += value;
+    if (potted){
+      if (s.phase === 'red' && s.reds > 0) s.reds--;
+      else if (s.phase === 'seq'){
+        s.seqIdx++;
+        if (s.seqIdx > 5){
+          if (s.scores[0] === s.scores[1]){
+            s.seqIdx = 5; s.phase = 'seq'; s.turn = other;
+            s.msg = 'Foul ' + value + '. Scores level — respotted black.';
+            return entry;
+          }
+          s.turn = other;
+          return finishFrame(s, s.scores[0] > s.scores[1] ? 0 : 1,
+            'Foul ' + value + '. ' + s.names[s.scores[0] > s.scores[1] ? 0 : 1] + ' wins the frame ' + s.scores[0] + '–' + s.scores[1] + '.') || entry;
+        }
+      }
+    }
+    phaseAfterVisit(s);
+    s.turn = other;
+    s.msg = 'Foul by ' + s.names[fouler] + ' — ' + value + ' to ' + s.names[other] + '. ' + s.names[other] + ' to play.';
+    return entry;
+  }
+  function freeBall(s){
+    if (s.frameOver || s.brk > 0 || s.phase === 'free') return false;
+    if (s.phase === 'colour') return false; // mid-break after a red: no free ball
+    s.freeFrom = s.phase === 'seq' ? 'seq' : 'red';
+    s.phase = 'free';
+    s.msg = 'Free ball — nominate any colour.';
+    return true;
+  }
+  function concede(s, who){
+    if (s.frameOver) return null;
+    const winner = 1 - who;
+    return finishFrame(s, winner, s.names[who] + ' concedes. ' + s.names[winner] + ' wins the frame ' + s.scores[0] + '–' + s.scores[1] + '.');
+  }
+  function nextFrame(s){
+    if (!s.frameOver || s.matchOver) return false;
+    s.frameNo++;
+    startFrame(s, 1 - s.breaker);
+    return true;
+  }
+  return { BALLS, SEQ, val, newMatch, startFrame, legal, ballOnLabel, pointsRemaining,
+           snookersNeeded, trailing, pot, miss, foul, freeBall, concede, nextFrame, endBreak };
+})();
+/*TRK-LOGIC-END*/
+globalThis.__TRK = TRK;
+
+
+/* ---------- score a real frame: tracker screen ---------- */
+const trkEl = document.getElementById('tracker');
+const TRK_MATCH_KEY = 'cbt-tracker-match', TRK_LOG_KEY = 'cbt-tracker-breaks', TRK_PREF_KEY = 'cbt-tracker-prefs';
+let trkState = null, trkHistory = [], trkSetup = { bestOf: 0, breaker: 0 }, trkLogFrom = 'score', trkOpen = false;
+const trkEsc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function trkLoadLog(){ try { const v = JSON.parse(localStorage.getItem(TRK_LOG_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function trkSaveLog(log){ try { localStorage.setItem(TRK_LOG_KEY, JSON.stringify(log.slice(0, 500))); } catch (e) {} }
+function trkSave(){
+  try {
+    if (trkState) localStorage.setItem(TRK_MATCH_KEY, JSON.stringify({ s: trkState, h: trkHistory.slice(-100) }));
+    else localStorage.removeItem(TRK_MATCH_KEY);
+  } catch (e) {}
+}
+function trkRestore(){
+  try {
+    const v = JSON.parse(localStorage.getItem(TRK_MATCH_KEY) || 'null');
+    if (v && v.s && v.s.names){ trkState = v.s; trkHistory = Array.isArray(v.h) ? v.h : []; }
+  } catch (e) {}
+}
+function trkSnapshot(){
+  trkHistory.push({ s: JSON.parse(JSON.stringify(trkState)), logIds: trkLoadLog().map(e => e.id) });
+  if (trkHistory.length > 200) trkHistory.shift();
+}
+function trkApply(fn){
+  if (!trkState) return;
+  trkSnapshot();
+  const entry = fn(trkState);
+  if (entry){ const log = trkLoadLog(); log.unshift(entry); trkSaveLog(log); }
+  document.getElementById('trkFoulPanel').hidden = true;
+  document.getElementById('trkConcedePanel').hidden = true;
+  trkSave(); trkRender();
+}
+function trkUndo(){
+  const prev = trkHistory.pop();
+  if (!prev) return;
+  trkState = prev.s;
+  trkSaveLog(trkLoadLog().filter(e => prev.logIds.includes(e.id)));
+  trkSave(); trkRender();
+}
+function trkRenderSetup(){
+  const best = [[0,'Single'],[3,'Best of 3'],[5,'Best of 5'],[7,'Best of 7'],[9,'Best of 9']];
+  document.getElementById('trkBest').innerHTML = best.map(([v,l]) =>
+    `<button data-best="${v}" aria-pressed="${trkSetup.bestOf === v}">${l}</button>`).join('');
+  document.getElementById('trkBest').querySelectorAll('[data-best]').forEach(b =>
+    b.onclick = () => { trkSetup.bestOf = +b.dataset.best; trkRenderSetup(); });
+  const n1 = document.getElementById('trkName1').value.trim() || 'You';
+  const n2 = document.getElementById('trkName2').value.trim() || 'Opponent';
+  document.getElementById('trkBreaker').innerHTML = [n1, n2].map((n,i) =>
+    `<button data-breaker="${i}" aria-pressed="${trkSetup.breaker === i}">${trkEsc(n)}</button>`).join('');
+  document.getElementById('trkBreaker').querySelectorAll('[data-breaker]').forEach(b =>
+    b.onclick = () => { trkSetup.breaker = +b.dataset.breaker; trkRenderSetup(); });
+}
+function trkShow(view){
+  document.getElementById('trkSetup').hidden = view !== 'setup';
+  document.getElementById('trkScore').hidden = view !== 'score';
+  document.getElementById('trkLog').hidden = view !== 'log';
+  if (view === 'setup') trkRenderSetup();
+  if (view === 'score') trkRender();
+  if (view === 'log') trkRenderLog();
+  try { trkEl.scrollTop = 0; } catch (e) {}
+}
+function trkRender(){
+  const s = trkState; if (!s) return;
+  document.getElementById('trkMatchLine').innerHTML =
+    `Frame ${s.frameNo}${s.bestOf ? ' · Best of ' + s.bestOf : ''} · Frames <b>${s.frames[0]} – ${s.frames[1]}</b>`;
+  document.getElementById('trkPlayers').innerHTML = [0,1].map(i => `
+    <div class="trkplayer${!s.frameOver && s.turn === i ? ' on' : ''}">
+      <span class="trkpturn">${!s.frameOver && s.turn === i ? 'At the table' : '&nbsp;'}</span>
+      <span class="trkpname">${trkEsc(s.names[i])}</span>
+      <span class="trkpscore">${s.scores[i]}</span>
+      <span class="trkpsub">${!s.frameOver && s.turn === i && s.brk ? 'Break ' + s.brk + ' · ' : ''}Highest ${Math.max(s.highest[i], s.turn === i ? s.brk : 0)}</span>
+    </div>`).join('');
+  const left = TRK.pointsRemaining(s), diff = Math.abs(s.scores[0] - s.scores[1]);
+  const need = TRK.snookersNeeded(s), trail = TRK.trailing(s);
+  const onBall = TRK.BALLS.find(b => b.name === TRK.ballOnLabel(s));
+  document.getElementById('trkStatus').innerHTML =
+    `<span>Ball on: ${onBall ? `<span class="trkdot" style="background:${onBall.colour}"></span>` : ''}<b>${trkEsc(TRK.ballOnLabel(s))}</b></span>` +
+    `<span>Reds left <b>${s.reds}</b></span><span>Points left <b>${left}</b></span>` +
+    (diff ? `<span>Difference <b>${diff}</b></span>` : '<span>Scores level</span>') +
+    (need && trail !== null ? `<span class="need">${trkEsc(s.names[trail])} needs ${need} snooker${need > 1 ? 's' : ''}</span>` : '');
+  document.getElementById('trkMsg').textContent = s.msg || '';
+  const legal = TRK.legal(s);
+  document.getElementById('trkBalls').innerHTML = TRK.BALLS.map(b => `
+    <button class="trkball${legal.includes(b.id) ? ' legal' : ''}" data-ball="${b.id}" ${legal.includes(b.id) ? '' : 'disabled'}
+      aria-label="Pot the ${b.name.toLowerCase()}, ${b.value} point${b.value > 1 ? 's' : ''}">
+      <span class="ball" style="background:${b.colour}">${b.value}</span>${b.name}
+    </button>`).join('');
+  document.getElementById('trkBalls').querySelectorAll('[data-ball]').forEach(btn =>
+    btn.onclick = () => trkApply(st => TRK.pot(st, btn.dataset.ball)));
+  document.getElementById('trkMiss').disabled = s.frameOver;
+  document.getElementById('trkFoulBtn').disabled = s.frameOver;
+  document.getElementById('trkFreeBtn').disabled = s.frameOver || s.brk > 0 || s.phase === 'free' || s.phase === 'colour';
+  document.getElementById('trkUndo').disabled = !trkHistory.length;
+  document.getElementById('trkConcede').disabled = s.frameOver;
+  document.getElementById('trkSwitch').disabled = s.frameOver;
+  document.getElementById('trkOver').hidden = !s.frameOver;
+  if (s.frameOver){
+    document.getElementById('trkOverText').textContent = s.matchOver
+      ? `${s.names[s.winner]} wins the match ${s.frames[0]}–${s.frames[1]}`
+      : `${s.names[s.winner]} wins frame ${s.frameNo} · ${s.scores[0]}–${s.scores[1]}`;
+    document.getElementById('trkNext').hidden = s.matchOver;
+  }
+}
+function trkRenderLog(){
+  const log = trkLoadLog();
+  const best = {};
+  log.forEach(e => { if (!best[e.player] || e.pts > best[e.player]) best[e.player] = e.pts; });
+  document.getElementById('trkLogBest').textContent = log.length
+    ? 'Personal bests: ' + Object.keys(best).map(n => n + ' ' + best[n]).join(' · ')
+    : 'No breaks of 20 or more yet. They’ll be saved here automatically as you score real frames.';
+  document.getElementById('trkLogList').innerHTML = log.map(e => `
+    <li><span class="pts">${e.pts}</span><span class="who">${trkEsc(e.player)}</span>
+    <span class="when">${new Date(e.at).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })}</span></li>`).join('');
+  document.getElementById('trkLogClear').hidden = !log.length;
+}
+function openTracker(){
+  trkOpen = true; trkEl.hidden = false;
+  trkShow(trkState ? 'score' : 'setup');
+}
+function closeTracker(){ trkOpen = false; trkEl.hidden = true; }
+document.getElementById('trkClose').onclick = closeTracker;
+document.getElementById('trkName1').oninput = trkRenderSetup;
+document.getElementById('trkName2').oninput = trkRenderSetup;
+document.getElementById('trkStart').onclick = () => {
+  const name1 = document.getElementById('trkName1').value, name2 = document.getElementById('trkName2').value;
+  try { localStorage.setItem(TRK_PREF_KEY, JSON.stringify({ name1, name2, bestOf: trkSetup.bestOf })); } catch (e) {}
+  trkState = TRK.newMatch({ name1, name2, bestOf: trkSetup.bestOf, breaker: trkSetup.breaker });
+  trkHistory = [];
+  trkSave(); trkShow('score');
+};
+document.getElementById('trkMiss').onclick = () => trkApply(s => TRK.miss(s));
+document.getElementById('trkUndo').onclick = trkUndo;
+document.getElementById('trkFreeBtn').onclick = () => trkApply(s => { TRK.freeBall(s); return null; });
+document.getElementById('trkFoulBtn').onclick = () => {
+  const p = document.getElementById('trkFoulPanel');
+  document.getElementById('trkConcedePanel').hidden = true;
+  p.hidden = !p.hidden;
+  if (!p.hidden){
+    document.getElementById('trkFoulLabel').textContent =
+      'Foul by ' + trkState.names[trkState.turn] + ' — points to ' + trkState.names[1 - trkState.turn];
+    document.getElementById('trkFoulPotted').checked = false;
+    document.getElementById('trkFoulVals').innerHTML = [4,5,6,7].map(v => `<button data-foul="${v}">${v}</button>`).join('');
+    document.getElementById('trkFoulVals').querySelectorAll('[data-foul]').forEach(b =>
+      b.onclick = () => trkApply(s => TRK.foul(s, +b.dataset.foul, document.getElementById('trkFoulPotted').checked)));
+  }
+};
+document.getElementById('trkFoulCancel').onclick = () => { document.getElementById('trkFoulPanel').hidden = true; };
+document.getElementById('trkConcede').onclick = () => {
+  const p = document.getElementById('trkConcedePanel');
+  document.getElementById('trkFoulPanel').hidden = true;
+  p.hidden = !p.hidden;
+  if (!p.hidden){
+    document.getElementById('trkConcedeWho').innerHTML = trkState.names.map((n,i) =>
+      `<button data-concede="${i}">${trkEsc(n)}</button>`).join('');
+    document.getElementById('trkConcedeWho').querySelectorAll('[data-concede]').forEach(b =>
+      b.onclick = () => trkApply(s => TRK.concede(s, +b.dataset.concede)));
+  }
+};
+document.getElementById('trkConcedeCancel').onclick = () => { document.getElementById('trkConcedePanel').hidden = true; };
+document.getElementById('trkSwitch').onclick = () => trkApply(s => {
+  const entry = TRK.endBreak(s); s.turn = 1 - s.turn;
+  if (s.phase === 'free'){ s.phase = s.freeFrom === 'seq' ? 'seq' : 'red'; s.freeFrom = null; }
+  else if (s.phase === 'colour'){ s.phase = s.reds > 0 ? 'red' : 'seq'; if (!s.reds) s.seqIdx = 0; }
+  s.msg = s.names[s.turn] + ' to play.';
+  return entry;
+});
+document.getElementById('trkRedsMinus').onclick = () => trkApply(s => { if (s.reds > 0) s.reds--; s.msg = 'Reds adjusted to ' + s.reds + '.'; return null; });
+document.getElementById('trkRedsPlus').onclick = () => trkApply(s => { if (s.reds < 15) s.reds++; s.msg = 'Reds adjusted to ' + s.reds + '.'; return null; });
+document.getElementById('trkNext').onclick = () => trkApply(s => { TRK.nextFrame(s); return null; });
+const trkToSetup = () => trkShow('setup');
+document.getElementById('trkNew').onclick = trkToSetup;
+document.getElementById('trkOverNew').onclick = trkToSetup;
+const trkToLog = () => { trkLogFrom = trkState ? 'score' : 'setup'; trkShow('log'); };
+document.getElementById('trkLogBtn').onclick = trkToLog;
+document.getElementById('trkLogBtn2').onclick = trkToLog;
+document.getElementById('trkLogBack').onclick = () => trkShow(trkLogFrom);
+document.getElementById('trkLogClear').onclick = function(){
+  if (this.dataset.armed){ trkSaveLog([]); this.dataset.armed = ''; this.textContent = 'Clear break log'; trkRenderLog(); }
+  else { this.dataset.armed = '1'; this.textContent = 'Tap again to clear the whole log'; }
+};
+try {
+  const pref = JSON.parse(localStorage.getItem(TRK_PREF_KEY) || 'null');
+  if (pref){
+    document.getElementById('trkName1').value = pref.name1 || '';
+    document.getElementById('trkName2').value = pref.name2 || '';
+    if ([0,3,5,7,9].includes(pref.bestOf)) trkSetup.bestOf = pref.bestOf;
+  }
+} catch (e) {}
+trkRestore();
+
   // ---------------------------------------------------------------- back, the Android way
   // Glen's complaint was that the menu and the shot controls are a one-way street: you can open them,
   // but the system back gesture (edge swipe on a Pixel) does nothing, and there is no obvious on-screen
@@ -14462,6 +14993,7 @@ setTimeout(pvGLLoad, 3000);
   let navToastT = 0;
   function navToast(text){ navToastEl.textContent = text; navToastEl.hidden = false; clearTimeout(navToastT); navToastT = setTimeout(() => { navToastEl.hidden = true; }, 2200); }
   function navTopLayer(){
+    if (trkOpen) return 'tracker';
     if (!menuEl.hidden && !menuEl.classList.contains('leaving')) return 'menu';
     if (!sheet.hidden) return 'sheet';
     if (document.body.classList.contains('port-bot')) return 'port-bot';
@@ -14494,6 +15026,7 @@ setTimeout(pvGLLoad, 3000);
   function navBack(){
     const layer = navTopLayer();
     if (!layer) return navBackRoot();
+    if (layer === 'tracker'){ closeTracker(); return false; }
     if (layer === 'menu'){ menuBack(); return false; }
     if (layer === 'sheet'){ closePlayerPanels(); return false; }
     if (layer === 'port-bot'){ portDrawer('bot', false); return false; }
