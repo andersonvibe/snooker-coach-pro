@@ -1386,7 +1386,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <button class="mhowto" data-htp><span class="mhticon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8" fill="none" stroke="#f2d488" stroke-width="2" opacity=".85"/><rect x="13" y="8" width="6" height="21" rx="3" fill="#fffaf0"/><circle cx="16" cy="11" r="2" fill="#c4161c"/></svg></span><span><b>How to play</b><span>Start with the buttons: a two-minute tour in a real frame, step by step.</span></span></button>
       <button class="mtile mrow mpic" data-go="learn"><span class="mbanner mph-learn" aria-hidden="true"></span><b>New to snooker? Start here</b><span>The rules played out on the table, tactics, the history and the greats.</span></button>
       <button class="mtile mrow mpic bl" data-go="courses"><span class="mbanner mph-routines" aria-hidden="true"></span><b>Coaching courses</b><span>Fifteen courses, step by step: aiming, potting, pace, where the white goes, side and cushions, then break-building, the black and the pack, safety, snookers, plants, the pack and doubles. Watch, predict, then try it.</span></button>
-      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, a few shots: watch it played, then play it yourself and finish the white in the target. Parallel-ball position play, stop it in the ring, same pot five finishes, same bank four rebounds, play for the next ball, the impossible frozen pot, and find the contact point.</span></button>
+      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, a few shots: watch it played, then play it yourself and finish the white in the target. Parallel-ball position play, stop it in the ring, same pot five finishes, same bank four rebounds, play for the next ball, the impossible frozen pot, find the contact point, and call the white.</span></button>
       <div class="mcard mprac"><span class="mbanner mph-practice" aria-hidden="true"></span><b>Practise</b><span>Set up any shot on a free table and see where every ball goes, or work through scored routines: line-ups, long pots and drills.</span>
         <div class="mpbtns"><button class="mtile mpb" data-go="practice">Free table</button><button class="mtile mpb" data-go="routines">Scored routines</button></div></div>
     </section>
@@ -1599,6 +1599,11 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <p class="lastshot wcteach" id="microTeach"></p>
       <div id="microFig" hidden></div>
       <p class="lastshot" id="microMsg" aria-live="polite"></p>
+      <div class="prow" id="microCall" hidden>
+        <button class="primary" id="microCallA">White goes A</button>
+        <button class="primary" id="microCallB">White goes B</button>
+        <button class="primary" id="microCallC">White goes C</button>
+      </div>
       <div class="prow">
         <button class="primary" id="microStart">Start the lesson</button>
         <button class="primary" id="microWatchBtn" hidden>▶ Watch it</button>
@@ -3890,6 +3895,24 @@ function drawLeather(p){
 }
 
 function drawZone(){
+  if (state.micro && microLesson() && microLesson().call){
+    // call the white: three lettered exit zones; the called one gold, the right one
+    // shown green once the shot is played
+    const m = state.micro, v = microVar();
+    ctx.save();
+    v.callZones.forEach((zz, i) => {
+      const called = m.call === i, right = m.phase === 'result' && i === v.correct;
+      ctx.beginPath(); ctx.arc(X(zz.x, zz.y), Y(zz.x, zz.y), zz.r*s, 0, Math.PI*2);
+      ctx.fillStyle = right ? 'rgba(120,230,150,0.22)' : called ? 'rgba(242,212,136,0.22)' : 'rgba(242,212,136,0.05)'; ctx.fill();
+      ctx.setLineDash([5, 4]); ctx.lineWidth = called || right ? 2.4 : 1.2;
+      ctx.strokeStyle = right ? 'rgba(120,230,150,0.98)' : called ? 'rgba(242,212,136,0.98)' : 'rgba(242,212,136,0.45)'; ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = right ? 'rgba(160,255,185,0.98)' : called ? 'rgba(242,212,136,0.98)' : 'rgba(242,212,136,0.6)';
+      ctx.font = `700 ${Math.max(12, zz.r*s*0.6)}px Barlow, system-ui, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('ABC'[i], X(zz.x, zz.y), Y(zz.x, zz.y));
+    });
+    ctx.restore(); return;
+  }
   if (state.micro && microLesson() && microLesson().zones){
     // numbered zones (five finishes, four rebounds): every ring on the cloth, the called one gold
     const l = microLesson();
@@ -4784,7 +4807,7 @@ function paceText(){
 function cap(t){ return t[0].toUpperCase()+t.slice(1); }
 function results(){
   if (state.trick){ document.getElementById('resultList').innerHTML = '<li>Trick shots: no hints. Judge it yourself.</li>'; return; }
-  if (state.micro && state.micro.phase === 'try'){ const ml = microLesson(); if (ml && ml.aim){ document.getElementById('resultList').innerHTML = '<li>Your shot: pot the red dead down the pocket line. Pocket line, contact point, ghost ball — aim the white’s centre at the ghost.</li>'; return; } const zw = microZoneWord(); document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
+  if (state.micro && state.micro.phase === 'try'){ const ml = microLesson(); if (ml && ml.call){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called zone ${'ABC'[state.micro.call]}. Pot the red with the strike as set and land the white there.</li>`; return; } if (ml && ml.aim){ document.getElementById('resultList').innerHTML = '<li>Your shot: pot the red dead down the pocket line. Pocket line, contact point, ghost ball — aim the white’s centre at the ghost.</li>'; return; } const zw = microZoneWord(); document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
   if (state.match && !pathsOn()){ document.getElementById('resultList').innerHTML = '<li>In a frame, where the balls will go is hidden: you judge it, as on a real table. Set the guide to Full paths to see it.</li>'; return; }
   const {bs, info} = state.sim; const out = [];
   const tname = state.target ? INFO[kindOf(state.target)].name : null;
@@ -10430,10 +10453,49 @@ const MICRO_LESSONS = [
       inZoneMsg:'<b>Potted, dead down the pocket line, with no lines drawn.</b> That’s the whole method — now it’s yours.',
       cue:[1.319, 0.576], red:[0.58, 0.52], pocket:CP.RB, shot:{a:0, b:0, pace:1.7, geo:true}, tryTheta:-3.088105, tryPace:1.7},
    ]},
+  {id:'callWhite', name:'Call the white', call:true,
+   blurb:'Two rules predict where the white goes: firm stun leaves at 90 degrees on the tangent, a soft rolling ball deflects about 30 degrees. Watch both on the same pot, then call A, B or C before you play.',
+   concept:'Positional play starts with a prediction. <b>The 90-degree rule:</b> strike firm, just below centre, so the white is still <b>sliding</b> when it meets the red — it leaves at <b>90 degrees to the red’s path</b>, along the <b>tangent line</b>. On the cloth that is the line crossing the pot line like a <b>+</b> at the contact point. <b>The 30-degree rule:</b> strike soft and high so the white is <b>rolling naturally</b> — it curves forward and deflects only about <b>30 degrees from its original line</b>, between that line and the tangent. (On a real table, coaches check the tangent with a hand trick; here the lines on the cloth do the same job.) Same pot first, both strikes — then you <b>call the white’s exit, A, B or C, before playing</b>. One point for the call, one for landing the white in the zone you called. The strike and pace are set for you: your job is the prediction, then the pot.',
+   zoneWord:'called zone', endWord:'call',
+   verdicts:['Full marks. You called the white before every shot — that is positional play thinking.',
+             'Nearly there. Sliding white: 90 degrees on the tangent. Rolling white: about 30 degrees off its line. Call it before you get down.',
+             'That’s the lesson: decide where the white is going before you play. Firm and sliding leaves on the tangent; soft and rolling bends about 30 degrees. Play it again and say the rule out loud before each call.'],
+   vars:[
+     {name:'Same pot, firm stun', kind:'stop', strikeLabel:'STUN', rule:'tangent',
+      tip:'Same pot, first strike: a cut into the middle pocket, <b>firm, just below centre</b>, so the white arrives sliding. Watch it leave at <b>90 degrees to the red’s path</b> — along the tangent, the line crossing the pot line like a + at contact.',
+      cue:[1.459, 1.061], red:[1.75, 0.60], pocket:CP.RM, shot:{a:0, b:-0.30, pace:1.9},
+      paths:['roll','tangent','straight'], correct:1,
+      callZones:[{x:2.50, y:0.32, r:0.18}, {x:2.66, y:0.68, r:0.18}, {x:2.06, y:0.29, r:0.18}]},
+     {name:'Same pot, soft roll', kind:'follow', strikeLabel:'ROLL', rule:'roll',
+      tip:'Same pot, opposite strike: <b>soft and high</b>, white rolling naturally. It starts along the tangent, then the roll bends it forward — about <b>30 degrees from its original line</b>, nowhere near the tangent finish.',
+      cue:[1.459, 1.061], red:[1.75, 0.60], pocket:CP.RM, shot:{a:0, b:0.30, pace:0.95},
+      paths:['tangent','straight','roll'], correct:2,
+      callZones:[{x:2.66, y:0.68, r:0.18}, {x:2.06, y:0.29, r:0.18}, {x:2.50, y:0.32, r:0.18}]},
+     {name:'Top pocket, stun', kind:'stop', strikeLabel:'STUN', rule:'tangent',
+      tip:'A cut to the top pocket, <b>firm stun</b> again. Find the pot line, cross it at right angles at contact — that tangent is where a sliding white goes, however the cut looks.',
+      cue:[2.068, 0.826], red:[2.60, 0.95], pocket:CP.LT, shot:{a:0, b:-0.30, pace:1.9},
+      paths:['tangent','roll','straight'], correct:0,
+      callZones:[{x:3.18, y:0.27, r:0.18}, {x:3.32, y:0.62, r:0.18}, {x:3.22, y:1.04, r:0.18}]},
+     {name:'Middle pocket, roll', kind:'follow', strikeLabel:'ROLL', rule:'roll',
+      tip:'Middle pocket the other way, <b>soft rolling</b> white. It will bend forward off the tangent and finish about <b>30 degrees</b> from the line it came in on.',
+      cue:[1.535, 0.601], red:[1.82, 1.18], pocket:CP.LM, shot:{a:0, b:0.30, pace:0.95},
+      paths:['straight','roll','tangent'], correct:1,
+      callZones:[{x:2.02, y:1.61, r:0.18}, {x:2.45, y:1.51, r:0.18}, {x:2.56, y:1.17, r:0.18}]},
+     {name:'Down to baulk, stun', kind:'stop', strikeLabel:'STUN', rule:'tangent',
+      tip:'A long cut down to the baulk pocket, played <b>firm with the white sliding</b>. The rolling line bends back towards you; the sliding white takes the tangent, across the table.',
+      cue:[1.735, 0.827], red:[1.10, 0.95], pocket:CP.LB, shot:{a:0, b:-0.35, pace:2.0},
+      paths:['straight','roll','tangent'], correct:2,
+      callZones:[{x:0.52, y:1.02, r:0.18}, {x:0.53, y:0.66, r:0.18}, {x:0.71, y:0.32, r:0.18}]},
+     {name:'Mirror pot, stun', kind:'stop', strikeLabel:'STUN', rule:'tangent',
+      tip:'The top-pocket pot mirrored, <b>firm stun</b>. Nothing to memorise: pot line, cross it at right angles, and the sliding white takes the tangent.',
+      cue:[2.068, 0.952], red:[2.60, 0.83], pocket:CP.RT, shot:{a:0, b:-0.30, pace:1.9},
+      paths:['straight','tangent','roll'], correct:1,
+      callZones:[{x:3.22, y:0.74, r:0.18}, {x:3.16, y:1.50, r:0.18}, {x:3.33, y:1.17, r:0.18}]},
+   ]},
 ];
 const microLesson = () => state.micro && MICRO_LESSONS.find(l => l.id === state.micro.id);
 const microVar = () => { const m = state.micro, l = microLesson(); return l && l.vars[m.i]; };
-const microZone = () => { const l = microLesson(), v = microVar(); return l && (v && v.zone ? v.zone : l.zones ? l.zones[state.micro.i] : l.zone); };
+const microZone = () => { const l = microLesson(), v = microVar(); if (l && l.call && v) return v.callZones[state.micro.call != null ? state.micro.call : v.correct]; return l && (v && v.zone ? v.zone : l.zones ? l.zones[state.micro.i] : l.zone); };
 const microZoneWord = () => { const l = microLesson(); return l && l.zoneWord ? l.zoneWord : l && l.zones ? 'called finish' : (l && l.zone && l.zone.ring ? 'ring' : 'circle'); };
 // the aiming lesson's construction on the cloth: pocket line through the red, the
 // perpendicular touching it at the contact point, and the ghost ball behind. Full
@@ -10441,7 +10503,9 @@ const microZoneWord = () => { const l = microLesson(); return l && l.zoneWord ? 
 // perpendicular or labels, 1 contact dot and faint ghost, 0 nothing).
 function drawMicroAim(){
   const m = state.micro; if (!m) return;
-  const l = microLesson(); if (!l || !l.aim) return;
+  const l = microLesson(); if (!l) return;
+  if (l.call){ drawMicroCall(); return; }
+  if (!l.aim) return;
   const v = microVar(); if (!v) return;
   const level = m.phase === 'try' ? (v.lines != null ? v.lines : 3) : 3;
   if (level <= 0) return;
@@ -10475,6 +10539,52 @@ function drawMicroAim(){
   ctx.restore();
 }
 
+// call the white, on the cloth: the pot line, the tangent crossing it like a + at the
+// contact point, the 30-degree roll line between the white's line and the tangent, and
+// the three lettered exit lines. Angle labels while you watch; letters only when you call.
+function drawMicroCall(){
+  const m = state.micro, v = microVar(); if (!m || !v) return;
+  const o = state.setup.find(b => b.id === 'red1'), pk = pocketNamed(v.pocket), cue = state.setup[0];
+  if (!o || !pk || !cue) return;
+  const [px, py] = pocketAim(pk), d = Math.hypot(px - o.x, py - o.y), ux = (px - o.x)/d, uy = (py - o.y)/d;
+  const gx = o.x - ux*2*R, gy = o.y - uy*2*R;               // ghost ball centre = contact centre
+  const theta = Math.atan2(gy - cue.y, gx - cue.x);          // the white's incoming line
+  const potDir = Math.atan2(uy, ux);
+  const side = Math.sign(wrapA(theta - potDir)) || 1;
+  const tangent = potDir + side*Math.PI/2;
+  const roll = theta + Math.sign(wrapA(tangent - theta))*Math.PI/6;
+  const dirs = {tangent, roll, straight:theta};
+  const labelled = m.phase === 'concept' || m.phase === 'watch' || m.phase === 'demo' || m.phase === 'result';
+  ctx.save(); ctx.lineCap = 'round';
+  const label = (txt, x, y, col) => { ctx.font = `600 ${Math.max(11, s*0.04)}px Barlow, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText(txt, X(x, y) + 6, Y(x, y)); ctx.fillStyle = col; ctx.fillText(txt, X(x, y) + 6, Y(x, y)); };
+  // pot line through the red
+  ctx.strokeStyle = 'rgba(127,212,255,0.95)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+  poly([[px, py], [gx, gy]]); ctx.stroke(); ctx.setLineDash([]);
+  if (labelled) label('pot line', o.x + ux*d*0.45 - uy*0.05*side, o.y + uy*d*0.45 + ux*0.05*side, '#7fd4ff');
+  // the cross: tangent line through the contact point, pot line crossing it
+  const tx = Math.cos(tangent), ty = Math.sin(tangent);
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
+  poly([[gx - tx*0.16, gy - ty*0.16], [gx + tx*0.16, gy + ty*0.16]]); ctx.stroke();
+  const q = 0.035, qx = -uy*side, qy = ux*side;
+  ctx.lineWidth = 1.4; poly([[gx + ux*q, gy + uy*q], [gx + ux*q + qx*q, gy + uy*q + qy*q], [gx + qx*q, gy + qy*q]]); ctx.stroke();
+  // ghost ball
+  ctx.strokeStyle = 'rgba(255,214,77,0.8)'; ctx.lineWidth = 1.6; circle(gx, gy, R*s); ctx.stroke();
+  // three candidate exit lines, contact to zone
+  v.callZones.forEach((zz, i) => {
+    const path = v.paths[i], a = dirs[path];
+    const right = m.phase === 'result' && i === v.correct;
+    const called = m.call === i;
+    ctx.strokeStyle = right ? 'rgba(120,230,150,0.95)' : called ? 'rgba(255,214,77,0.95)' : 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = right || called ? 2.2 : 1.4; ctx.setLineDash([6, 5]);
+    poly([[gx, gy], [zz.x, zz.y]]); ctx.stroke(); ctx.setLineDash([]);
+    if (labelled){
+      const mx = gx + Math.cos(a)*0.34, my = gy + Math.sin(a)*0.34;
+      label(path === 'tangent' ? '90° tangent' : path === 'roll' ? '30° roll' : 'straight on', mx, my,
+            right ? '#8ff0a8' : 'rgba(255,255,255,0.85)');
+    }
+  });
+  ctx.restore();
+}
 function microBest(id){ try { return +(localStorage.getItem('cbt-micro-' + id) || 0); } catch (e) { return 0; } }
 function openMicroPanel(){
   const box = document.getElementById('microList');
@@ -10495,7 +10605,7 @@ function microStart(id){
   closeMenuIfOpen(); leaveMatch(); endTricks(); wcEnd(); tourEnd(); state.drill = null;
   ['trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'coursePanel', 'microPanel'].forEach(pid => { const el = $m(pid); if (el) el.hidden = true; });
   if (!state.micro) state.microGuide = state.guide;
-  state.micro = {id, i:0, phase:'concept', scores:Array(MICRO_LESSONS.find(l => l.id === id).vars.length).fill(null), msg:'', demo:null, demoSim:null, played:null};
+  state.micro = {id, i:0, phase:'concept', call:null, scores:Array(MICRO_LESSONS.find(l => l.id === id).vars.length).fill(null), msg:'', demo:null, demoSim:null, played:null};
   state.preset = 'micro'; state.suggestions = null; sugList.innerHTML = '';
   document.querySelector('.panel.setup').hidden = true; document.querySelector('.suggest').hidden = true; document.body.classList.add('in-match');
   microLoadVar(0);
@@ -10557,6 +10667,7 @@ function microStrikeSVG(v){
 }
 function microWatch(){
   const m = state.micro; if (!m || state.mode === 'playing') return;
+  m.call = null;
   microLoadVar(m.i);
   m.phase = 'demo'; setGuide('full');
   m.msg = '<b>Watch:</b> ' + microVar().tip;
@@ -10606,16 +10717,47 @@ function microTry(){
   // with the short guide, as it was. If the 3D view was already open, it stays open.
   if (m.pvOpened && PV.open) closePV();
   m.pvOpened = false;
-  // your turn from the same position: aim on the pot, strike and pace yours to choose
-  const r = v.tryTheta != null ? {theta:v.tryTheta} : wcResolve({pot:'red1', pocket:v.pocket, a:0, b:0, pace:1.4});
-  state.a = 0; state.b = 0; state.pace = v.tryPace != null ? v.tryPace : 1.4; paceEl.value = state.pace; setElev(4);
+  // your turn from the same position: aim on the pot, strike and pace yours to choose.
+  // Call the white is the exception: the strike was the question, so it stays set —
+  // you called the exit for that strike, now pot it and land the white where you called.
+  const callLesson = !!microLesson().call;
+  const r = callLesson ? wcResolve({pot:'red1', pocket:v.pocket, a:v.shot.a, b:v.shot.b, pace:v.shot.pace})
+    : v.tryTheta != null ? {theta:v.tryTheta} : wcResolve({pot:'red1', pocket:v.pocket, a:0, b:0, pace:1.4});
+  if (callLesson){ state.a = v.shot.a; state.b = v.shot.b; state.pace = v.shot.pace; }
+  else { state.a = 0; state.b = 0; state.pace = v.tryPace != null ? v.tryPace : 1.4; }
+  paceEl.value = state.pace; setElev(4);
   if (r) setAimTheta(r.theta);
   m.phase = 'try'; setGuide('short');
-  m.msg = v.tryMsg || microLesson().tryMsg || `<b>Your turn:</b> pot the red and finish the white in the ${microZoneWord()}${v.nextName ? `, on the ${v.nextName}` : ''}. Choose the strike and pace in Shot controls.`;
+  m.msg = callLesson
+    ? `<b>You called ${'ABC'[m.call]}.</b> The strike and pace are set as shown — pot the red and land the white in zone ${'ABC'[m.call]}.`
+    : v.tryMsg || microLesson().tryMsg || `<b>Your turn:</b> pot the red and finish the white in the ${microZoneWord()}${v.nextName ? `, on the ${v.nextName}` : ''}. Choose the strike and pace in Shot controls.`;
   microRender(); update();
+}
+function microCallPick(i){
+  const m = state.micro; if (!m || m.phase !== 'call' || state.mode === 'playing') return;
+  m.call = i;
+  microTry();
 }
 function microJudge(sim){
   const m = state.micro, l = microLesson(), v = microVar(), z = microZone();
+  if (l.call){
+    const red = sim.bs.find(b => b.id === 'red1'), cue = sim.bs[0], blk = sim.bs.find(b => b.id === 'black');
+    const potted = red.pocket === v.pocket, inOff = !!cue.pocket;
+    const calledRight = m.call === v.correct;
+    const inZone = potted && !inOff && !(blk && blk.pocket) && cue.on && Math.hypot(cue.x - z.x, cue.y - z.y) <= z.r;
+    const pts = (calledRight ? 1 : 0) + (inZone ? 1 : 0);
+    const rule = v.rule === 'tangent'
+      ? 'Firm and sliding, the white leaves at <b>90 degrees on the tangent</b>'
+      : 'Soft and rolling, the white bends to about <b>30 degrees from its original line</b>';
+    let msg;
+    if (inOff) msg = `<b>In-off!</b> ${rule} — zone ${'ABC'[v.correct]} was the call${calledRight ? ', and you called it' : `, not ${'ABC'[m.call]}`}. The white has to stay on the table to land anywhere.`;
+    else if (!potted) msg = `<b>The red didn’t go in.</b> ${rule} — the exit was zone ${'ABC'[v.correct]}${calledRight ? ', as you called' : `, not ${'ABC'[m.call]}`}. Pot first, then the call counts.`;
+    else if (calledRight && inZone) msg = `<b>Called it, landed it.</b> ${rule}, and the white finished in zone ${'ABC'[v.correct]}. That’s predicting position, not hoping for it.`;
+    else if (calledRight) msg = `<b>Right call</b> — ${rule.toLowerCase()}, zone ${'ABC'[v.correct]}. But the white didn’t finish in the zone: the strike and pace were set, so check you didn’t change them, and pot it cleanly.`;
+    else if (inZone) msg = `<b>It landed where you called, ${'ABC'[m.call]}</b> — but that took a different shot from the one set. ${rule}: zone ${'ABC'[v.correct]} was the prediction for this strike.`;
+    else msg = `<b>Zone ${'ABC'[v.correct]}, not ${'ABC'[m.call]}.</b> ${rule}. Look at the strike before you call: sliding or rolling decides it.`;
+    return {pts, msg, potted, inZone};
+  }
   const red = sim.bs.find(b => b.id === 'red1'), cue = sim.bs[0], blk = sim.bs.find(b => b.id === 'black'), sh = m.played || {};
   const potted = red.pocket === v.pocket, inOff = !!cue.pocket, zw = microZoneWord();
   const d = z && cue.on ? Math.hypot(cue.x - z.x, cue.y - z.y) : Infinity;
@@ -10673,6 +10815,17 @@ function microFinish(){
   clearTimeout(m.revealT);
   state.mode = 'after';
   if (m.phase === 'demo'){
+    if (microLesson().call){
+      // prediction first: same position, strike shown, call the exit before playing
+      m.call = null;
+      microLoadVar(m.i);
+      if (m.pvOpened && PV.open) closePV();
+      m.pvOpened = false;
+      m.phase = 'call'; setGuide('short');
+      m.msg = '<b>Call the white:</b> same pot, same strike as you just watched. Which exit — <b>A, B or C</b>? One point for the call, one for landing in the zone you called.';
+      microRender(); update();
+      return;
+    }
     m.phase = 'tryReady';
     m.msg = 'That’s the shot. <b>Your turn</b> from the same position.';
     microRender(); requestAnimationFrame(draw);
@@ -10711,6 +10864,7 @@ function microEndHTML(){
   const rows = l.vars.map((v, i) => {
     const s = m.scores[i] || 0;
     const zw = l.endWord || (l.zones ? 'finish' : (l.zone && l.zone.ring ? 'ring' : 'circle'));
+    if (l.call) return `<li><b>${v.name}:</b> ${s === 2 ? 'called it and landed it ✓✓' : s === 1 ? 'one of the two ✓' : 'no score ✗'}</li>`;
     return `<li><b>${v.name}:</b> ${s === 2 ? `pot and ${zw} ✓✓` : s === 1 ? `pot, no ${zw} ✓` : 'no score ✗'}</li>`;
   }).join('');
   const verdict = l.verdicts
@@ -10738,12 +10892,13 @@ function microRender(){
     : ph === 'end' ? microEndHTML()
     : v.tip;
   const fig = $w('microFig');
-  if (ph === 'watch' || ph === 'demo'){ fig.innerHTML = microStrikeSVG(v); fig.hidden = false; }
+  if (ph === 'watch' || ph === 'demo' || ph === 'call'){ fig.innerHTML = microStrikeSVG(v); fig.hidden = false; }
   else { fig.innerHTML = ''; fig.hidden = true; }
   $w('microMsg').innerHTML = m.msg || '';
   $w('microStart').hidden = ph !== 'concept';
   $w('microWatchBtn').hidden = ph !== 'watch';
-  $w('microAgain').hidden = !(ph === 'try' || ph === 'result');
+  $w('microAgain').hidden = !(ph === 'try' || ph === 'result' || ph === 'call');
+  $w('microCall').hidden = ph !== 'call';
   $w('microAgain').textContent = ph === 'result' ? 'Try that one again' : 'Watch again';
   $w('microNextBtn').hidden = ph !== 'result';
   $w('microNextBtn').textContent = m.i < l.vars.length - 1 ? 'Next shot ›' : 'See your score ›';
@@ -10752,6 +10907,9 @@ function microRender(){
 }
 document.getElementById('microStart').onclick = () => { const m = state.micro; if (!m || state.mode === 'playing') return; microLoadVar(0); m.phase = 'watch'; setGuide('full'); m.msg = microVar().tip; microRender(); update(); };
 document.getElementById('microWatchBtn').onclick = () => microWatch();
+document.getElementById('microCallA').onclick = () => microCallPick(0);
+document.getElementById('microCallB').onclick = () => microCallPick(1);
+document.getElementById('microCallC').onclick = () => microCallPick(2);
 document.getElementById('microAgain').onclick = () => { const m = state.micro; if (!m || state.mode === 'playing') return; if (m.phase === 'result') microTry(); else microWatch(); };
 document.getElementById('microNextBtn').onclick = () => microNext();
 document.getElementById('microReplay').onclick = () => { if (state.mode !== 'playing' && state.micro) microStart(state.micro.id); };
@@ -12163,6 +12321,31 @@ function pvLabel(text, p, col, dy = -10){
 // the same gold dashed ring drawZone paints, projected onto the cloth
 function pvZoneDraw(){
   const c = pvCtx;
+  if (state.micro && microLesson() && microLesson().call){
+    const m = state.micro, v = microVar();
+    const o = state.setup.find(b => b.id === 'red1'), pk = pocketNamed(v.pocket);
+    if (o && pk){
+      const [px, py] = pocketAim(pk), d = Math.hypot(px - o.x, py - o.y), ux = (px - o.x)/d, uy = (py - o.y)/d;
+      const gx = o.x - ux*2*R, gy = o.y - uy*2*R;
+      const line = (a, b, col, wdt) => { const pa = pvPt([a[0], a[1], 0.0006]), pb = pvPt([b[0], b[1], 0.0006]); if (!pa || !pb) return;
+        c.save(); c.strokeStyle = col; c.lineWidth = wdt; c.setLineDash([6, 5]); c.beginPath(); c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]); c.stroke(); c.restore(); };
+      line([px, py], [gx, gy], 'rgba(127,212,255,0.9)', 2);   // pot line
+      v.callZones.forEach((zz, i) => {
+        const right = m.phase === 'result' && i === v.correct, called = m.call === i;
+        line([gx, gy], [zz.x, zz.y], right ? 'rgba(120,230,150,0.95)' : called ? 'rgba(255,214,77,0.95)' : 'rgba(255,255,255,0.45)', right || called ? 2.2 : 1.4);
+        const pts = [];
+        for (let k = 0; k <= 56; k++){ const t = k/56*Math.PI*2; pts.push(pvPt([zz.x + zz.r*Math.cos(t), zz.y + zz.r*Math.sin(t), 0.0006])); }
+        c.save();
+        c.beginPath(); let on = false;
+        for (const q of pts){ if (!q){ on = false; continue; } on ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); on = true; }
+        c.setLineDash([5, 4]); c.lineWidth = called || right ? 2.4 : 1.2;
+        c.strokeStyle = right ? 'rgba(120,230,150,0.98)' : called ? 'rgba(242,212,136,0.98)' : 'rgba(242,212,136,0.45)';
+        c.stroke(); c.restore();
+        pvLabel('ABC'[i], [zz.x, zz.y, 0.001], right ? 'rgba(160,255,185,0.98)' : called ? 'rgba(242,212,136,0.98)' : 'rgba(242,212,136,0.6)', 4);
+      });
+    }
+    return;
+  }
   if (state.micro && microLesson() && microLesson().zones){
     microLesson().zones.forEach((zz, i) => {
       const called = i === state.micro.i, pts = [];
