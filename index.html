@@ -785,6 +785,8 @@ body.land .pvbox{position:fixed}
 body.land .pvtitle{visibility:hidden}
 .pvbox canvas{display:block;width:100%;height:100%;touch-action:none;cursor:ew-resize}
 .pvbox canvas.pvgl{position:absolute;inset:0;pointer-events:none}
+.pvbox.sharp::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(0,0,0,.18) 78%,rgba(0,0,0,.52) 100%)}
+.pvbox .pvtop,.pvbox .pvctl,.pvbox .pvcap,.pvbox .pvhint{z-index:2}
 /* the 2D / 3D switch, always in the top corner of the table */
 .viewtog{position:absolute;z-index:8;display:flex;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.5);background:rgba(10,24,16,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .viewtog button{border:0;border-radius:0;background:transparent;color:#e8efe9;font:700 12.5px var(--body);letter-spacing:.04em;padding:3px 12px;min-height:28px;min-width:42px}
@@ -1386,7 +1388,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <button class="mhowto" data-htp><span class="mhticon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8" fill="none" stroke="#f2d488" stroke-width="2" opacity=".85"/><rect x="13" y="8" width="6" height="21" rx="3" fill="#fffaf0"/><circle cx="16" cy="11" r="2" fill="#c4161c"/></svg></span><span><b>How to play</b><span>Start with the buttons: a two-minute tour in a real frame, step by step.</span></span></button>
       <button class="mtile mrow mpic" data-go="learn"><span class="mbanner mph-learn" aria-hidden="true"></span><b>New to snooker? Start here</b><span>The rules played out on the table, tactics, the history and the greats.</span></button>
       <button class="mtile mrow mpic bl" data-go="courses"><span class="mbanner mph-routines" aria-hidden="true"></span><b>Coaching courses</b><span>Fifteen courses, step by step: aiming, potting, pace, where the white goes, side and cushions, then break-building, the black and the pack, safety, snookers, plants, the pack and doubles. Watch, predict, then try it.</span></button>
-      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, a few shots: watch it played, then play it yourself and finish the white in the target. Parallel-ball position play, stop it in the ring, same pot five finishes, same bank four rebounds, play for the next ball, the impossible frozen pot, find the contact point, and call the white.</span></button>
+      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, a few shots: watch it played, then play it yourself and finish the white in the target. Parallel-ball position play, stop it in the ring, same pot five finishes, same bank four rebounds, play for the next ball, the impossible frozen pot, find the contact point, call the white, and call the spin.</span></button>
       <div class="mcard mprac"><span class="mbanner mph-practice" aria-hidden="true"></span><b>Practise</b><span>Set up any shot on a free table and see where every ball goes, or work through scored routines: line-ups, long pots and drills.</span>
         <div class="mpbtns"><button class="mtile mpb" data-go="practice">Free table</button><button class="mtile mpb" data-go="routines">Scored routines</button></div></div>
     </section>
@@ -1663,7 +1665,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
     <canvas id="table" aria-label="Snooker table viewed from above"></canvas>
     <div class="pvbox" id="pvBox" hidden role="region" aria-label="Player's view: looking down the cue" tabindex="-1">
       <canvas id="pvCanvas" aria-label="The table in 3D. Pinch to step back or come in, drag with two fingers to walk round the table or tilt the view. Tap a ball to aim at it; down on the cue, slide sideways to fine-tune the aim."></canvas>
-      <div class="pvtop"><span class="pvtitle">Player’s view</span><span class="pvbtns"><button class="chip" id="pvSuggest">Suggest</button><button class="chip" id="pvLines" aria-label="Lines on the table: aim line">Lines: aim</button><button class="chip" id="pvClose" hidden>Table view</button></span></div>
+      <div class="pvtop"><span class="pvtitle">Player’s view</span><span class="pvbtns"><button class="chip" id="pvSuggest">Suggest</button><button class="chip" id="pvLines" aria-label="Lines on the table: aim line">Lines: aim</button><button class="chip" id="pvLabels" aria-pressed="false" aria-label="Show ghost ball and contact point labels">Labels: off</button><button class="chip" id="pvSharp" aria-pressed="true" aria-label="Sharp down-on-the-shot look">Sharp: on</button><button class="chip" id="pvClose" hidden>Table view</button></span></div>
       <p class="pvcap" id="pvCap" hidden></p>
       <p class="pvhint" id="pvHint">Tap a ball to aim at it and get down on the shot. Tap the cloth to look from that side of the table.</p>
       <div class="pvctl" id="pvCtl" role="group" aria-label="Where you look from"><button class="chip pvmain" id="pvMode">Get down on the shot</button><button class="chip" data-step="-1" aria-pressed="false" aria-label="Step to the left">◀ Left</button><button class="chip" data-step="0" aria-pressed="true" aria-label="Behind the cue">Behind</button><button class="chip" data-step="1" aria-pressed="false" aria-label="Step to the right">Right ▶</button><button class="chip" id="pvStand" aria-pressed="false">Stand up</button><button class="chip" id="pvZoomOut" aria-label="Step back">−</button><button class="chip" id="pvZoomIn" aria-label="Come in closer">+</button><button class="chip" id="pvReset" hidden aria-label="Put the camera back">↺ Reset view</button><button class="chip" id="pvPot" aria-pressed="false" aria-label="Look down the line from the object ball to a pocket">Pot line</button></div>
@@ -4807,7 +4809,7 @@ function paceText(){
 function cap(t){ return t[0].toUpperCase()+t.slice(1); }
 function results(){
   if (state.trick){ document.getElementById('resultList').innerHTML = '<li>Trick shots: no hints. Judge it yourself.</li>'; return; }
-  if (state.micro && state.micro.phase === 'try'){ const ml = microLesson(); if (ml && ml.call){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called zone ${'ABC'[state.micro.call]}. Pot the red with the strike as set and land the white there.</li>`; return; } if (ml && ml.aim){ document.getElementById('resultList').innerHTML = '<li>Your shot: pot the red dead down the pocket line. Pocket line, contact point, ghost ball — aim the white’s centre at the ghost.</li>'; return; } const zw = microZoneWord(); document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
+  if (state.micro && state.micro.phase === 'try'){ const ml = microLesson(); if (ml && ml.call){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called zone ${'ABC'[state.micro.call]}. Pot the red with the strike as set and land the white there.</li>`; return; } if (ml && ml.squirt){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called aim ${['left', 'straight', 'right'][state.micro.call]}. The side and pace are set; pot the red.</li>`; return; } if (ml && ml.spin){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called ${['left side', 'no side', 'right side'][state.micro.call]}. The side and pace are set; aim a hair toward the side used, for the squirt, and pot the red.</li>`; return; } if (ml && ml.aim){ document.getElementById('resultList').innerHTML = '<li>Your shot: pot the red dead down the pocket line. Pocket line, contact point, ghost ball — aim the white’s centre at the ghost.</li>'; return; } const zw = microZoneWord(); document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
   if (state.match && !pathsOn()){ document.getElementById('resultList').innerHTML = '<li>In a frame, where the balls will go is hidden: you judge it, as on a real table. Set the guide to Full paths to see it.</li>'; return; }
   const {bs, info} = state.sim; const out = [];
   const tname = state.target ? INFO[kindOf(state.target)].name : null;
@@ -10492,6 +10494,69 @@ const MICRO_LESSONS = [
       paths:['straight','tangent','roll'], correct:1,
       callZones:[{x:3.22, y:0.74, r:0.18}, {x:3.16, y:1.50, r:0.18}, {x:3.33, y:1.17, r:0.18}]},
    ]},
+  {id:'callSpin', name:'Call the spin', spin:true,
+   blurb:'The sequel to Find the contact point: friction drags a slow cut thick and into the jaw. Outside spin cancels the drag like meshing gears — call left, none or right before you play.',
+   concept:'The ghost ball gives you the geometry, but the balls <b>grip</b> at contact: friction rubs the red a few degrees <b>thick</b> — this is <b>throw</b> — so a slow cut aimed dead at the ghost can still catch the jaw. The cure is <b>outside spin</b>: spin <b>away from the cut</b>, so the surfaces mesh like gears and the drag cancels. Red cut to the <b>right</b>, use <b>left-hand side</b>; cut to the <b>left</b>, use <b>right-hand side</b>. A small cut needs a touch, a bigger cut needs more, and too much throws the red the other way. <b>Dead straight: no side at all</b> — there is no drag to cancel, so side only adds error. One catch: side <b>squirts</b> the white offline, so aim a hair <b>toward the side you use</b>. Watch each pot, then <b>call the spin — left, none or right</b> — before you play it. One point for the call, one for the pot. The amount of side and the pace are set for you; the aim starts on the ghost line.',
+   zoneWord:'pocket', endWord:'call',
+   verdicts:['Full marks. Outside spin on the cuts, plain ball dead straight — throw cancelled every time.',
+             'Nearly there. Spin away from the cut: red going right, left side; red going left, right side; straight, none.',
+             'That’s the lesson: friction drags a slow cut thick, and outside spin meshes like gears to cancel it. Play it again and say the cut direction out loud before each call.'],
+   vars:[
+     {name:'Cut right, small', kind:'side', strikeLabel:'LEFT SIDE', correct:0, amt:0.30, cutWord:'right',
+      tip:'A slow cut to the <b>right</b>. Plain ball, friction would drag the red thick, into the near jaw. <b>Left-hand side</b> — outside spin — meshes like gears and cancels the drag. Watch the aim figure: a hair toward the side used, for the squirt.',
+      callTip:'Same slow cut again. Which way is the red being cut, and what spin cancels the drag — <b>left, none or right</b>?',
+      cue:[2.535, 0.393], red:[2.98, 0.36], pocket:CP.RT, shot:{a:-0.30, b:0, pace:1.08}},
+     {name:'Cut left, small', kind:'side', strikeLabel:'RIGHT SIDE', correct:2, amt:0.30, cutWord:'left',
+      tip:'The mirror pot: a slow cut to the <b>left</b>, so the outside spin flips with it — <b>right-hand side</b> this time. Same touch of side, same slow pace, aim a hair toward the side for the squirt.',
+      callTip:'Same slow cut again, the other way. Spin away from the cut — <b>left, none or right</b>?',
+      cue:[2.535, 1.385], red:[2.98, 1.418], pocket:CP.LT, shot:{a:0.30, b:0, pace:1.08}},
+     {name:'Dead straight', kind:'centre', strikeLabel:'NO SIDE', correct:1, amt:0.35, cutWord:'straight',
+      tip:'<b>Dead straight</b> — and the answer is <b>no side at all</b>. There is no cut, so there is no drag to cancel; side would only squirt the white offline and throw the red sideways. Plain ball, ghost line, pot it.',
+      callTip:'Dead straight this time. Is there any drag to cancel — <b>left, none or right</b>?',
+      cue:[2.5487, 0.6178], red:[2.98, 0.36], pocket:CP.RT, shot:{a:0, b:0, pace:1.40}},
+     {name:'Bigger cut right', kind:'side', strikeLabel:'LEFT SIDE', correct:0, amt:0.38, cutWord:'right',
+      tip:'A <b>bigger cut</b> to the right, so the drag is stronger and the cure is bigger too: <b>more left-hand side</b>. A small cut needs a touch; this one needs a proper helping — but no more than that, or it throws the other way.',
+      callTip:'A bigger cut this time, and more side is set. Which side cancels the drag — <b>left, none or right</b>?',
+      cue:[2.5575, 0.4068], red:[3.00, 0.40], pocket:CP.RT, shot:{a:-0.38, b:0, pace:1.18}},
+     {name:'Bigger cut left', kind:'side', strikeLabel:'RIGHT SIDE', correct:2, amt:0.38, cutWord:'left',
+      tip:'The bigger cut mirrored, to the <b>left</b>: <b>more right-hand side</b> to mesh against the stronger drag. Cut direction first, spin away from it, amount to match the cut.',
+      callTip:'The bigger cut, mirrored. Spin away from it — <b>left, none or right</b>?',
+      cue:[2.5575, 1.3712], red:[3.00, 1.378], pocket:CP.LT, shot:{a:0.38, b:0, pace:1.18}},
+   ]},
+  {id:'aimSide', name:'Aim off for side', squirt:true,
+   blurb:'Side pushes the white off your line before it ever reaches the red — squirt — then swerve curves it back. Firm or soft decides whether you aim off or aim straight.',
+   concept:'Strike the white with side and it does not leave along your cue line: it <b>squirts</b> away from the side you use — <b>right-hand side sends it left, left-hand side sends it right</b> — and the more side, the bigger the push. Then <b>swerve</b> takes over: because the cue is never perfectly level, the spin grips the cloth and curves the white back towards your line. Pace decides who wins. <b>Soft</b>, the curve has time to work and the white arrives almost where you aimed — aim <b>straight</b>, and aiming off only creates the miss. <b>Firm</b>, the white is there before the curve can save it, still off line — so <b>aim off, towards the side you are using</b>, and let squirt bring it back onto the ghost ball. Over a longer pot the same small error at contact is a bigger miss at the pocket, even though the aim-off angle is smaller. Watch each pot, then <b>call the aim — left, straight or right</b> — before you play it. One point for the call, one for the pot. The side and pace are set for you; your call sets the aim.',
+   zoneWord:'pocket', endWord:'call',
+   verdicts:['Full marks. Firm, aim off towards the side; soft, trust the swerve and aim straight.',
+             'Nearly there. Ask two questions: which way does the side squirt the white, and is the pace soft enough for swerve to bring it back?',
+             'That’s the lesson: side squirts the white away from the side used, swerve curves it back, and pace decides how much is left to allow for. Play it again and say the pace out loud before each call.'],
+   vars:[
+     {name:'Right side, firm', kind:'side', strikeLabel:'RIGHT SIDE · FIRM', correct:2, aimOff:0.65, sideWord:'right-hand side', paceWord:'firm',
+      why:'Right-hand side squirts the white <b>left</b>, and firm pace gives swerve no time to bring it back — so <b>aim right</b>, towards the side used',
+      tip:'<b>Right-hand side, firm.</b> Watch the white leave: it squirts <b>left</b> of the cue line at once. Played firm, swerve cannot curve it all the way back, so the aim starts a hair <b>right</b> of the ghost ball and squirt brings the white onto it.',
+      callTip:'Same pot: <b>right-hand side, firm</b>. Which way does the white squirt, and where should the aim start — <b>left, straight or right</b>?',
+      cue:[2.6441, 0.5566], red:[3.1622, 0.2493], pocket:CP.RT, shot:{a:0.35, b:0, pace:1.8}},
+     {name:'Left side, firm', kind:'side', strikeLabel:'LEFT SIDE · FIRM', correct:0, aimOff:0.65, sideWord:'left-hand side', paceWord:'firm',
+      why:'Left-hand side squirts the white <b>right</b>, and firm pace gives swerve no time to bring it back — so <b>aim left</b>, towards the side used',
+      tip:'The mirror: <b>left-hand side, firm</b>. Now the white squirts <b>right</b> of the cue line, so the aim starts a hair <b>left</b> of the ghost ball. Squirt always pushes away from the side; you aim towards it.',
+      callTip:'Same pot mirrored: <b>left-hand side, firm</b>. Where should the aim start — <b>left, straight or right</b>?',
+      cue:[2.6441, 1.2214], red:[3.1622, 1.5287], pocket:CP.LT, shot:{a:-0.35, b:0, pace:1.8}},
+     {name:'Left side, soft', kind:'side', strikeLabel:'LEFT SIDE · SOFT', correct:1, aimOff:0.65, sideWord:'left-hand side', paceWord:'soft',
+      why:'Left-hand side still squirts the white right, but played <b>soft</b> the swerve curves it back onto your line — so <b>aim straight</b> and let the curve do the work',
+      tip:'Same left-hand side, but <b>soft</b>. The white still squirts right at first — then swerve curves it back, and by the time it reaches the red it is on your line again. Aim <b>straight</b> at the ghost ball: aiming off now would create the very miss you were avoiding.',
+      callTip:'Same pot, same left-hand side — but <b>soft</b> this time. Does swerve have time to bring the white back? Aim <b>left, straight or right</b>?',
+      cue:[2.6441, 1.2214], red:[3.1622, 1.5287], pocket:CP.LT, shot:{a:-0.35, b:0, pace:0.9}},
+     {name:'Right side, firm and long', kind:'side', strikeLabel:'RIGHT SIDE · FIRM', correct:2, aimOff:0.30, sideWord:'right-hand side', paceWord:'firm',
+      why:'Right-hand side squirts the white <b>left</b> and firm pace leaves it off line — <b>aim right</b>; over the longer distance the angle is smaller, but the long pot punishes the same error harder',
+      tip:'<b>Right-hand side, firm, and long.</b> The squirt is the same push as the first shot, so the aim-off is a <b>smaller angle</b> over the longer distance — but the red has further to travel, so the same error at contact is a bigger miss at the pocket. Aim a hair <b>right</b> and let squirt do the rest.',
+      callTip:'A longer pot: <b>right-hand side, firm</b>. The angle is smaller, the punishment bigger — aim <b>left, straight or right</b>?',
+      cue:[1.8701, 1.0156], red:[2.8612, 0.4278], pocket:CP.RT, shot:{a:0.35, b:0, pace:1.8}},
+     {name:'Right side, soft', kind:'side', strikeLabel:'RIGHT SIDE · SOFT', correct:1, aimOff:0.65, sideWord:'right-hand side', paceWord:'soft',
+      why:'Right-hand side squirts the white left, but played <b>soft</b> the swerve brings it back — so <b>aim straight</b>, exactly as the soft shot the other way',
+      tip:'Back to the first pot — <b>right-hand side</b> — but <b>soft</b> this time. Squirt pushes the white left, swerve curves it back, and it arrives on line. Same side as shot one, opposite answer: pace, not side, made the difference. Aim <b>straight</b>.',
+      callTip:'The first pot again, right-hand side — but <b>soft</b>. Aim <b>left, straight or right</b>?',
+      cue:[2.6441, 0.5566], red:[3.1622, 0.2493], pocket:CP.RT, shot:{a:0.35, b:0, pace:0.9}},
+   ]},
 ];
 const microLesson = () => state.micro && MICRO_LESSONS.find(l => l.id === state.micro.id);
 const microVar = () => { const m = state.micro, l = microLesson(); return l && l.vars[m.i]; };
@@ -10505,6 +10570,8 @@ function drawMicroAim(){
   const m = state.micro; if (!m) return;
   const l = microLesson(); if (!l) return;
   if (l.call){ drawMicroCall(); return; }
+  if (l.spin){ drawMicroSpin(); return; }
+  if (l.squirt){ drawMicroSquirt(); return; }
   if (!l.aim) return;
   const v = microVar(); if (!v) return;
   const level = m.phase === 'try' ? (v.lines != null ? v.lines : 3) : 3;
@@ -10585,6 +10652,85 @@ function drawMicroCall(){
   });
   ctx.restore();
 }
+
+// call the spin, on the cloth: the pocket line and ghost ball from Find the contact
+// point, plus a short arrow showing which way friction drags the red (thick) on a
+// plain-ball cut. The arrow is the problem, not the answer: the spin is still to call.
+function drawMicroSpin(){
+  const m = state.micro, v = microVar(); if (!m || !v) return;
+  const o = state.setup.find(b => b.id === 'red1'), pk = pocketNamed(v.pocket), cue = state.setup[0];
+  if (!o || !pk || !cue) return;
+  const [px, py] = pocketAim(pk), d = Math.hypot(px - o.x, py - o.y), ux = (px - o.x)/d, uy = (py - o.y)/d;
+  const cx = o.x - ux*R, cy = o.y - uy*R, gx = o.x - ux*2*R, gy = o.y - uy*2*R;
+  const labelled = m.phase === 'concept' || m.phase === 'watch' || m.phase === 'demo' || m.phase === 'result';
+  ctx.save(); ctx.lineCap = 'round';
+  const label = (txt, x, y, col) => { ctx.font = `600 ${Math.max(11, s*0.04)}px Barlow, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText(txt, X(x, y) + 6, Y(x, y)); ctx.fillStyle = col; ctx.fillText(txt, X(x, y) + 6, Y(x, y)); };
+  ctx.strokeStyle = 'rgba(127,212,255,0.95)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+  poly([[px, py], [gx, gy]]); ctx.stroke(); ctx.setLineDash([]);
+  if (labelled) label('pocket line', o.x + ux*d*0.45, o.y + uy*d*0.45, '#7fd4ff');
+  ctx.strokeStyle = 'rgba(255,214,77,0.8)'; ctx.lineWidth = 1.6; circle(gx, gy, R*s); ctx.stroke();
+  ctx.fillStyle = '#7fd4ff'; ctx.beginPath(); ctx.arc(X(cx, cy), Y(cx, cy), Math.max(3, R*s*0.28), 0, Math.PI*2); ctx.fill();
+  ctx.lineWidth = 1.2; ctx.strokeStyle = '#06324a'; ctx.stroke();
+  if (v.cutWord !== 'straight'){
+    // the drag: plain ball sends the red thick, rotated from the pocket line towards
+    // the white's incoming line
+    const want = Math.atan2(uy, ux), thetaG = Math.atan2(gy - cue.y, gx - cue.x);
+    const sg = Math.sign(wrapA(thetaG - want)) || 1, da = want + sg*0.32;
+    const ax = o.x + Math.cos(da)*0.24, ay = o.y + Math.sin(da)*0.24;
+    ctx.strokeStyle = 'rgba(255,120,110,0.95)'; ctx.fillStyle = 'rgba(255,120,110,0.95)'; ctx.lineWidth = 2.2;
+    poly([[o.x, o.y], [ax, ay]]); ctx.stroke();
+    const ha = 0.045;
+    poly([[ax, ay], [ax - Math.cos(da - 0.45)*ha, ay - Math.sin(da - 0.45)*ha], [ax - Math.cos(da + 0.45)*ha, ay - Math.sin(da + 0.45)*ha]]); ctx.fill();
+    if (labelled) label('throw drags it thick', ax, ay, '#ff9a92');
+  } else if (labelled) label('dead straight — no drag', gx, gy, '#ffffff');
+  ctx.restore();
+}
+// aim off for side, on the cloth: the aim line to the ghost ball, the white's real
+// first line squirting away from the side used, and the swerve curve bending it back.
+function drawMicroSquirt(){
+  const m = state.micro, v = microVar(); if (!m || !v) return;
+  const o = state.setup.find(b => b.id === 'red1'), pk = pocketNamed(v.pocket), cue = state.setup[0];
+  if (!o || !pk || !cue) return;
+  const [px, py] = pocketAim(pk), d = Math.hypot(px - o.x, py - o.y), ux = (px - o.x)/d, uy = (py - o.y)/d;
+  const cx = o.x - ux*R, cy = o.y - uy*R, gx = o.x - ux*2*R, gy = o.y - uy*2*R;
+  const labelled = m.phase === 'concept' || m.phase === 'watch' || m.phase === 'demo' || m.phase === 'result';
+  const theta = Math.atan2(gy - cue.y, gx - cue.x);
+  const sq = theta + Math.sign(v.shot.a)*0.07;   // first line: away from the side used
+  const D = Math.hypot(gx - cue.x, gy - cue.y);
+  ctx.save(); ctx.lineCap = 'round';
+  const label = (txt, x, y, col) => { ctx.font = `600 ${Math.max(11, s*0.04)}px Barlow, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText(txt, X(x, y) + 6, Y(x, y)); ctx.fillStyle = col; ctx.fillText(txt, X(x, y) + 6, Y(x, y)); };
+  ctx.strokeStyle = 'rgba(127,212,255,0.95)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+  poly([[px, py], [gx, gy]]); ctx.stroke(); ctx.setLineDash([]);
+  if (labelled) label('pocket line', o.x + ux*d*0.45, o.y + uy*d*0.45, '#7fd4ff');
+  ctx.strokeStyle = 'rgba(255,214,77,0.8)'; ctx.lineWidth = 1.6; circle(gx, gy, R*s); ctx.stroke();
+  ctx.fillStyle = '#7fd4ff'; ctx.beginPath(); ctx.arc(X(cx, cy), Y(cx, cy), Math.max(3, R*s*0.28), 0, Math.PI*2); ctx.fill();
+  ctx.lineWidth = 1.2; ctx.strokeStyle = '#06324a'; ctx.stroke();
+  // aim line, cue to ghost
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 5]);
+  poly([[cue.x, cue.y], [gx, gy]]); ctx.stroke(); ctx.setLineDash([]);
+  // squirt then swerve: an amber curve leaving away from the side, bending back
+  // towards the aim line — all the way on a soft shot, only part-way when firm
+  const back = v.shot.pace < 1.2 ? 1 : 0.45;
+  const pts = [];
+  for (let i = 0; i <= 24; i++){
+    const t = i/24, ang = theta + Math.sign(v.shot.a)*0.07*(1 - back*t*t);
+    const rr = D*t;
+    pts.push([cue.x + Math.cos(theta)*rr + Math.cos(theta + Math.PI/2)*Math.tan(ang - theta)*rr*(1 - 0.5*back*t),
+              cue.y + Math.sin(theta)*rr + Math.sin(theta + Math.PI/2)*Math.tan(ang - theta)*rr*(1 - 0.5*back*t)]);
+  }
+  ctx.strokeStyle = 'rgba(255,176,66,0.95)'; ctx.lineWidth = 2.2;
+  poly(pts); ctx.stroke();
+  const e = pts[pts.length - 1], ea = Math.atan2(e[1] - pts[pts.length - 3][1], e[0] - pts[pts.length - 3][0]), ha = 0.045;
+  ctx.fillStyle = 'rgba(255,176,66,0.95)';
+  poly([[e[0], e[1]], [e[0] - Math.cos(ea - 0.45)*ha, e[1] - Math.sin(ea - 0.45)*ha], [e[0] - Math.cos(ea + 0.45)*ha, e[1] - Math.sin(ea + 0.45)*ha]]); ctx.fill();
+  if (labelled){
+    const mx = cue.x + Math.cos(sq)*D*0.38, my = cue.y + Math.sin(sq)*D*0.38;
+    label('squirt', mx, my, '#ffb042');
+    label(v.shot.pace < 1.2 ? 'swerve brings it back' : 'swerve only part-way', e[0], e[1], '#ffb042');
+  }
+  ctx.restore();
+}
+
 function microBest(id){ try { return +(localStorage.getItem('cbt-micro-' + id) || 0); } catch (e) { return 0; } }
 function openMicroPanel(){
   const box = document.getElementById('microList');
@@ -10720,15 +10866,23 @@ function microTry(){
   // your turn from the same position: aim on the pot, strike and pace yours to choose.
   // Call the white is the exception: the strike was the question, so it stays set —
   // you called the exit for that strike, now pot it and land the white where you called.
-  const callLesson = !!microLesson().call;
+  const callLesson = !!microLesson().call, spinLesson = !!microLesson().spin, squirtLesson = !!microLesson().squirt;
   const r = callLesson ? wcResolve({pot:'red1', pocket:v.pocket, a:v.shot.a, b:v.shot.b, pace:v.shot.pace})
+    : squirtLesson ? wcResolve({geo:{id:'red1', pocket:v.pocket, to:'ghost'}, a:0, b:0, pace:v.shot.pace})
+    : spinLesson ? wcResolve({geo:{id:'red1', pocket:v.pocket, to:'ghost'}, a:0, b:0, pace:v.shot.pace})
     : v.tryTheta != null ? {theta:v.tryTheta} : wcResolve({pot:'red1', pocket:v.pocket, a:0, b:0, pace:1.4});
   if (callLesson){ state.a = v.shot.a; state.b = v.shot.b; state.pace = v.shot.pace; }
+  else if (squirtLesson){ state.a = v.shot.a; state.b = v.shot.b; state.pace = v.shot.pace; }
+  else if (spinLesson){ state.a = [-v.amt, 0, v.amt][m.call != null ? m.call : 1]; state.b = 0; state.pace = v.shot.pace; }
   else { state.a = 0; state.b = 0; state.pace = v.tryPace != null ? v.tryPace : 1.4; }
   paceEl.value = state.pace; setElev(4);
-  if (r) setAimTheta(r.theta);
+  if (r) setAimTheta(squirtLesson ? r.theta + [1, 0, -1][m.call != null ? m.call : 1]*(v.aimOff || 0.5)*Math.PI/180 : r.theta);
   m.phase = 'try'; setGuide('short');
-  m.msg = callLesson
+  m.msg = squirtLesson
+    ? `<b>You called aim ${['left', 'straight', 'right'][m.call]}.</b> The ${v.sideWord} and ${v.paceWord} pace are set and the aim starts ${m.call === 1 ? 'straight at the ghost ball' : 'a hair ' + ['left', '', 'right'][m.call] + ' of it'}. Pot the red — fine aim is in Shot controls if you want to adjust.`
+    : spinLesson
+    ? `<b>You called ${['left side', 'no side', 'right side'][m.call]}.</b> The side and pace are set and the aim starts on the ghost line${m.call === 1 ? ' — plain ball, pot it dead straight' : '; side squirts the white offline, so nudge the aim a hair toward the side you called, then pot it'}. Fine aim is in Shot controls.`
+    : callLesson
     ? `<b>You called ${'ABC'[m.call]}.</b> The strike and pace are set as shown — pot the red and land the white in zone ${'ABC'[m.call]}.`
     : v.tryMsg || microLesson().tryMsg || `<b>Your turn:</b> pot the red and finish the white in the ${microZoneWord()}${v.nextName ? `, on the ${v.nextName}` : ''}. Choose the strike and pace in Shot controls.`;
   microRender(); update();
@@ -10740,6 +10894,39 @@ function microCallPick(i){
 }
 function microJudge(sim){
   const m = state.micro, l = microLesson(), v = microVar(), z = microZone();
+  if (l.squirt){
+    const red = sim.bs.find(b => b.id === 'red1'), cue = sim.bs[0], blk = sim.bs.find(b => b.id === 'black');
+    const potted = red.pocket === v.pocket, inOff = !!cue.pocket;
+    const calledRight = m.call === v.correct;
+    const pts = (calledRight ? 1 : 0) + (potted && !inOff && !(blk && blk.pocket) ? 1 : 0);
+    const words = ['aim left', 'aim straight', 'aim right'];
+    let msg;
+    if (inOff) msg = `<b>In-off!</b> ${v.why}${calledRight ? ', and you called it' : ` — not ${words[m.call]}`}. The white has to stay on the table.`;
+    else if (blk && blk.pocket) msg = `<b>The black went in</b> — a foul in a frame. ${v.why}.`;
+    else if (calledRight && potted) msg = `<b>Called it, potted it.</b> ${v.why}.`;
+    else if (calledRight) msg = `<b>Right call</b> — ${v.why.charAt(0).toLowerCase() + v.why.slice(1)}. But the red didn’t drop: check the aim stayed where your call put it.`;
+    else if (potted) msg = `<b>It dropped</b> — but ${v.why.charAt(0).toLowerCase() + v.why.slice(1)}, not ${words[m.call]}. The call is the lesson.`;
+    else msg = `<b>${words[v.correct][0].toUpperCase() + words[v.correct].slice(1)}, not ${words[m.call]}.</b> ${v.why}.`;
+    return {pts, msg, potted, inZone:potted};
+  }
+  if (l.spin){
+    const red = sim.bs.find(b => b.id === 'red1'), cue = sim.bs[0], blk = sim.bs.find(b => b.id === 'black');
+    const potted = red.pocket === v.pocket, inOff = !!cue.pocket;
+    const calledRight = m.call === v.correct;
+    const pts = (calledRight ? 1 : 0) + (potted && !inOff && !(blk && blk.pocket) ? 1 : 0);
+    const words = ['left side', 'no side', 'right side'];
+    const why = v.cutWord === 'straight'
+      ? 'Dead straight there is no drag to cancel, so <b>no side</b> is the call'
+      : `Cut to the <b>${v.cutWord}</b>, the outside spin is <b>${words[v.correct]}</b> — spin away from the cut, meshing like gears against the drag`;
+    let msg;
+    if (inOff) msg = `<b>In-off!</b> ${why}${calledRight ? ', and you called it' : `, not ${words[m.call]}`}. The white has to stay on the table.`;
+    else if (blk && blk.pocket) msg = `<b>The black went in</b> — a foul in a frame. ${why}.`;
+    else if (calledRight && potted) msg = `<b>Called it, potted it.</b> ${why}, and the red ran dead down the pocket line instead of dragging into the jaw.`;
+    else if (calledRight) msg = `<b>Right call</b> — ${why.toLowerCase()}. But the red didn’t drop: ${v.correct === 1 ? 'plain ball on the ghost line sends it straight in, so check the aim stayed there' : 'side squirts the white offline, so the aim wants a hair toward the side you used'}.`;
+    else if (potted) msg = `<b>It dropped</b> — but ${why.toLowerCase()}, not ${words[m.call]}. You aimed round the problem; the call is the lesson.`;
+    else msg = `<b>${words[v.correct][0].toUpperCase() + words[v.correct].slice(1)}, not ${words[m.call]}.</b> ${why}. ${m.call === 1 ? 'Plain ball, friction dragged the red thick into the jaw.' : 'That side adds to the drag instead of cancelling it.'}`;
+    return {pts, msg, potted, inZone:potted};
+  }
   if (l.call){
     const red = sim.bs.find(b => b.id === 'red1'), cue = sim.bs[0], blk = sim.bs.find(b => b.id === 'black');
     const potted = red.pocket === v.pocket, inOff = !!cue.pocket;
@@ -10815,6 +11002,27 @@ function microFinish(){
   clearTimeout(m.revealT);
   state.mode = 'after';
   if (m.phase === 'demo'){
+    if (microLesson().squirt){
+      m.call = null;
+      microLoadVar(m.i);
+      if (m.pvOpened && PV.open) closePV();
+      m.pvOpened = false;
+      m.phase = 'call'; setGuide('short');
+      m.msg = '<b>Aim off for side:</b> same pot again, same side and pace. <b>Aim left, straight, or right?</b> One point for the call, one for the pot.';
+      microRender(); update();
+      return;
+    }
+    if (microLesson().spin){
+      // call the spin before playing: same pot, side and pace set from your call
+      m.call = null;
+      microLoadVar(m.i);
+      if (m.pvOpened && PV.open) closePV();
+      m.pvOpened = false;
+      m.phase = 'call'; setGuide('short');
+      m.msg = '<b>Call the spin:</b> same pot again. <b>Left side, no side, or right side?</b> One point for the call, one for the pot.';
+      microRender(); update();
+      return;
+    }
     if (microLesson().call){
       // prediction first: same position, strike shown, call the exit before playing
       m.call = null;
@@ -10865,6 +11073,7 @@ function microEndHTML(){
     const s = m.scores[i] || 0;
     const zw = l.endWord || (l.zones ? 'finish' : (l.zone && l.zone.ring ? 'ring' : 'circle'));
     if (l.call) return `<li><b>${v.name}:</b> ${s === 2 ? 'called it and landed it ✓✓' : s === 1 ? 'one of the two ✓' : 'no score ✗'}</li>`;
+    if (l.spin || l.squirt) return `<li><b>${v.name}:</b> ${s === 2 ? 'called it and potted it ✓✓' : s === 1 ? 'one of the two ✓' : 'no score ✗'}</li>`;
     return `<li><b>${v.name}:</b> ${s === 2 ? `pot and ${zw} ✓✓` : s === 1 ? `pot, no ${zw} ✓` : 'no score ✗'}</li>`;
   }).join('');
   const verdict = l.verdicts
@@ -10890,15 +11099,19 @@ function microRender(){
   $w('microProg').textContent = ph === 'concept' ? '60-second lesson' : ph === 'end' ? 'Lesson over' : `Shot ${m.i + 1} of ${l.vars.length} · ${v.name}`;
   $w('microTeach').innerHTML = ph === 'concept' ? l.concept
     : ph === 'end' ? microEndHTML()
+    : ((l.spin || l.squirt) && (ph === 'call' || ph === 'try') && v.callTip) ? v.callTip
     : v.tip;
   const fig = $w('microFig');
-  if (ph === 'watch' || ph === 'demo' || ph === 'call'){ fig.innerHTML = microStrikeSVG(v); fig.hidden = false; }
+  if (ph === 'watch' || ph === 'demo' || (ph === 'call' && !l.spin)){ fig.innerHTML = microStrikeSVG(v); fig.hidden = false; }
   else { fig.innerHTML = ''; fig.hidden = true; }
   $w('microMsg').innerHTML = m.msg || '';
   $w('microStart').hidden = ph !== 'concept';
   $w('microWatchBtn').hidden = ph !== 'watch';
   $w('microAgain').hidden = !(ph === 'try' || ph === 'result' || ph === 'call');
   $w('microCall').hidden = ph !== 'call';
+  $w('microCallA').textContent = l.squirt ? 'Aim left' : l.spin ? 'Left side' : 'White goes A';
+  $w('microCallB').textContent = l.squirt ? 'Aim straight' : l.spin ? 'No side' : 'White goes B';
+  $w('microCallC').textContent = l.squirt ? 'Aim right' : l.spin ? 'Right side' : 'White goes C';
   $w('microAgain').textContent = ph === 'result' ? 'Try that one again' : 'Watch again';
   $w('microNextBtn').hidden = ph !== 'result';
   $w('microNextBtn').textContent = m.i < l.vars.length - 1 ? 'Next shot ›' : 'See your score ›';
@@ -11723,7 +11936,7 @@ document.getElementById('rotateOff').onclick = () => { document.getElementById('
    Down behind the cue, where a player's eyes are: the tip behind the white, the object ball, the ghost ball and
    contact point, and the pocket in the distance. View only: the shot is still played on the flat table and nothing
    here touches the physics. Slide sideways to fine-tune the aim; slide up or down to stand up or get down on it. */
-var PV = {potLine:null, potCap:false, open:false, guides:true, lines:'aim', t:1, t0:0, head:0.17, headGoal:null, step:0, st:0, zoom:1, zt:1, pts:new Map(), pinch:null, cap:'', pocket:null, drag:null, raf:0, hinted:false, away:null, walk:null, live:null, skip:false, view:'tv', tvYaw:0, net:new Map(), orb:{yaw:0, tilt:0, s:1}, cpuShot:false, cpuCut:false, cpuBall:null, cpuCutT:null, compare:null, potAt:null};
+var PV = {potLine:null, potCap:false, open:false, guides:true, lines:'aim', t:1, t0:0, head:0.17, headGoal:null, step:0, st:0, zoom:1, zt:1, pts:new Map(), pinch:null, cap:'', pocket:null, drag:null, raf:0, hinted:false, away:null, walk:null, live:null, skip:false, view:'tv', tvYaw:0, net:new Map(), orb:{yaw:0, tilt:0, s:1}, cpuShot:false, cpuCut:false, cpuBall:null, cpuCutT:null, compare:null, potAt:null, sharp:true, labels:false};
 const PV_WALK_MS = 1100;
 const PV_ZOOM = [1, 4], PV_SIDE = 0.4, PV_STAND = 0.62;
 const PV_HEAD = [0.1, 1.1], PV_NEAR = 0.03, PV_MS = 900;
@@ -11827,17 +12040,25 @@ function pvWoodTex(){
 }
 // the cloth: a fine felt with the baulk line, the D and the spots marked on it. Covers the bed out to the cushion backs
 function pvClothTex(pad){
-  const t = pvTex(2048, 1024, (c, w, h) => {
+  const t = pvTex(4096, 2048, (c, w, h) => {
     const sx = w/(L + 2*pad), sy = h/(W + 2*pad), X = x => (x + pad)*sx, Y = y => h - (y + pad)*sy;
     c.fillStyle = '#2aa62c'; c.fillRect(0, 0, w, h);
-    const img = c.getImageData(0, 0, w, h), d = img.data;
-    for (let i = 0; i < d.length; i += 4){ const n = (pvRnd() - 0.5)*10; d[i] += n; d[i+1] += n*1.2; d[i+2] += n; }
-    c.putImageData(img, 0, 0);
-    c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 2;
+    // fine pile from a small repeating noise tile (fast at 4096 wide), then nap streaks along the length
+    const nc = document.createElement('canvas'); nc.width = nc.height = 256;
+    const nx = nc.getContext('2d'), img = nx.createImageData(256, 256), d = img.data;
+    for (let i = 0; i < d.length; i += 4){ const n = 118 + (pvRnd() - 0.5)*34; d[i] = n*0.55; d[i+1] = n; d[i+2] = n*0.55; d[i+3] = 255; }
+    nx.putImageData(img, 0, 0);
+    c.save(); c.globalAlpha = 0.16; c.fillStyle = c.createPattern(nc, 'repeat'); c.fillRect(0, 0, w, h); c.restore();
+    for (let k = 0; k < 900; k++){
+      const y = pvRnd()*h, x = pvRnd()*w, len = 60 + pvRnd()*340;
+      c.strokeStyle = pvRnd() < 0.5 ? 'rgba(255,255,230,0.045)' : 'rgba(0,60,10,0.05)'; c.lineWidth = 1 + pvRnd()*2;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y + (pvRnd() - 0.5)*3); c.stroke();
+    }
+    c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 4;
     c.beginPath(); c.moveTo(X(0.737), Y(0)); c.lineTo(X(0.737), Y(W)); c.stroke();
     c.beginPath(); c.ellipse(X(0.737), Y(W/2), 0.292*sx, 0.292*sy, 0, Math.PI/2, Math.PI*1.5); c.stroke();
     c.fillStyle = 'rgba(255,255,255,0.6)';
-    for (const k in SPOTS){ c.beginPath(); c.ellipse(X(SPOTS[k][0]), Y(SPOTS[k][1]), 3, 3, 0, 0, Math.PI*2); c.fill(); }
+    for (const k in SPOTS){ c.beginPath(); c.ellipse(X(SPOTS[k][0]), Y(SPOTS[k][1]), 6, 6, 0, 0, Math.PI*2); c.fill(); }
     // the pockets are cut out of the bed, so the balls drop through into the nets
     c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000';
     for (const p of POCKETS){
@@ -11860,30 +12081,45 @@ function pvNoiseTex(base, amt){
     c.putImageData(img, 0, 0);
   });
 }
+// woven cloth: a tiny procedural weave used as bump + roughness variation, tiled over the bed and cushions.
+// The nap runs one way, so grazing light sheens along the length instead of looking like flat paint.
+function pvWeaveTex(){
+  const t = pvTex(256, 256, (c, w, h) => {
+    c.fillStyle = '#808080'; c.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4){
+      const over = ((x + y)/4) % 2 === 0, n = (pvRnd() - 0.5)*26;
+      c.fillStyle = `rgb(${128 + (over ? 34 : -30) + n},${128 + (over ? 34 : -30) + n},${128 + (over ? 34 : -30) + n})`;
+      c.fillRect(x, y, 4, 4);
+    }
+    for (let k = 0; k < 260; k++){ const y = pvRnd()*h; c.strokeStyle = pvRnd() < 0.5 ? 'rgba(210,210,210,0.20)' : 'rgba(70,70,70,0.20)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y + (pvRnd() - 0.5)*2); c.stroke(); }
+  });
+  t.encoding = THREE.LinearEncoding; return t;
+}
 function pvGLBuild(){
   const T = THREE, cv = document.createElement('canvas');
   cv.className = 'pvgl'; cv.setAttribute('aria-hidden', 'true');
   const r = new T.WebGLRenderer({canvas:cv, antialias:true});
   PVGL.cv = cv; PVGL.r = r; pvBox.insertBefore(cv, pvCv);
-  r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
+  r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = PV.sharp ? 1.1 : 1.0; PVGL.prCap = 2.5; PVGL.frameMs = 16; PVGL.frameN = 0;
   // nothing in the room moves, so its shadows are worked out once
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
   const scene = new T.Scene(), bgc = 0x07080d;
-  scene.background = new T.Color(bgc); scene.fog = new T.Fog(bgc, 5, 17);
+  scene.background = new T.Color(bgc); scene.fog = new T.Fog(bgc, PV.sharp ? 4.2 : 5, PV.sharp ? 13 : 17); PVGL.fog = scene.fog;
   PVGL.scene = scene; PVGL.cam = new T.PerspectiveCamera(40, 1, 0.02, 60);
   const C = PV_CUSH, cx = L/2, cy = W/2;
   const col = h => new T.Color(h).convertSRGBToLinear();
   const add = (geo, mat, o = {}) => { const m = new T.Mesh(geo, mat); m.castShadow = !!o.cast; m.receiveShadow = !!o.recv; scene.add(m); return m; };
 
   // light: a canopy of lamps over the table, so the cloth is bright and the floor falls away into the room
-  scene.add(new T.HemisphereLight(0xfff3e0, 0x2a2018, 0.4));
+  PVGL.hemi = new T.HemisphereLight(0xfff3e0, 0x2a2018, PV.sharp ? 0.22 : 0.4); scene.add(PVGL.hemi);
+  PVGL.spots = [];
   for (const fx of [0.2, 0.5, 0.8]){
-    const s = new T.SpotLight(0xfff1dc, 0.62, 0, 1.0, 0.9, 1);
-    s.position.set(L*fx, cy, 1.15); s.target.position.set(L*fx, cy, PV_FLOOR); scene.add(s, s.target);
+    const s = new T.SpotLight(0xfff1dc, PV.sharp ? 0.88 : 0.62, 0, PV.sharp ? 0.92 : 1.0, 0.9, 1);
+    s.position.set(L*fx, cy, 1.15); s.target.position.set(L*fx, cy, PV_FLOOR); scene.add(s, s.target); PVGL.spots.push(s);
   }
   // soft light from the room on the sides of the table and its legs
-  for (const [x, y] of [[-3, -4], [L + 3, W + 4], [L + 4, -2]]){ const d = new T.DirectionalLight(0xffe6cc, 0.22); d.position.set(x, y, 0.4); d.target.position.set(cx, cy, -0.4); scene.add(d, d.target); }
-  const sun = new T.DirectionalLight(0xfff4e6, 0.35);
+  PVGL.dirs = []; for (const [x, y] of [[-3, -4], [L + 3, W + 4], [L + 4, -2]]){ const d = new T.DirectionalLight(0xffe6cc, PV.sharp ? 0.13 : 0.22); PVGL.dirs.push(d); d.position.set(x, y, 0.4); d.target.position.set(cx, cy, -0.4); scene.add(d, d.target); }
+  const sun = new T.DirectionalLight(0xfff4e6, PV.sharp ? 0.48 : 0.35); PVGL.sun = sun;
   sun.position.set(cx + 0.4, cy + 0.8, 5); sun.target.position.set(cx, cy, PV_FLOOR); scene.add(sun, sun.target);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.radius = 4;
   Object.assign(sun.shadow.camera, {left:-3, right:3, top:3, bottom:-3, near:1, far:8}); sun.shadow.camera.updateProjectionMatrix();
@@ -11897,7 +12133,9 @@ function pvGLBuild(){
   pvArena(T, add, col);
 
   // the bed: cloth out to the cushion backs
-  const bed = add(new T.PlaneGeometry(L + 2*C, W + 2*C), new T.MeshStandardMaterial({map:pvClothTex(C), roughness:0.95, metalness:0, alphaTest:0.5}), {recv:true});
+  const weave = pvWeaveTex(); weave.repeat.set(220, 110); PVGL.weave = weave;
+  const bed = add(new T.PlaneGeometry(L + 2*C, W + 2*C), new T.MeshStandardMaterial({map:pvClothTex(C), bumpMap:weave, bumpScale:PV.sharp ? 0.0035 : 0, roughnessMap:weave, roughness:PV.sharp ? 0.86 : 0.95, metalness:0, alphaTest:0.5}), {recv:true});
+  PVGL.bedMat = bed.material;
   bed.position.set(cx, cy, 0);
 
   // pocket openings: dark, deeper at the back where the leather drops away
@@ -11924,7 +12162,7 @@ function pvGLBuild(){
 
   // the cushions: a rounded rubber nose and a top that rises back to the rail, run along each nose line from jaw to jaw
   const PROF = [[0.014, 0], [0.006, 0.016], [0.0015, 0.027], [0, 0.0325], [0.0008, 0.0365], [0.004, 0.0395], [0.01, 0.042], [0.022, 0.0442], [0.046, 0.0458]];
-  const cushMat = new T.MeshStandardMaterial({color:col(0x2aa62c), roughness:0.95, metalness:0, map:pvNoiseTex('#ffffff', 14)});
+  const cushMat = new T.MeshStandardMaterial({color:col(0x2aa62c), roughness:PV.sharp ? 0.86 : 0.95, metalness:0, map:pvNoiseTex('#ffffff', 14), bumpMap:weave, bumpScale:PV.sharp ? 0.0025 : 0}); PVGL.cushMat = cushMat;
   const sideOf = A => { for (const p of POCKETS) for (const sd of p.sides) if (Math.hypot(sd.a[0] - A[0], sd.a[1] - A[1]) < 1e-9) return sd; };
   for (const [A, B] of SEGS.slice(0, 6)){
     const sa = sideOf(A), sb = sideOf(B);
@@ -12054,7 +12292,7 @@ function pvGLBuild(){
 }
 function pvGLSize(w, h){
   if (!pvGLOn()) return;
-  PVGL.r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); PVGL.r.setSize(w, h, false);
+  PVGL.r.setPixelRatio(Math.min(PV.sharp ? (PVGL.prCap || 2.5) : 2, window.devicePixelRatio || 1)); PVGL.r.setSize(w, h, false);
 }
 // draw the table with the same camera the canvas uses: eye at e, looking along f, up u, focal length F in pixels
 function pvGLRender(){
@@ -12064,10 +12302,17 @@ function pvGLRender(){
   const n = 0.02, k = n/C.F;
   cam.projectionMatrix.makePerspective(-C.cx*k, (pvW - C.cx)*k, C.cy*k, (C.cy - pvH)*k, n, 60);
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-  PVGL.r.render(PVGL.scene, cam);
+  const t0 = performance.now(); PVGL.r.render(PVGL.scene, cam);
+  // sharpness with a guard: if frames run long, step the pixel ratio down rather than judder
+  if (PV.sharp){
+    PVGL.frameMs = PVGL.frameMs*0.92 + (performance.now() - t0)*0.08;
+    if (++PVGL.frameN > 70){ PVGL.frameN = 0; if (PVGL.frameMs > 24 && PVGL.prCap > 1.5){ PVGL.prCap = Math.max(1.5, PVGL.prCap - 0.25); pvGLSize(pvW, pvH); } }
+  }
 }
 
 const pvEase = k => k < 0.5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2;
+// sharp descend: ease out with a tiny settle past the mark, like getting down and stilling
+const pvEaseSettle = k => { const u = k - 1; return 1 + 2.0*u*u*u + 1.1*u*u; };
 // the camera: behind the white, along the aim, looking slightly down. It frames the white near the bottom and
 // the ball you're aiming at (or the line ahead) above it
 // down on the cue
@@ -12077,9 +12322,12 @@ function pvEyeCam(){
   // in view. The cue rises at tan(elev) and the camera backs away as it rises, so the lift needed is
   // (R + back*tan(elev) + a little air) solved against the camera backing away; past about 30° no height
   // clears it, so the cue itself fades instead (see pvCue).
-  const tE = Math.tan((state.elev || 4)*Math.PI/180), baseBack = pvH > pvW*1.2 ? 0.6 : 0.55;
+  const tall0 = pvH > pvW*1.2, sharpEye = PV.sharp && PV.head <= 0.3;
+  const tE = Math.tan((state.elev || 4)*Math.PI/180), baseBack = sharpEye ? (tall0 ? 0.5 : 0.45) : tall0 ? 0.6 : 0.55;
   const headNeed = tE > 0.01 ? (R + (baseBack - 0.0595)*tE + 0.04)/(1 - 0.35*tE) : 0;
-  const head = Math.max(PV.head, Math.min(headNeed, PV_STAND)), back = baseBack + (head - 0.17)*0.35 + Math.max(0, head - 0.62)*1.4, side = PV.st*PV_SIDE;
+  // sharp preset: nominal head stays 0.17 (lessons/tests), the eye itself sits at 13cm, 45cm back
+  const head0 = sharpEye ? 0.13 + (PV.head - 0.17)*0.5 : PV.head;
+  const head = Math.max(head0, Math.min(headNeed, PV_STAND)), back = baseBack + (head - (sharpEye ? 0.13 : 0.17))*0.35 + Math.max(0, head - 0.62)*1.4, side = PV.st*PV_SIDE;
   // a sidestep moves you square to the line: right of the aim is (dy, -dx)
   const e1 = [cue.x - dx*back + dy*side, cue.y - dy*back - dx*side, head];
   // frame it like a player sees it: the white low down, the far cushion along the line near the top
@@ -12093,11 +12341,14 @@ function pvEyeCam(){
   // stepped right back: a wider view that takes in the whole table, its legs and the floor round it
   const wide = Math.max(0, Math.min(1, (head - 0.62)/0.45));
   if (wide > 0) F += (Math.min((pvH/2)/tan(29), (pvW/2)/tan(tall ? 31 : 40)) - F)*wide;
+  if (sharpEye && !tall) F = Math.max((pvH/2)/tan(17.5), Math.min((pvH/2)/tan(14), F));   // 28-35° vertical, landscape
   let p1 = tall ? Math.max(aFar + Math.atan(0.24*pvH/F), aCue - Math.atan(0.3*pvH/F)) : Math.max(aFar - Math.atan(kf*pvH/F), aCue - Math.atan(kc*pvH/F));
+  // white in the lower third, pot line centred, far cushion still in frame
+  if (sharpEye && !tall && PV.step === 0) p1 = Math.min(aCue - Math.atan(0.22*pvH/F), aFar + Math.atan(0.42*pvH/F));
   if (wide > 0 && !tall) p1 += (Math.atan2(head, back + far*0.28) - p1)*wide;
   let e = e1, pitch = p1;
   if (PV.t < 1){
-    const k = pvEase(PV.t), e0 = [cue.x - dx*0.15, cue.y - dy*0.15, 2.3];
+    const k = PV.sharp ? pvEaseSettle(PV.t) : pvEase(PV.t), e0 = [cue.x - dx*0.15, cue.y - dy*0.15, 2.3];
     e = e0.map((v, i) => v + (e1[i] - v)*k); pitch = 1.35 + (p1 - 1.35)*k;
   }
   const c = Math.cos(pitch), s = Math.sin(pitch);
@@ -12139,7 +12390,7 @@ function pvWalkCam(cam){
   if (k >= 1){ PV.walk = null; return cam; }
   pvSchedule();
   // swing round by turning (yaw and tilt), not by blending directions, so a half-turn round the table stays smooth
-  const s = pvEase(k), mix = (a, b) => a.map((v, i) => v + (b[i] - v)*s);
+  const s = PV.sharp ? pvEaseSettle(k) : pvEase(k), mix = (a, b) => a.map((v, i) => v + (b[i] - v)*s);
   const ang = f => [Math.atan2(f[1], f[0]), Math.asin(Math.max(-1, Math.min(1, f[2])))];
   const [y0, p0] = ang(w.f), [y1, p1] = ang(cam.f), dy = Math.atan2(Math.sin(y1 - y0), Math.cos(y1 - y0));
   const yy = y0 + dy*s, pp = p0 + (p1 - p0)*s;
@@ -12275,20 +12526,31 @@ function pvPart(pt){
   }
   else if (pt.kind === 'ball') pvBall(pt.b);
   else if (pt.kind === 'pline'){
-    c.save(); c.strokeStyle = 'rgba(127,212,255,0.95)'; c.lineWidth = 2; c.setLineDash([8, 6]);
+    c.save();
+    if (PV.sharp && PV.view === 'eye'){ c.strokeStyle = 'rgba(242,212,136,0.92)'; c.lineWidth = 1.4; c.setLineDash([]); c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = 2; }
+    else { c.strokeStyle = 'rgba(127,212,255,0.95)'; c.lineWidth = 2; c.setLineDash([8, 6]); }
     if (pvLine(pt.from, pt.to)) c.stroke(); c.restore();
   }
 }
 // the cue: tip, ferrule, ash shaft and dark butt, rising from the tip at the cue's elevation
+// feathering: two or three slow strokes while aiming, stilling as you settle; stops the moment you play
+const pvFeather = () => {
+  if (!PV.sharp || PV.live || PV.view !== 'eye' || state.mode !== 'setup' || (state.micro && state.micro.phase === 'demo')) return 0;
+  const t = (performance.now() % 3400)/3400, env = Math.sin(Math.min(1, t/0.82)*Math.PI);
+  return 0.004 + 0.02*env*Math.max(0, Math.sin(t*Math.PI*2*2.5));
+};
 function pvCue(cue, aim, gl){
   const e = (state.elev || 4)*Math.PI/180, ce = Math.cos(e), se = Math.sin(e);
   const v = [aim.dx*ce, aim.dy*ce, -se];                      // along the cue, butt to tip
   const rt = [aim.dy, -aim.dx, 0], up = [aim.dx*se, aim.dy*se, ce];
   const a = state.a || 0, b = state.b || 0, k = Math.sqrt(Math.max(0, 1 - a*a - b*b));
   const hit = [cue.x + R*(-v[0]*k + rt[0]*a + up[0]*b), cue.y + R*(-v[1]*k + rt[1]*a + up[1]*b), R + R*(-v[2]*k + up[2]*b)];
-  const gap = 0.022, tip = [hit[0] - v[0]*gap, hit[1] - v[1]*gap, hit[2] - v[2]*gap];
+  const gap = 0.022 + pvFeather(), tip = [hit[0] - v[0]*gap, hit[1] - v[1]*gap, hit[2] - v[2]*gap];
   const at = d => [tip[0] - v[0]*d, tip[1] - v[1]*d, tip[2] - v[2]*d], rad = d => 0.0048 + (0.0145 - 0.0048)*Math.min(1, d/1.45);
-  const bits = [[0, 0.011, '#3d6fb0', '#20406e'], [0.011, 0.03, '#f4efe2', '#bdb5a0'], [0.03, 1.0, '#e2c08c', '#9c7a4a'], [1.0, 1.45, '#3a2414', '#130904']];
+  const bits = [[0, 0.011, '#3d6fb0', '#20406e'], [0.011, 0.03, '#f4efe2', '#bdb5a0']];
+  // ash shaft in short lengths with grain shading, dark butt with wrap bands
+  for (let d = 0.03; d < 1.0; d += 0.09) bits.push([d, Math.min(1.0, d + 0.09), d % 0.18 < 0.09 ? '#e8c892' : '#dcb87e', '#96703f']);
+  for (let d = 1.0; d < 1.45; d += 0.075) bits.push([d, Math.min(1.45, d + 0.075), d % 0.15 < 0.075 ? '#452a16' : '#2c1a0c', '#100702']);
   const c = pvCtx;
   // a steep cue is still in the sight line no matter how high the eye goes (past ~30° it rises faster
   // than the camera can back away), so in eye view let the cue go see-through as the elevation climbs:
@@ -12436,7 +12698,9 @@ function pvDraw(){
   if (guides){
     let end = aim.ghost;
     if (!end){ const tx = aim.dx > 0 ? (L-R-cue.x)/aim.dx : aim.dx < 0 ? (R-cue.x)/aim.dx : Infinity, ty = aim.dy > 0 ? (W-R-cue.y)/aim.dy : aim.dy < 0 ? (R-cue.y)/aim.dy : Infinity, t = Math.min(tx, ty); end = [cue.x + aim.dx*t, cue.y + aim.dy*t]; }
-    c.save(); c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 1.5; c.setLineDash([5, 6]);
+    c.save();
+    if (PV.sharp && PV.view === 'eye'){ c.strokeStyle = 'rgba(255,255,255,0.88)'; c.lineWidth = 1.2; c.setLineDash([]); c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = 2; }
+    else { c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 1.5; c.setLineDash([5, 6]); }
     if (pvLine([cue.x, cue.y, 0.0005], [end[0], end[1], 0.0005])) c.stroke(); c.restore();
   }
   // everything that stands up off the cloth, furthest first
@@ -12453,10 +12717,11 @@ function pvDraw(){
   if (guides && aim.ghost){
     const q = pvTo([aim.ghost[0], aim.ghost[1], R]);
     if (q[2] > PV_NEAR + R){
-      const [x, y] = pvProj(q), r = pvCam.F*R/q[2];
-      c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.fillStyle = 'rgba(255,255,255,0.14)'; c.fill();
-      c.setLineDash([4, 3]); c.lineWidth = 1.6; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.stroke(); c.restore();
-      pvLabel('ghost ball', [aim.ghost[0], aim.ghost[1], 0], '#ffffff', 16);
+      const [x, y] = pvProj(q), r = pvCam.F*R/q[2]*(PV.sharp && PV.view === 'eye' ? 0.9 : 1);
+      c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.fillStyle = PV.sharp && PV.view === 'eye' ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.14)'; c.fill();
+      if (PV.sharp && PV.view === 'eye'){ c.setLineDash([]); c.lineWidth = 1.1; } else { c.setLineDash([4, 3]); c.lineWidth = 1.6; }
+      c.strokeStyle = 'rgba(255,255,255,0.9)'; c.stroke(); c.restore();
+      if (!PV.sharp || PV.view !== 'eye' || PV.labels) pvLabel('ghost ball', [aim.ghost[0], aim.ghost[1], 0], '#ffffff', 16);
     }
   }
   if (pl){
@@ -12464,11 +12729,12 @@ function pvDraw(){
     // only where you can see it: on the side of the ball facing you
     const facing = (pvCam.e[0] - tgt.x)*-pl.ux + (pvCam.e[1] - tgt.y)*-pl.uy > 0;
     if (s && facing){ c.beginPath(); c.arc(s[0], s[1], Math.max(3, pvCam.F*R*0.2/q[2]), 0, Math.PI*2); c.fillStyle = '#7fd4ff'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = '#06324a'; c.stroke(); }
-    pvLabel('contact point', [tgt.x, tgt.y, R*2.6], '#7fd4ff', -6);
+    if (!PV.sharp || PV.view !== 'eye' || PV.labels) pvLabel('contact point', [tgt.x, tgt.y, R*2.6], '#7fd4ff', -6);
   }
   if (PV.compare) pvCompareDraw();
   if (full) full();
   if (!PV.live && !PV.compare) pvCue(cue, aim, gl);
+  if (pvFeather() > 0) pvSchedule();
 }
 // full lines, as on the flat table: where the white and the object ball go, the tangent line at contact, and where
 // they stop. Drawn on the cloth under the balls; the labels go on top (the function returned draws them)
@@ -12545,7 +12811,7 @@ function openPV(opt = {}){
   if (was && opt.eye && PV.view !== 'eye') pvGlideFromHere();
   if (!was || opt.eye){ PV.view = opt.eye ? 'eye' : 'tv'; PV.tvYaw = pvShotYaw(); }
   if (!was){ PV.open = true; PV.t = 1; }
-  pvBox.hidden = false; pvSize();
+  pvBox.hidden = false; pvBox.classList.toggle('sharp', PV.sharp); pvSize();
   if (!was && !opt.instant && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     // come down from high over the table to the camera
     const a = aimNow(), y = PV.view === 'tv' ? PV.tvYaw : Math.atan2(a.dy, a.dx), p = -1.4;
@@ -12569,6 +12835,8 @@ function pvSync(){
   const ln = document.getElementById('pvLines'), names = {aim:'Lines: aim', full:'Lines: full', off:'Lines: off'};
   ln.textContent = names[PV.lines]; ln.setAttribute('aria-label', PV.lines === 'full' ? 'Lines on the table: full lines' : PV.lines === 'aim' ? 'Lines on the table: aim line' : 'Lines on the table: none');
   ln.hidden = document.getElementById('pvSuggest').hidden = !!PV.lockGuides;
+  const sh = document.getElementById('pvSharp'); sh.textContent = PV.sharp ? 'Sharp: on' : 'Sharp: off'; sh.setAttribute('aria-pressed', String(PV.sharp));
+  const lb = document.getElementById('pvLabels'); lb.textContent = PV.labels ? 'Labels: on' : 'Labels: off'; lb.setAttribute('aria-pressed', String(PV.labels)); lb.hidden = PV.view !== 'eye' || !!PV.live || !PV.sharp;
   document.getElementById('pvHint').hidden = PV.hinted;
   const cap = document.getElementById('pvCap'); cap.innerHTML = PV.cap; cap.hidden = !PV.cap;
   document.querySelectorAll('#pvCtl [data-step]').forEach(b => b.setAttribute('aria-pressed', String(!PV.away && !PV.potLine && PV.view === 'eye' && +b.dataset.step === PV.step)));
@@ -12590,6 +12858,25 @@ function pvSync(){
   pvBox.setAttribute('aria-label', tv ? 'The table in 3D from the television camera' : 'Down on the cue, behind the white');
 }
 // lines: the aim line and ghost ball, then everything (paths, tangent, where the balls stop), then none
+function pvApplySharp(){
+  pvBox.classList.toggle('sharp', PV.sharp);
+  const S = PVGL;
+  if (pvGLOn()){
+    S.r.toneMappingExposure = PV.sharp ? 1.1 : 1.0;
+    if (S.hemi) S.hemi.intensity = PV.sharp ? 0.22 : 0.4;
+    if (S.arenaHemi) S.arenaHemi.intensity = PV.sharp ? 0.16 : 0.28;
+    (S.spots || []).forEach(s => { s.intensity = PV.sharp ? 0.88 : 0.62; s.angle = PV.sharp ? 0.92 : 1.0; });
+    (S.dirs || []).forEach(d => d.intensity = PV.sharp ? 0.13 : 0.22);
+    if (S.sun) S.sun.intensity = PV.sharp ? 0.48 : 0.35;
+    if (S.fog){ S.fog.near = PV.sharp ? 4.2 : 5; S.fog.far = PV.sharp ? 13 : 17; }
+    if (S.bedMat){ S.bedMat.bumpScale = PV.sharp ? 0.0035 : 0; S.bedMat.roughness = PV.sharp ? 0.86 : 0.95; }
+    if (S.cushMat){ S.cushMat.bumpScale = PV.sharp ? 0.0025 : 0; S.cushMat.roughness = PV.sharp ? 0.86 : 0.95; }
+    Object.entries(S.ballMats || {}).forEach(([k, m]) => { m.roughness = PV.sharp ? 0.12 : 0.18; m.clearcoatRoughness = PV.sharp ? 0.02 : 0.04; m.envMapIntensity = PV.sharp ? (k === 'cue' ? 1.55 : 1.25) : (k === 'cue' ? 1.3 : 0.9); });
+    S.r.shadowMap.needsUpdate = true;
+    pvGLSize(pvW, pvH);
+  }
+  pvSync(); pvSchedule();
+}
 function pvCycleLines(){ PV.lines = PV.lines === 'aim' ? 'full' : PV.lines === 'full' ? 'off' : 'aim'; PV.guides = PV.lines !== 'off'; pvSync(); pvSchedule(); }
 function pvSetZoom(z){ PV.zoom = Math.max(PV_ZOOM[0], Math.min(PV_ZOOM[1], z)); if (PV.zoom < 1.02) PV.zoom = 1; pvSync(); pvSchedule(); }
 // can you aim from here at the moment? The same rules as tapping a ball on the flat table
@@ -12912,9 +13199,10 @@ function pvGLScene(all){
   for (const b of all){
     let m = S.balls.get(b.id);
     if (!m){
-      m = new THREE.Mesh(S.ballGeo, S.ballMat(kindOf(b.id))); const sh = new THREE.Mesh(S.shGeo, S.shMat);
+      m = new THREE.Mesh(S.ballGeo, S.ballMat(kindOf(b.id))); m.castShadow = true; const sh = new THREE.Mesh(S.shGeo, S.shMat);
       sh.renderOrder = 1; m.userData.sh = sh; S.scene.add(m, sh); S.balls.set(b.id, m);
     }
+    if (PV.sharp && (Math.abs(m.position.x - b.x) > 1e-5 || Math.abs(m.position.y - b.y) > 1e-5 || Math.abs(m.position.z - b.z) > 1e-5)) S.r.shadowMap.needsUpdate = true;
     m.visible = true; m.position.set(b.x, b.y, b.z);
     const sh = m.userData.sh; sh.visible = b.z > R*0.6; sh.position.set(b.x + 0.004, b.y, 0.0007);
   }
@@ -12925,7 +13213,7 @@ function pvGLScene(all){
     const v = [aim.dx*ce, aim.dy*ce, -se], rt = [aim.dy, -aim.dx, 0], up = [aim.dx*se, aim.dy*se, ce];
     const a = state.a || 0, bb = state.b || 0, k = Math.sqrt(Math.max(0, 1 - a*a - bb*bb));
     const hit = [cue.x + R*(-v[0]*k + rt[0]*a + up[0]*bb), cue.y + R*(-v[1]*k + rt[1]*a + up[1]*bb), R + R*(-v[2]*k + up[2]*bb)];
-    S.cue.position.set(hit[0] - v[0]*0.022, hit[1] - v[1]*0.022, hit[2] - v[2]*0.022);
+    const gp = 0.022 + pvFeather(); S.cue.position.set(hit[0] - v[0]*gp, hit[1] - v[1]*gp, hit[2] - v[2]*gp);
     S.cue.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-v[0], -v[1], -v[2]));
   }
   pvBoard();
@@ -13063,7 +13351,7 @@ function pvArena(T, add, col){
     m.position.set(x, cy, z); m.rotation.order = 'ZXY'; m.rotation.z = face; m.rotation.x = Math.PI/2;
   }
   // a little light on the crowd, as the arena's house lights give
-  PVGL.scene.add(new T.HemisphereLight(0xffe2c0, 0x1a1210, 0.28));
+  PVGL.arenaHemi = new T.HemisphereLight(0xffe2c0, 0x1a1210, PV.sharp ? 0.16 : 0.28); PVGL.scene.add(PVGL.arenaHemi);
 }
 // the balls (a lacquered finish), their soft shadows on the cloth, and the cue
 function pvGLExtras(T, add, col){
@@ -13071,18 +13359,30 @@ function pvGLExtras(T, add, col){
   S.balls = new Map(); S.ballGeo = new T.SphereGeometry(R, 32, 24);
   // what the balls reflect: the lamps over the table and the dark arena round it
   const envS = new T.Scene(); envS.background = new T.Color(0x050608);
-  const lamp = new T.MeshBasicMaterial({color:0xfff2dc});
-  for (const fx of [-1.2, 0, 1.2]){ const m = new T.Mesh(new T.BoxGeometry(0.9, 0.5, 0.05), lamp); m.position.set(fx, 0, 1.6); envS.add(m); }
+  const lamp = new T.MeshBasicMaterial({color:0xfff2dc}); lamp.color.setRGB(2.4, 2.2, 1.9);
+  for (const fx of [-1.2, 0, 1.2]){ const m = new T.Mesh(new T.BoxGeometry(0.62, 0.26, 0.05), lamp); m.position.set(fx, 0, 1.6); envS.add(m); }
   const cloth = new T.Mesh(new T.PlaneGeometry(4, 2.2), new T.MeshBasicMaterial({color:0x1d6e25})); cloth.position.z = -0.4; envS.add(cloth);
   const pm = new T.PMREMGenerator(S.r), env = pm.fromScene(envS, 0.02).texture; pm.dispose();
-  S.ballMat = k => mats[k] || (mats[k] = new T.MeshPhysicalMaterial({color:col(INFO[k].color), roughness:0.18, metalness:0, clearcoat:1, clearcoatRoughness:0.04, envMap:env, envMapIntensity:k === 'cue' ? 1.3 : 0.9}));
+  S.ballMats = mats;
+  S.ballMat = k => mats[k] || (mats[k] = new T.MeshPhysicalMaterial({color:col(INFO[k].color), roughness:PV.sharp ? 0.12 : 0.18, metalness:0, clearcoat:1, clearcoatRoughness:PV.sharp ? 0.02 : 0.04, envMap:env, envMapIntensity:PV.sharp ? (k === 'cue' ? 1.55 : 1.25) : (k === 'cue' ? 1.3 : 0.9)}));
   const shc = document.createElement('canvas'); shc.width = shc.height = 64;
   { const c = shc.getContext('2d'), g = c.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,0.6)'); g.addColorStop(0.6, 'rgba(0,0,0,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }
-  S.shGeo = new T.CircleGeometry(R*1.25, 24); S.shMat = new T.MeshBasicMaterial({map:new T.CanvasTexture(shc), transparent:true, depthWrite:false});
+  S.shGeo = new T.CircleGeometry(R*1.18, 24); S.shMat = new T.MeshBasicMaterial({map:new T.CanvasTexture(shc), transparent:true, depthWrite:false});
   const cue = new T.Group(), rad = d => 0.0048 + (0.0145 - 0.0048)*Math.min(1, d/1.45);
-  for (const [d0, d1, c, rough] of [[0, 0.011, 0x3d6fb0, 0.8], [0.011, 0.03, 0xf4efe2, 0.35], [0.03, 1.0, 0xe2c08c, 0.45], [1.0, 1.42, 0x3a2414, 0.3], [1.42, 1.45, 0x111111, 0.5]]){
+  // ash shaft with grain along its length; dark butt with wrap bands
+  const shaftTex = pvTex(128, 512, (c, w, h) => {
+    c.fillStyle = '#e2c08c'; c.fillRect(0, 0, w, h);
+    for (let k = 0; k < 90; k++){ const x = pvRnd()*w; c.strokeStyle = pvRnd() < 0.5 ? 'rgba(150,110,60,0.35)' : 'rgba(255,240,205,0.30)'; c.lineWidth = 0.6 + pvRnd()*1.6;
+      c.beginPath(); c.moveTo(x, 0); for (let q = 1; q <= 8; q++) c.lineTo(x + Math.sin(q*1.3 + k)*2, h*q/8); c.stroke(); }
+  });
+  const buttTex = pvTex(128, 256, (c, w, h) => {
+    c.fillStyle = '#2c1a0c'; c.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 32){ c.fillStyle = (y/32) % 2 ? '#452a16' : '#1d1006'; c.fillRect(0, y, w, 16); }
+    for (let k = 0; k < 50; k++){ const x = pvRnd()*w; c.strokeStyle = 'rgba(190,140,90,0.18)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + (pvRnd() - 0.5)*4, h); c.stroke(); }
+  });
+  for (const [d0, d1, c, rough, tex] of [[0, 0.011, 0x3d6fb0, 0.8], [0.011, 0.03, 0xf4efe2, 0.35], [0.03, 1.0, 0xffffff, 0.42, shaftTex], [1.0, 1.42, 0xffffff, 0.3, buttTex], [1.42, 1.45, 0x111111, 0.5]]){
     const g = new T.CylinderGeometry(rad(d1), rad(d0), d1 - d0, 24); g.translate(0, (d0 + d1)/2, 0);
-    cue.add(new T.Mesh(g, new T.MeshStandardMaterial({color:col(c), roughness:rough})));
+    cue.add(new T.Mesh(g, new T.MeshStandardMaterial({color:col(c), map:tex || null, roughness:rough})));
   }
   cue.visible = false; S.cue = cue; S.scene.add(cue);
 }
@@ -13092,6 +13392,8 @@ document.querySelectorAll('#viewTog [data-vt]').forEach(b => b.onclick = () => {
 document.getElementById('pvMode').onclick = () => pvSetMode(PV.view === 'tv' || PV.potLine ? 'eye' : 'tv');
 document.getElementById('pvPot').onclick = pvPotLine;
 document.getElementById('pvLines').onclick = pvCycleLines;
+document.getElementById('pvSharp').onclick = () => { PV.sharp = !PV.sharp; pvApplySharp(); };
+document.getElementById('pvLabels').onclick = () => { PV.labels = !PV.labels; pvSync(); pvSchedule(); };
 document.getElementById('pvSuggest').onclick = pvSuggest;
 document.querySelectorAll('#pvCtl [data-step]').forEach(b => b.onclick = () => { if (PV.view === 'tv' || PV.potLine) pvSetMode('eye'); if (PV.away) pvSetAway(null); PV.step = +b.dataset.step; if (PV.step === 0){ PV.zoom = 1; PV.headGoal = 0.17; pvOrbReset(); } pvSync(); pvSchedule(); });
 document.getElementById('pvStand').onclick = () => { pvPotOff(true); const hg = PV.headGoal ?? PV.head; PV.headGoal = hg > 0.9 ? 0.17 : hg > 0.4 ? PV_HEAD[1] : PV_STAND; pvSync(); pvSchedule(); };
