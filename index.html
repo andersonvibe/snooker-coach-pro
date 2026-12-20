@@ -10375,11 +10375,12 @@ const MICRO_LESSONS = [
       cue:[2.35, 0.778], red:[2.95, 1.478], pocket:CP.LT, shot:{a:-0.40, b:-0.25, pace:2.75}},
    ]},
   {id:'nextBall', name:'Play for the next ball',
-   blurb:'Break-building in four shots: every red is potted for the ball after it. Follow through for the black, screw back for the pink, side off the cushion for the next red, then stun and hold.',
-   concept:'Amateurs pot the ball in front of them; break-builders pot it <b>for the next one</b>. Before every shot, decide where the white has to finish — the gold <b>position zone</b> — and choose the strike that sends it there: <b>follow</b> through, <b>screw</b> back, <b>side</b> off the cushion to come round, or <b>stun</b> and hold. The next ball is on the table every time: leave it alone and finish on it. One point for the pot, one for the position.',
+   blurb:'Break-building in four shots: every red is potted for the ball after it. Follow through for the black, screw back for the pink, side off the cushion for the next red, then stun and hold — then a four-shot quiz finale: watch the white finish and call the strike, A, B or C.',
+   shotsLabel:'4 shots + 4 quiz shots',
+   concept:'Amateurs pot the ball in front of them; break-builders pot it <b>for the next one</b>. Before every shot, decide where the white has to finish — the gold <b>position zone</b> — and choose the strike that sends it there: <b>follow</b> through, <b>screw</b> back, <b>side</b> off the cushion to come round, or <b>stun</b> and hold. The next ball is on the table every time: leave it alone and finish on it. One point for the pot, one for the position. Then the <b>quiz finale</b>: four shots played for you with the strike hidden — watch where the white finishes and call it, <b>A, B or C</b>, a point for each right call. Twelve points in all.',
    zoneWord:'position zone', endWord:'position',
-   verdicts:['Full marks. Four reds, four next balls left on — that is break-building.',
-             'Nearly there. The pots are the easy half; calling the white’s finish before the shot is the skill.',
+   verdicts:['Full marks. Four reds, four next balls left on, and every strike called — that is break-building.',
+             'Nearly there. The pots are the easy half; calling the white’s finish before the shot — and reading the strike from the finish — is the skill.',
              'That’s the lesson: decide where the white finishes before you get down, then pick the strike that sends it there. Play it again and call each finish out loud.'],
    vars:[
      {name:'Follow through for the black', kind:'follow', strikeLabel:'FOLLOW', nextName:'black',
@@ -10400,6 +10401,31 @@ const MICRO_LESSONS = [
       tip:'Same black to finish on, opposite problem: follow runs the white to the cushion and screw pulls it away. Strike just below centre — <b>stun</b> — firmly, and the white slides along the tangent and holds in the zone, short of the black with the angle on.',
       inZoneMsg:'<b>Potted, and the white held in the zone short of the black.</b> Position kept, not chased.',
       cue:[2.45, 1.05], red:[3.00, 0.55], pocket:CP.RT, shot:{a:0, b:-0.20, pace:2.4}, zone:{x:3.00, y:0.58, r:0.16}},
+     // quiz finale: the strike is hidden, the white's finish is the evidence. Each demo
+     // pots and finishes in the gold zone; the two wrong strikes, same aim and pace,
+     // finish plainly elsewhere (checked in scp-harness/quiz/quiz-verify.js).
+     {name:'Quiz 1 — which strike was that?', kind:'follow', strikeLabel:'FOLLOW', quiz:true, correct:1,
+      tip:'<b>Quiz finale, shot 1 of 4.</b> The strike is hidden. Watch where the white finishes, then call it: <b>A, B or C</b>?',
+      why:'the white <b>ran through the red, off the top cushion and back down</b> — only top spin drives it through like that. Screw would have pulled it back off the red, stun would have left it up by the cushion',
+      options:[{label:'Screw', a:0, b:-0.45}, {label:'Follow', a:0, b:0.38}, {label:'Stun', a:0, b:-0.20}],
+      cue:[2.45, 0.78], red:[3.05, 0.48], pocket:CP.RT, shot:{a:0, b:0.38, pace:2.4}, zone:{x:2.71, y:0.67, r:0.18}},
+     {name:'Quiz 2 — which strike was that?', kind:'stop', strikeLabel:'STUN', quiz:true, correct:0,
+      tip:'<b>Quiz shot 2 of 4.</b> Strike hidden again — watch the white, then call <b>A, B or C</b>.',
+      why:'the white <b>died on the tangent, right where it met the red</b> — that is stun. Follow would have driven it on to the cushions, screw would have dragged it back down the table',
+      options:[{label:'Stun', a:0, b:-0.20}, {label:'Follow', a:0, b:0.38}, {label:'Screw', a:0, b:-0.45}],
+      cue:[2.45, 0.73], red:[3.00, 1.23], pocket:CP.LT, shot:{a:0, b:-0.20, pace:2.4}, zone:{x:3.00, y:1.21, r:0.18}},
+     {name:'Quiz 3 — which strike was that?', kind:'draw', strikeLabel:'SCREW', quiz:true, correct:2,
+      tip:'<b>Quiz shot 3 of 4.</b> Watch the white finish, then call the strike: <b>A, B or C</b>?',
+      why:'the white <b>pulled straight back off the red, back beside the pink</b> — screw, struck low. Follow would have run it through to the cushion, stun would have left it up by the red',
+      options:[{label:'Follow', a:0, b:0.38}, {label:'Stun', a:0, b:-0.20}, {label:'Screw', a:0, b:-0.45}],
+      cue:[2.55, 0.83], red:[3.05, 0.43], pocket:CP.RT, shot:{a:0, b:-0.45, pace:2.4}, zone:{x:2.57, y:0.86, r:0.18},
+      extra:[['pink', SPOTS.pink[0], SPOTS.pink[1]]]},
+     {name:'Quiz 4 — which strike was that?', kind:'side', strikeLabel:'FOLLOW + LEFT', quiz:true, correct:0,
+      tip:'<b>Quiz shot 4 of 4.</b> This one is about the cushion: watch which way the white comes off it, then call <b>A, B or C</b>.',
+      why:'the white followed through and the <b>left-hand side threw it wide off the cushion</b>, round onto the next red. Plain follow stays on the narrow line, and right-hand side checks it back the other way',
+      options:[{label:'Follow + left', a:-0.38, b:0.32}, {label:'Plain follow', a:0, b:0.32}, {label:'Follow + right', a:0.38, b:0.32}],
+      cue:[2.20, 0.48], red:[2.90, 0.83], pocket:CP.LT, shot:{a:-0.38, b:0.32, pace:2.1}, zone:{x:2.49, y:0.96, r:0.18},
+      extra:[['red2', 2.90, 1.28]]},
    ]},
   {id:'frozenPot', name:'The impossible frozen pot',
    blurb:'A red frozen to the blue near the cushion, and the direct cut is dead: the blue kicks it down the kiss line, past the pocket. Aim fuller than feels right, with a touch of draw, and the frozen contact throws it in.',
@@ -10795,15 +10821,16 @@ function drawMicroSquirt(){
   ctx.restore();
 }
 
+const microMax = l => l.vars.reduce((s, v) => s + (v.quiz ? 1 : 2), 0);
 function microBest(id){ try { return +(localStorage.getItem('cbt-micro-' + id) || 0); } catch (e) { return 0; } }
 function openMicroPanel(){
   const box = document.getElementById('microList');
   box.innerHTML = '<div class="cgrid">' + MICRO_LESSONS.map((l, i) => {
     const best = microBest(l.id);
     return `<article class="ccard">
-      <div class="chead"><span class="cnum">${i + 1}</span><b>${l.name}</b>${best === l.vars.length*2 ? '<span class="tkdone">✓</span>' : ''}</div>
+      <div class="chead"><span class="cnum">${i + 1}</span><b>${l.name}</b>${best === microMax(l) ? '<span class="tkdone">✓</span>' : ''}</div>
       <p>${l.blurb}</p>
-      <p class="rmeta">${l.vars.length} shots · about a minute${best ? ` · your best ${best} of ${l.vars.length*2}` : ''}</p>
+      <p class="rmeta">${l.shotsLabel || l.vars.length + ' shots'} · about a minute${best ? ` · your best ${best} of ${microMax(l)}` : ''}</p>
       <button class="primary cgo" data-id="${l.id}">${best ? 'Play it again' : 'Start'}</button>
     </article>`;
   }).join('') + '</div>';
@@ -10848,7 +10875,8 @@ function microLoadVar(i){
     : wcResolve({pot:'red1', pocket:v.pocket, a:v.shot.a, b:v.shot.b, pace:v.shot.pace});
   m.demo = r; m.demoSim = null;
   if (r){
-    state.a = r.a; state.b = r.b; state.pace = r.pace; paceEl.value = r.pace; setElev(4);
+    // quiz shots keep the strike hidden until the cue strikes: pad centred, demo exact
+    state.a = v.quiz ? 0 : r.a; state.b = v.quiz ? 0 : r.b; state.pace = r.pace; paceEl.value = r.pace; setElev(4);
     setAimTheta(r.theta);
     m.demoSim = simulate({theta:r.theta, pace:r.pace, a:r.a, b:r.b, elev:4, lite:true});
   }
@@ -10875,11 +10903,20 @@ function microStrikeSVG(v){
     <path d="M${gx.toFixed(1)} 3 V45" stroke="rgba(120,120,120,.9)" stroke-dasharray="3 3"/>
   </svg><b>Aim: ${microAimText()}</b></span>`;
 }
+function microQuizSVG(v){
+  return v.options.map((o, i) => `<span class="microfig"><svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true">
+    <defs><radialGradient id="microBall${i}" cx="38%" cy="34%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#efeadb"/><stop offset="100%" stop-color="#c9c1a8"/></radialGradient></defs>
+    <circle cx="24" cy="24" r="21" fill="url(#microBall${i})" stroke="rgba(40,40,40,.25)"/>
+    <path d="M3 24 H45 M24 3 V45" stroke="rgba(40,40,40,.25)"/>
+    <circle cx="24" cy="24" r="10.5" fill="none" stroke="rgba(160,40,40,.5)" stroke-dasharray="3 3"/>
+    <circle cx="${(24 + o.a*21).toFixed(1)}" cy="${(24 - o.b*21).toFixed(1)}" r="4.5" fill="#2a68a8" stroke="#fff" stroke-width="1.6"/>
+  </svg><b>${'ABC'[i]} · ${o.label}</b></span>`).join('');
+}
 function microWatch(){
   const m = state.micro; if (!m || state.mode === 'playing') return;
   m.call = null;
   microLoadVar(m.i);
-  m.phase = 'demo'; setGuide('full');
+  m.phase = 'demo'; setGuide(microVar().quiz ? 'off' : 'full');
   m.msg = '<b>Watch:</b> ' + microVar().tip;
   // down on the cue, first-person like the coaching reels: the 3D view opens behind the white,
   // cue in frame, and holds there while the strike and aim figures are read. The shot plays
@@ -10953,7 +10990,21 @@ function microTry(){
   microRender(); update();
 }
 function microCallPick(i){
-  const m = state.micro; if (!m || m.phase !== 'call' || state.mode === 'playing') return;
+  const m = state.micro; if (!m || state.mode === 'playing') return;
+  if (m.phase === 'quiz'){
+    const v = microVar();
+    m.call = i;
+    const right = i === v.correct;
+    m.scores[m.i] = right ? 1 : 0;
+    if (right) applause();
+    m.msg = right
+      ? `<b>${'ABC'[i]} — called it.</b> ${v.why.charAt(0).toUpperCase() + v.why.slice(1)}. <b>1 of 1</b> on this one.`
+      : `<b>Not ${'ABC'[i]} — it was ${'ABC'[v.correct]}, ${v.options[v.correct].label.toLowerCase()}:</b> ${v.why}. <b>0 of 1</b> on this one.`;
+    m.phase = 'result'; setGuide('off');
+    microRender(); requestAnimationFrame(draw);
+    return;
+  }
+  if (m.phase !== 'call') return;
   m.call = i;
   microTry();
 }
@@ -11067,6 +11118,16 @@ function microFinish(){
   clearTimeout(m.revealT);
   state.mode = 'after';
   if (m.phase === 'demo'){
+    if (microVar().quiz){
+      // leave the balls where they finished: the finish is the evidence for the call
+      m.call = null;
+      if (m.pvOpened && PV.open) closePV();
+      m.pvOpened = false;
+      m.phase = 'quiz'; setGuide('off');
+      m.msg = '<b>Which strike was that — A, B or C?</b> One point for the right call.';
+      microRender(); requestAnimationFrame(draw);
+      return;
+    }
     if (microLesson().squirt){
       m.call = null;
       microLoadVar(m.i);
@@ -11118,7 +11179,7 @@ function microNext(){
   const m = state.micro, l = microLesson(); if (!m || state.mode === 'playing') return;
   if (m.i < l.vars.length - 1){
     microLoadVar(m.i + 1);
-    m.phase = 'watch'; setGuide('full');
+    m.phase = 'watch'; setGuide(microVar().quiz ? 'off' : 'full');
     m.msg = microVar().tip;
     microRender(); update();
   } else {
@@ -11133,10 +11194,11 @@ function microNext(){
 function microEndHTML(){
   const m = state.micro, l = microLesson();
   const total = m.scores.reduce((s, x) => s + (x || 0), 0);
-  const max = l.vars.length*2;
+  const max = microMax(l);
   const rows = l.vars.map((v, i) => {
     const s = m.scores[i] || 0;
     const zw = l.endWord || (l.zones ? 'finish' : (l.zone && l.zone.ring ? 'ring' : 'circle'));
+    if (v.quiz) return `<li><b>${v.name}</b> ${s === 1 ? 'called it ✓' : `wrong call ✗ — it was ${'ABC'[v.correct]}, ${v.options[v.correct].label.toLowerCase()}`}</li>`;
     if (l.call) return `<li><b>${v.name}:</b> ${s === 2 ? 'called it and landed it ✓✓' : s === 1 ? 'one of the two ✓' : 'no score ✗'}</li>`;
     if (l.spin || l.squirt) return `<li><b>${v.name}:</b> ${s === 2 ? 'called it and potted it ✓✓' : s === 1 ? 'one of the two ✓' : 'no score ✗'}</li>`;
     return `<li><b>${v.name}:</b> ${s === 2 ? `pot and ${zw} ✓✓` : s === 1 ? `pot, no ${zw} ✓` : 'no score ✗'}</li>`;
@@ -11161,30 +11223,31 @@ function microRender(){
   bar.hidden = !m; if (!m) return;
   const l = microLesson(), v = microVar(), $w = id => document.getElementById(id), ph = m.phase;
   $w('microName').textContent = l.name;
-  $w('microProg').textContent = ph === 'concept' ? '60-second lesson' : ph === 'end' ? 'Lesson over' : `Shot ${m.i + 1} of ${l.vars.length} · ${v.name}`;
+  $w('microProg').textContent = ph === 'concept' ? '60-second lesson' : ph === 'end' ? 'Lesson over' : v.quiz ? `${v.name.split(' — ')[0]} of 4 · which strike was that?` : `Shot ${m.i + 1} of ${l.vars.filter(x => !x.quiz).length} · ${v.name}`;
   $w('microTeach').innerHTML = ph === 'concept' ? l.concept
     : ph === 'end' ? microEndHTML()
     : ((l.spin || l.squirt) && (ph === 'call' || ph === 'try') && v.callTip) ? v.callTip
     : (l.aim && m.aimMethod === 'twodot' && v.tipTwo && ph !== 'try') ? v.tipTwo
     : v.tip;
   const fig = $w('microFig');
-  if (ph === 'watch' || ph === 'demo' || (ph === 'call' && !l.spin)){ fig.innerHTML = microStrikeSVG(v); fig.hidden = false; }
+  if (v.quiz && (ph === 'quiz' || ph === 'result')){ fig.innerHTML = microQuizSVG(v); fig.hidden = false; }
+  else if (!v.quiz && (ph === 'watch' || ph === 'demo' || (ph === 'call' && !l.spin))){ fig.innerHTML = microStrikeSVG(v); fig.hidden = false; }
   else { fig.innerHTML = ''; fig.hidden = true; }
   $w('microMsg').innerHTML = m.msg || '';
   $w('microStart').hidden = ph !== 'concept';
   $w('microWatchBtn').hidden = ph !== 'watch';
-  $w('microAgain').hidden = !(ph === 'try' || ph === 'result' || ph === 'call');
-  $w('microCall').hidden = ph !== 'call';
-  $w('microCallA').textContent = l.squirt ? 'Aim left' : l.spin ? 'Left side' : 'White goes A';
-  $w('microCallB').textContent = l.squirt ? 'Aim straight' : l.spin ? 'No side' : 'White goes B';
-  $w('microCallC').textContent = l.squirt ? 'Aim right' : l.spin ? 'Right side' : 'White goes C';
+  $w('microAgain').hidden = !((ph === 'try' || ph === 'call' || ph === 'quiz') || (ph === 'result' && !v.quiz));
+  $w('microCall').hidden = ph !== 'call' && ph !== 'quiz';
+  $w('microCallA').textContent = v.quiz ? `A · ${v.options[0].label}` : l.squirt ? 'Aim left' : l.spin ? 'Left side' : 'White goes A';
+  $w('microCallB').textContent = v.quiz ? `B · ${v.options[1].label}` : l.squirt ? 'Aim straight' : l.spin ? 'No side' : 'White goes B';
+  $w('microCallC').textContent = v.quiz ? `C · ${v.options[2].label}` : l.squirt ? 'Aim right' : l.spin ? 'Right side' : 'White goes C';
   $w('microAgain').textContent = ph === 'result' ? 'Try that one again' : 'Watch again';
   const am = $w('microAimMethod');
   am.hidden = !(l.aim && ph !== 'end');
   am.textContent = m.aimMethod === 'twodot' ? 'Aim: Two-dot' : 'Aim: Ghost ball';
   am.setAttribute('aria-pressed', m.aimMethod === 'twodot' ? 'true' : 'false');
   $w('microNextBtn').hidden = ph !== 'result';
-  $w('microNextBtn').textContent = m.i < l.vars.length - 1 ? 'Next shot ›' : 'See your score ›';
+  $w('microNextBtn').textContent = m.i < l.vars.length - 1 ? (l.vars[m.i + 1].quiz && !v.quiz ? 'Quiz finale ›' : v.quiz ? 'Next quiz shot ›' : 'Next shot ›') : 'See your score ›';
   $w('microReplay').hidden = ph !== 'end';
   document.getElementById('play').disabled = ph !== 'try';
 }
