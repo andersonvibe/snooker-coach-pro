@@ -1388,7 +1388,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <button class="mhowto" data-htp><span class="mhticon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8" fill="none" stroke="#f2d488" stroke-width="2" opacity=".85"/><rect x="13" y="8" width="6" height="21" rx="3" fill="#fffaf0"/><circle cx="16" cy="11" r="2" fill="#c4161c"/></svg></span><span><b>How to play</b><span>Start with the buttons: a two-minute tour in a real frame, step by step.</span></span></button>
       <button class="mtile mrow mpic" data-go="learn"><span class="mbanner mph-learn" aria-hidden="true"></span><b>New to snooker? Start here</b><span>The rules played out on the table, tactics, the history and the greats.</span></button>
       <button class="mtile mrow mpic bl" data-go="courses"><span class="mbanner mph-routines" aria-hidden="true"></span><b>Coaching courses</b><span>Fifteen courses, step by step: aiming, potting, pace, where the white goes, side and cushions, then break-building, the black and the pack, safety, snookers, plants, the pack and doubles. Watch, predict, then try it.</span></button>
-      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, a few shots: watch it played, then play it yourself and finish the white in the target. Parallel-ball position play, stop it in the ring, same pot five finishes, same bank four rebounds, play for the next ball, the impossible frozen pot, find the contact point, call the white, and call the spin.</span></button>
+      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, a few shots: watch it played, then play it yourself and finish the white in the target. Parallel-ball position play, stop it in the ring, same pot five finishes, same bank four rebounds, play for the next ball, the impossible frozen pot, find the contact point, call the white, call the spin, aim off for side, and find the double with an X.</span></button>
       <div class="mcard mprac"><span class="mbanner mph-practice" aria-hidden="true"></span><b>Practise</b><span>Set up any shot on a free table and see where every ball goes, or work through scored routines: line-ups, long pots and drills.</span>
         <div class="mpbtns"><button class="mtile mpb" data-go="practice">Free table</button><button class="mtile mpb" data-go="routines">Scored routines</button></div></div>
     </section>
@@ -4810,7 +4810,7 @@ function paceText(){
 function cap(t){ return t[0].toUpperCase()+t.slice(1); }
 function results(){
   if (state.trick){ document.getElementById('resultList').innerHTML = '<li>Trick shots: no hints. Judge it yourself.</li>'; return; }
-  if (state.micro && state.micro.phase === 'try'){ const ml = microLesson(); if (ml && ml.call){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called zone ${'ABC'[state.micro.call]}. Pot the red with the strike as set and land the white there.</li>`; return; } if (ml && ml.squirt){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called aim ${['left', 'straight', 'right'][state.micro.call]}. The side and pace are set; pot the red.</li>`; return; } if (ml && ml.spin){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called ${['left side', 'no side', 'right side'][state.micro.call]}. The side and pace are set; aim a hair toward the side used, for the squirt, and pot the red.</li>`; return; } if (ml && ml.aim){ document.getElementById('resultList').innerHTML = state.micro.aimMethod === 'twodot' ? '<li>Your shot: pot the red dead down the pocket line. Two dots, connect them, slide the line to the white’s centre — same aim as the ghost ball.</li>' : '<li>Your shot: pot the red dead down the pocket line. Pocket line, contact point, ghost ball — aim the white’s centre at the ghost.</li>'; return; } const zw = microZoneWord(); document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
+  if (state.micro && state.micro.phase === 'try'){ const ml = microLesson(); if (ml && ml.call){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called zone ${'ABC'[state.micro.call]}. Pot the red with the strike as set and land the white there.</li>`; return; } if (ml && ml.squirt){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called aim ${['left', 'straight', 'right'][state.micro.call]}. The side and pace are set; pot the red.</li>`; return; } if (ml && ml.spin){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called ${['left side', 'no side', 'right side'][state.micro.call]}. The side and pace are set; aim a hair toward the side used, for the squirt, and pot the red.</li>`; return; } if (ml && ml.xbank){ document.getElementById('resultList').innerHTML = '<li>Your shot: double the red off the far cushion into the middle pocket. Straight across, two lines, X, drop to the cushion — send the red at that spot, plain ball, hard pace; softer bends long.</li>'; return; } if (ml && ml.aim){ document.getElementById('resultList').innerHTML = state.micro.aimMethod === 'twodot' ? '<li>Your shot: pot the red dead down the pocket line. Two dots, connect them, slide the line to the white’s centre — same aim as the ghost ball.</li>' : '<li>Your shot: pot the red dead down the pocket line. Pocket line, contact point, ghost ball — aim the white’s centre at the ghost.</li>'; return; } const zw = microZoneWord(); document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
   if (state.match && !pathsOn()){ document.getElementById('resultList').innerHTML = '<li>In a frame, where the balls will go is hidden: you judge it, as on a real table. Set the guide to Full paths to see it.</li>'; return; }
   const {bs, info} = state.sim; const out = [];
   const tname = state.target ? INFO[kindOf(state.target)].name : null;
@@ -10592,6 +10592,35 @@ const MICRO_LESSONS = [
       callTip:'The first pot again, right-hand side — but <b>soft</b>. Aim <b>left, straight or right</b>?',
       cue:[2.6441, 0.5566], red:[3.1622, 0.2493], pocket:CP.RT, shot:{a:0.35, b:0, pace:0.9}},
    ]},
+  {id:'xDouble', name:'Find the double with an X', xbank:true,
+   blurb:'No direct pot, so double the red off the far cushion into the middle pocket. Draw an X on the cloth to find the exact spot on the cushion to aim the red at — then pace decides long or short.',
+   concept:'A double is won or lost on the spot you aim the red at on the cushion. Find it by construction, standing up. <b>1.</b> From the red, go <b>straight across</b> to the cushion you are doubling off — that is your first spot. <b>2.</b> Picture two lines: one from that spot back to <b>your pocket</b>, one from the red to the <b>pocket directly across from yours</b>. <b>3.</b> Where they cross is the <b>X</b>. <b>4.</b> From the X, go <b>straight to the cushion</b>: that is your aim point. Send the red right at it, plain ball, no side. The X gives you the spot — but it knows nothing about pace. A <b>softer</b> red is rolling when it reaches the cushion and the rebound bends it <b>long</b>, past the pocket; played <b>hard</b>, it comes off truer and drops. Same aim, softer = long. One point for sending the red at the <b>aim point</b>, one for the pot. The construction lines fade shot by shot, and the double alternates sides.',
+   zoneWord:'aim point', endWord:'aim point',
+   verdicts:['Full marks. X drawn, aim point found, hard pace — doubles on demand, both sides.',
+             'Nearly there. Build the X standing up every time, then trust it and play the double hard: softer bends long.',
+             'That’s the lesson: straight across, two crossing lines, drop from the X to the cushion, and send the red at that spot — hard, because softer bends long. Play it again and say the four steps out loud.'],
+   vars:[
+     {name:'Draw the X', kind:'centre', strikeLabel:'CENTRE · HARD', lines:3,
+      tip:'Every line drawn. From the red <b>straight across</b> to the far cushion; spot back to <b>your middle pocket</b>; red to the <b>middle pocket across from it</b>; where they cross, the <b>X</b>; drop straight from the X to the cushion — <b>aim the red at that spot</b>, plain ball, hard pace.',
+      tryMsg:'<b>Your turn:</b> the aim starts with the red going straight at the middle pocket — no cushion, no double. Build the X, move the aim until the red is heading for the <b>aim point on the far cushion</b>, plain ball, and play it <b>hard</b>: softer bends long. Fine aim is in Shot controls.',
+      inZoneMsg:'<b>Doubled in, off the far cushion.</b> The X found the spot and the pace let it drop.',
+      cue:[2.6339, 0.6766], red:[2.45, 1.30], pocket:CP.RM, shot:{a:0, b:0, pace:3.2, theta:1.857652}, tryTheta:1.805134, tryPace:3.0},
+     {name:'Same X, other side', kind:'centre', strikeLabel:'CENTRE · HARD', lines:2,
+      tip:'The double mirrored. Same four moves: <b>straight across</b>, <b>two lines</b>, the <b>X</b>, <b>drop to the cushion</b>. In your turn the labels go — the lines stay.',
+      tryMsg:'<b>Your turn:</b> no labels. Straight across from the red, spot to your pocket, red to the pocket across, X where they cross, drop to the cushion. Aim the red at that spot, plain ball, hard pace.',
+      inZoneMsg:'<b>Doubled in from the other side.</b> Same X, mirrored — the construction does not care which side you start from.',
+      cue:[0.9363, 0.6765], red:[1.12, 1.30], pocket:CP.RM, shot:{a:0, b:0, pace:3.2, theta:1.284349}, tryTheta:1.336808, tryPace:3.0},
+     {name:'Same aim, softer — watch it go long', kind:'centre', strikeLabel:'CENTRE · SOFTER', lines:1, softDemo:true,
+      tip:'Same position as the first double, <b>same aim point</b> — but played <b>softer</b>. Watch the rebound: the red is rolling when it reaches the cushion, the cushion grips it, and it bends <b>long</b>, past the pocket. The X was right; the pace was wrong.',
+      tryMsg:'<b>Your turn:</b> just the X and the aim point left on the cloth. Same aim as the demo — now fix the pace. Plain ball, <b>hard</b>, and it drops instead of bending long.',
+      inZoneMsg:'<b>Doubled in.</b> Same aim as the soft demo, harder pace — that is the whole speed lesson.',
+      cue:[2.6339, 0.6766], red:[2.45, 1.30], pocket:CP.RM, shot:{a:0, b:0, pace:2.4, theta:1.857652}, tryTheta:1.805134, tryPace:3.0},
+     {name:'No construction lines', kind:'centre', strikeLabel:'CENTRE · HARD', lines:0,
+      tip:'The mirrored double again, and in your turn there are <b>no construction lines at all</b> — as on a real table. Straight across, two lines, X, drop to the cushion: build all four standing up, then send the red at the spot, hard.',
+      tryMsg:'<b>Your turn:</b> no lines drawn. Build the X in your mind standing up, find the aim point on the far cushion, plain ball, hard pace. Softer bends long.',
+      inZoneMsg:'<b>Doubled in, with no lines drawn.</b> That is the whole method — now it is yours.',
+      cue:[0.9363, 0.6765], red:[1.12, 1.30], pocket:CP.RM, shot:{a:0, b:0, pace:3.2, theta:1.284349}, tryTheta:1.336808, tryPace:3.0},
+   ]},
 ];
 const microLesson = () => state.micro && MICRO_LESSONS.find(l => l.id === state.micro.id);
 const microVar = () => { const m = state.micro, l = microLesson(); return l && l.vars[m.i]; };
@@ -10613,12 +10642,75 @@ function microTwoDotGeom(cue, o, px, py){
 // perpendicular touching it at the contact point, and the ghost ball behind. Full
 // while you watch; in your turn it fades shot by shot (v.lines: 3 full, 2 no
 // perpendicular or labels, 1 contact dot and faint ghost, 0 nothing).
+// the X-system double (Ray Martin's bank-shot construction, adapted to a snooker
+// double into the middle): straight across from the red to the banking cushion (S),
+// line S to the target pocket, line red to the pocket directly across, X where they
+// cross, drop straight from X to the cushion = the aim point. The aim point is exactly
+// the mirror-system point; what the geometry cannot know is pace — a rolling red
+// rebounds wide of the mirror angle and finishes long, a hard one drops.
+function microXBankGeom(red, pk){
+  const T = [pk.m[0], pk.m[1]], railY = T[1] < W/2 ? W : 0;
+  const A = [T[0], railY], S = [red[0], railY];
+  const d1 = [T[0] - S[0], T[1] - S[1]], d2 = [A[0] - red[0], A[1] - red[1]];
+  const den = d1[0]*d2[1] - d1[1]*d2[0];
+  const t = ((red[0] - S[0])*d2[1] - (red[1] - S[1])*d2[0])/den;
+  const X = [S[0] + t*d1[0], S[1] + t*d1[1]];
+  return {T, A, S, X, aim:[X[0], railY], railY};
+}
+// the X construction on the cloth. Full while you watch; in your turn it fades shot
+// by shot (v.lines: 3 full with labels, 2 lines without labels, 1 X and aim point
+// only, 0 nothing), like Find the contact point.
+function drawMicroXBank(){
+  const m = state.micro, v = microVar(); if (!m || !v) return;
+  const level = m.phase === 'try' ? (v.lines != null ? v.lines : 3) : 3;
+  if (level <= 0) return;
+  const o = state.setup.find(b => b.id === 'red1'), pk = pocketNamed(v.pocket); if (!o || !pk) return;
+  const g = microXBankGeom([o.x, o.y], pk);
+  ctx.save(); ctx.lineCap = 'round';
+  const label = (txt, x, y, col) => { ctx.font = `600 ${Math.max(11, s*0.04)}px Barlow, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText(txt, X(x, y) + 6, Y(x, y)); ctx.fillStyle = col; ctx.fillText(txt, X(x, y) + 6, Y(x, y)); };
+  if (level >= 2){
+    // 1. straight across from the red to the banking cushion
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
+    poly([[o.x, o.y], g.S]); ctx.stroke();
+    // 2a. first spot back to your pocket
+    ctx.strokeStyle = 'rgba(127,212,255,0.95)'; ctx.setLineDash([8, 6]);
+    poly([g.S, g.T]); ctx.stroke();
+    // 2b. red to the pocket directly across from yours
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    poly([[o.x, o.y], g.A]); ctx.stroke(); ctx.setLineDash([]);
+    // the double itself: red at the aim point
+    ctx.strokeStyle = 'rgba(255,214,77,0.55)'; ctx.lineWidth = 1.8; ctx.setLineDash([6, 5]);
+    poly([[o.x, o.y], g.aim]); ctx.stroke(); ctx.setLineDash([]);
+    if (level >= 3){
+      label('straight across', (o.x + g.S[0])/2, (o.y + g.S[1])/2, '#ffffff');
+      label('spot to your pocket', (g.S[0] + g.T[0])/2, (g.S[1] + g.T[1])/2, '#7fd4ff');
+      label('red to pocket across', (o.x + g.A[0])/2, (o.y + g.A[1])/2, '#ffffff');
+    }
+  }
+  // 4. drop straight from the X to the cushion
+  ctx.strokeStyle = level >= 2 ? 'rgba(255,214,77,0.95)' : 'rgba(255,214,77,0.6)'; ctx.lineWidth = 2;
+  poly([g.X, g.aim]); ctx.stroke();
+  // the X itself
+  const xr = 0.035;
+  ctx.strokeStyle = '#ffd64d'; ctx.lineWidth = 2.4;
+  poly([[g.X[0] - xr, g.X[1] - xr], [g.X[0] + xr, g.X[1] + xr]]); ctx.stroke();
+  poly([[g.X[0] - xr, g.X[1] + xr], [g.X[0] + xr, g.X[1] - xr]]); ctx.stroke();
+  // the aim point on the cushion
+  ctx.fillStyle = '#ffd64d'; ctx.beginPath(); ctx.arc(X(g.aim[0], g.aim[1]), Y(g.aim[0], g.aim[1]), Math.max(3.5, R*s*0.34), 0, Math.PI*2); ctx.fill();
+  ctx.lineWidth = 1.2; ctx.strokeStyle = '#06324a'; ctx.stroke();
+  if (level >= 3){
+    label('X', g.X[0], g.X[1], '#ffd64d');
+    label('aim the red here', g.aim[0], g.aim[1] - Math.sign(g.railY - W/2)*0.07, '#ffd64d');
+  }
+  ctx.restore();
+}
 function drawMicroAim(){
   const m = state.micro; if (!m) return;
   const l = microLesson(); if (!l) return;
   if (l.call){ drawMicroCall(); return; }
   if (l.spin){ drawMicroSpin(); return; }
   if (l.squirt){ drawMicroSquirt(); return; }
+  if (l.xbank){ drawMicroXBank(); return; }
   if (!l.aim) return;
   const v = microVar(); if (!v) return;
   const level = m.phase === 'try' ? (v.lines != null ? v.lines : 3) : 3;
@@ -11061,6 +11153,42 @@ function microJudge(sim){
     else msg = `<b>Zone ${'ABC'[v.correct]}, not ${'ABC'[m.call]}.</b> ${rule}. Look at the strike before you call: sliding or rolling decides it.`;
     return {pts, msg, potted, inZone};
   }
+  if (l.xbank){
+    const red = sim.bs.find(b => b.id === 'red1'), cue = sim.bs[0], blk = sim.bs.find(b => b.id === 'black');
+    const potted = red.pocket === v.pocket, inOff = !!cue.pocket;
+    const pk = pocketNamed(v.pocket), g = microXBankGeom(v.red, pk);
+    const want = Math.atan2(g.aim[1] - v.red[1], g.aim[0] - v.red[0]);
+    const dev = sim.info.objDir == null ? null : Math.abs(wrapA(sim.info.objDir - want))*180/Math.PI;
+    const onAim = dev != null && dev <= 1.2;
+    const pts = (onAim && !inOff ? 1 : 0) + (potted && !inOff && !(blk && blk.pocket) ? 1 : 0);
+    // long or short: where the red crosses the pocket's cushion line after the bank,
+    // measured along the table from the pocket, in the direction it was travelling
+    let offCm = null;
+    if (!potted && sim.frames){
+      const ri = sim.bs.findIndex(b => b.id === 'red1');
+      let banked = false;
+      for (let i = 0; i < sim.frames.length; i++){
+        const f = sim.frames[i][ri]; if (!f) continue;
+        if (Math.abs(f[1] - g.railY) < R + 0.01) banked = true;
+        else if (banked && Math.abs(f[1] - g.T[1]) <= 0.12){
+          offCm = Math.round((g.aim[0] > g.T[0] ? g.T[0] - f[0] : f[0] - g.T[0])*100);
+          break;
+        }
+      }
+    }
+    const ls = offCm == null ? '' : offCm > 2 ? ` It finished <b>${offCm} cm long</b>, past the pocket — softer bends long, so play it harder.`
+      : offCm < -2 ? ` It finished <b>${-offCm} cm short</b> of the pocket — too hard, or the aim was a touch wide of the spot.`
+      : ' It crossed right at the pocket and caught the jaw.';
+    let msg;
+    if (inOff) msg = '<b>In-off!</b> The white followed through. Plain ball, hard pace, and let the red do the travelling.';
+    else if (blk && blk.pocket) msg = '<b>The black went in</b> — in a frame that’s a foul. The double is for the middle pocket.';
+    else if (potted && onAim) msg = v.inZoneMsg || '<b>Doubled in.</b> X found the spot, pace let it drop.';
+    else if (potted) msg = '<b>It dropped</b> — but the red was not sent at the X aim point; you aimed round the construction. Build the X and trust the spot.';
+    else if (sim.info.firstHit !== 'red1') msg = '<b>Missed the red altogether.</b> The white only has to send the red at the aim point — plain ball, full-ish contact.';
+    else if (onAim) msg = `<b>Right spot, wrong pace.</b> The red went at the aim point and didn’t drop.${ls}`;
+    else msg = `<b>The red didn’t go in</b> — it was sent ${dev != null ? dev.toFixed(1) + '° ' : ''}off the aim point. Straight across, two lines, X, drop to the cushion: that spot, hard pace.${ls}`;
+    return {pts, msg, potted, inZone:onAim};
+  }
   const red = sim.bs.find(b => b.id === 'red1'), cue = sim.bs[0], blk = sim.bs.find(b => b.id === 'black'), sh = m.played || {};
   const potted = red.pocket === v.pocket, inOff = !!cue.pocket, zw = microZoneWord();
   const d = z && cue.on ? Math.hypot(cue.x - z.x, cue.y - z.y) : Infinity;
@@ -11161,7 +11289,9 @@ function microFinish(){
       return;
     }
     m.phase = 'tryReady';
-    m.msg = 'That’s the shot. <b>Your turn</b> from the same position.';
+    m.msg = microVar().softDemo
+      ? 'Same aim, softer pace — <b>long</b>, past the pocket. <b>Your turn</b> from the same position: same spot, harder pace.'
+      : 'That’s the shot. <b>Your turn</b> from the same position.';
     microRender(); requestAnimationFrame(draw);
     setTimeout(() => { if (state.micro === m && m.phase === 'tryReady') microTry(); }, 1600);
     return;
