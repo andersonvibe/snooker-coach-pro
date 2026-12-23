@@ -9,7 +9,13 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Snooker Coach Pro</title>
-<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+.reelBar{background:rgba(0,0,0,.82);border-radius:12px;padding:10px 12px;margin:8px 0;color:#fff}
+.reelTitle{color:#ffd64d;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:15px}
+.reelCap{font-weight:700;font-size:16px;line-height:1.35;margin:4px 0}
+.reelCtl{display:flex;gap:8px;align-items:center}.reelCtl input{flex:1}
+.tierHead{margin:18px 0 8px}.tierHead h3{margin:0}.lockNote{opacity:.85}
+</style>
 </head>
 <body>
 
@@ -1388,7 +1394,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <button class="mhowto" data-htp><span class="mhticon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8" fill="none" stroke="#f2d488" stroke-width="2" opacity=".85"/><rect x="13" y="8" width="6" height="21" rx="3" fill="#fffaf0"/><circle cx="16" cy="11" r="2" fill="#c4161c"/></svg></span><span><b>How to play</b><span>Start with the buttons: a two-minute tour in a real frame, step by step.</span></span></button>
       <button class="mtile mrow mpic" data-go="learn"><span class="mbanner mph-learn" aria-hidden="true"></span><b>New to snooker? Start here</b><span>The rules played out on the table, tactics, the history and the greats.</span></button>
       <button class="mtile mrow mpic bl" data-go="courses"><span class="mbanner mph-routines" aria-hidden="true"></span><b>Coaching courses</b><span>Fifteen courses, step by step: aiming, potting, pace, where the white goes, side and cushions, then break-building, the black and the pack, safety, snookers, plants, the pack and doubles. Watch, predict, then try it.</span></button>
-      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, a few shots: watch it played, then play it yourself and finish the white in the target. Parallel-ball position play, stop it in the ring, same pot five finishes, same bank four rebounds, play for the next ball, the impossible frozen pot, find the contact point, call the white, call the spin, aim off for side, find the double with an X, and throw bends the plant.</span></button>
+      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>Basics free, then Intermediate and Advanced: one idea, a few shots — watch the reel, then play it yourself. Safety and shot-choice designs included for review.</span></button>
       <div class="mcard mprac"><span class="mbanner mph-practice" aria-hidden="true"></span><b>Practise</b><span>Set up any shot on a free table and see where every ball goes, or work through scored routines: line-ups, long pots and drills.</span>
         <div class="mpbtns"><button class="mtile mpb" data-go="practice">Free table</button><button class="mtile mpb" data-go="routines">Scored routines</button></div></div>
     </section>
@@ -1425,6 +1431,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">How you see the table</span><div class="mseg" id="mView2"></div><span class="mhint">Player’s eye opens the 3D table for every shot in a frame or in practice, from the television camera, and keeps it open while the balls run. The 2D / 3D switch on the table sets this too.</span></div>
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
+      <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -1600,6 +1607,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="dhead"><span class="dname" id="microName"></span><span class="rlevel" id="microProg"></span></div>
       <p class="lastshot wcteach" id="microTeach"></p>
       <div id="microFig" hidden></div>
+      <div class="reelBar" id="reelBar" hidden><div class="reelTitle" id="reelTitle"></div><div class="reelCap" id="reelCap" aria-live="polite"></div><div class="reelCtl"><input type="range" id="reelScrub" min="0" max="5" step="1" value="0" aria-label="Reel beat"><button class="chip" id="reelSkip">Skip reel ›</button></div></div>
       <p class="lastshot" id="microMsg" aria-live="polite"></p>
       <div class="prow" id="microCall" hidden>
         <button class="primary" id="microCallA">White goes A</button>
@@ -7202,9 +7210,9 @@ function levelFor(m){
   if (st === 'attacker'){
     L.potMin *= 0.4; L.safety *= 0.45; L.hard *= 0.8; L.dblEase = 0.6; L.dblFree = true; L.escAim = 0.8;
   } else if (st === 'grinder'){
-    L.potMin = Math.max(0.33, L.potMin*1.7); L.safety = 0.95; L.safePick = 1; L.safePace *= 0.7;
+    L.potMin = Math.max(0.50, L.potMin*1.7); L.safety = 0.98; L.safePick = 1; L.safePace *= 0.7; L.escAim = 0.9;
   } else if (st === 'snookerer'){
-    L.potMin = Math.max(0.25, L.potMin*1.25); L.safety = Math.max(L.safety, 0.9); L.safePace *= 0.75;
+    L.potMin = Math.max(0.40, L.potMin*1.25); L.safety = Math.max(L.safety, 0.95); L.safePace *= 0.75; L.escAim = 0.8; L.safePick = 1;
     L.snookerFirst = true; L.snookerEarly = true;
   }
   // Your aiming guide is a real advantage, so the computer raises its game to match: with the short line it cues
@@ -7709,7 +7717,8 @@ function cpuTurnInner(){
     if (wantSnooker && (!pick || pick.pL < 0.6) && g.on !== ON_COLOUR){ cpuSnooker(L, pick); return; }
     // a fair chance at the black or pink is worth taking on: players go for these more than for a red
     const big = pick && (pick.id === 'black' || pick.id === 'pink');
-    const goPot = pick && (pick.pL >= L.potMin*(big ? 0.7 : 1) || Math.random() > L.safety);
+    const aheadSafe = (g.opp - g.score) > left && L.style !== 'attacker';
+    const goPot = pick && (pick.pL >= L.potMin*(big ? 0.8 : 1)*(aheadSafe ? 1.5 : 1) || Math.random() > (aheadSafe ? Math.max(L.safety, 0.97) : L.safety));
     if (goPot){ cpuExecute(pick, L); return; }
     thinkUI(true, 'The computer is playing safe…');
     const playSafe = () => runGen(findSafeties('safety', {quick:true}), 0.7, 1, r => {
@@ -7727,7 +7736,7 @@ function cpuTurnInner(){
       runGen(findSafeties('snooker', {quick:true}), 0.7, 0.85, r => {
         if (!state.match) return;
         const s = r && r.list && r.list[0];
-        if (s) cpuExecute({...s, safety:true}, L); else playSafe();
+        if (s && s.lv && s.lv.snookered && s.score >= 0.2) cpuExecute({...s, safety:true}, L); else playSafe();
       });
     } else if (m.level !== 'easy' && g.on !== ON_COLOUR){
       // on medium and above, when the pot isn't on, the computer first looks for a genuine snooker —
@@ -7755,7 +7764,7 @@ function cpuChoose(list, L, setup0){
   if (!list.length) return null;
   // doubles, plants and cannons: the "fancy" pots. A pro plays them only when there's nothing better, an attacker
   // whenever they're the best shot, a safety grinder only when they're nearly certain, a beginner now and then on a whim
-  if (L.style === 'grinder') list = list.filter(f => !f.combo || f.pL >= 0.7);
+  if (L.style === 'grinder') list = list.filter(f => (!f.double && !f.combo) || f.pL >= 0.7);
   const fancy = list.filter(f => f.double || f.combo), direct = list.filter(f => !f.double && !f.combo);
   if (fancy.length){
     if (L.pos >= 0.9 && !L.dblFree && direct.some(f => f.pL >= L.potMin)) list = direct;
@@ -9674,6 +9683,7 @@ const wcFreeAim = () => { const w = state.wc; return !!(w && (w.phase === 'pract
 
 // ---- start, end, move between steps ----
 function wcStart(cid, i, opt = {}){
+  if (COURSE_TIER[cid] && COURSE_TIER[cid] !== 'basics' && !scpUnlocked() && !courseStarted(cid)){ openCoursePanel(); return; }
   closeMenuIfOpen(); leaveMatch(); endTricks(); tourEnd(); microEnd(); state.drill = null;
   ['trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'coursePanel', 'microPanel'].forEach(id => { const el = $m(id); if (el) el.hidden = true; });
   cid = cid || 'white';
@@ -10786,6 +10796,10 @@ function drawMicroCombo(){
 function drawMicroAim(){
   const m = state.micro; if (!m) return;
   const l = microLesson(); if (!l) return;
+  if (REEL_SCRIPTS[l.id] && m.phase !== 'try'){
+    const _cue = state.setup[0], _red = state.setup.find(b => b.id === 'red1');
+    if (_cue && _red){ ctx.save(); ctx.strokeStyle='rgba(255,45,45,0.95)'; ctx.lineWidth=4; ctx.lineCap='round'; poly([[_cue.x,_cue.y],[_red.x,_red.y]]); ctx.stroke(); ctx.restore(); }
+  }
   if (l.call){ drawMicroCall(); return; }
   if (l.spin){ drawMicroSpin(); return; }
   if (l.squirt){ drawMicroSquirt(); return; }
@@ -10993,24 +11007,114 @@ function drawMicroSquirt(){
   ctx.restore();
 }
 
+
+/* ---- scp-v31: tiered shelves, paywall gate structure, reel template ----
+   Basics free; Intermediate+Advanced behind ONE unlock (everything open once
+   paid, no sequential unlocking). Pricing/payment not built yet: this is the
+   gate structure plus a tester unlock code entered in Settings > Lesson
+   unlock code (persisted on-device). Change/remove the code before charging. */
+const SCP_UNLOCK_HASH = 0; // placeholder: tester code checked below, replace with payment entitlement later
+function scpUnlocked(){ try { return localStorage.getItem('cbt-unlock') === '1'; } catch(e){ return false; } }
+function scpTryUnlock(code){
+  const ok = String(code||'').trim().toUpperCase() === 'BAULK147';
+  if (ok){ try { localStorage.setItem('cbt-unlock','1'); } catch(e){} }
+  return ok;
+}
+const COURSE_TIER = {aim:'basics',pot:'basics',pace:'basics',white:'basics',clear:'basics',side:'intermediate',cushion:'intermediate',break:'intermediate',blackpack:'intermediate',safety:'intermediate',rest:'intermediate',snooker:'advanced',combo:'advanced',pack:'advanced',doubles:'advanced'};
+const TIERS = [
+ {id:'basics', name:'Basics', note:'Free for everyone — aim it, pot it, stop the white where you want.'},
+ {id:'intermediate', name:'Intermediate', note:'Position, cushions, side, safety and shot choice.'},
+ {id:'advanced', name:'Advanced', note:'Contact physics: throw, frozen balls and problem balls.'}];
+const MICRO_META = {
+ contactPoint:{tier:'basics', real:'Red a foot from a corner pocket, white a foot behind it at a slight angle; chalk-mark the ghost position, pot 10.', intro:'From “Cue action and long pots”: pick the contact point standing up, then deliver straight through it.'},
+ callWhite:{tier:'basics', real:'Short angled red to a corner; call tangent (firm) or roll line (soft) out loud before each of 10 shots.', intro:'From “Stun, screw and follow”: stun leaves on the tangent, rolling follow bends forward of it.'},
+ ring:{tier:'basics', real:'Chalk/coin ring 15cm across behind a short red; stun, follow and draw into it, 10 each.', intro:'From “Pace: aim for a zone”: the ring turns pace control into a yes-or-no test.'},
+ fiveFinishes:{tier:'basics', real:'Red near the top cushion to a corner; five chalk rings, called before each shot.', intro:'From “Stun, screw and follow”: same pot, strike point chooses the finish.'},
+ parallel:{tier:'basics', real:'Near-straight red to a corner, black on its spot; draw back, follow through, follow with side.', intro:'From “Position: think two shots ahead”: a slight angle beats dead straight.'},
+ nextBall:{tier:'intermediate', real:'Red–black–red around the black spot; call the finish zone before each pot.', intro:'From “Building a break”: red-black is the backbone; choose reds that open the table.'},
+ bankRebounds:{tier:'intermediate', real:'Angled pink to a corner, white off the side cushion into four chalk zones by tip position.', intro:'From “What side does”: side mainly changes the cushion rebound — move the tip, not the aim.'},
+ xDouble:{tier:'intermediate', real:'Red near the far side cushion, double across into the middle; draw the X with cue/chalk, firm pace.', intro:'Two methods, same point: mirror image or the X construction — use whichever you see.'},
+ callSpin:{tier:'intermediate', real:'Slow thin cut to a corner: plain ball catches the jaw, outside side drops it; repeat both ways.', intro:'From “What side does”: use side only with a reason — here the reason is cancelling throw.'},
+ aimSide:{tier:'intermediate', real:'Long pot with side at firm pace, then soft: aim off firm, aim straight soft and let swerve work.', intro:'From “What side does”: squirt pushes the white off line, swerve curls it back.'},
+ frozenPot:{tier:'advanced', real:'Red frozen to the blue near the top cushion; aim two-thirds to the pocket, touch of draw, 10 attempts.', intro:'Contact physics: frozen balls throw together — the gap version will not do it.'},
+ comboThrow:{tier:'advanced', real:'Two reds a ball’s width apart, second red about 45cm from a corner, plant line at the jaw; aim fuller, slow, centre ball.', intro:'Plants are geometry plus friction: throw bends the second red off the plant line.'}};
+/* Four safety/decision lessons: designed for Glen's review (scp-v31). Cards show
+   in the shelves marked as designs; playable stations follow his review. */
+const SAFETY_DESIGNS = [
+ {id:'safetyBaulk', tier:'intermediate', name:'Safety to baulk', blurb:'Thin contact, red stays up-table, white travels the full table to the baulk cushion. Distance is safety.', real:'Thin off a red near the top cushion, white back to the baulk cushion; 10 attempts scored by distance left.', design:'Stations: thin contact both sides, then tighter to the cushion. Score: white in baulk zone + red safe (no pot on).'},
+ {id:'laySnooker', tier:'intermediate', name:'Lay the snooker', blurb:'Hide the white behind a colour: thin contact and pace control, with distance as the fallback if you miss the hide.', real:'Red above the blue, colours on spots: thin contact, hide the white behind green or brown; then check the escape.', design:'Stations: behind green, behind brown, partial snooker. Score: snookered (full/partial) + distance fallback.'},
+ {id:'escapeSafe', tier:'intermediate', name:'Escape and leave safe', blurb:'Mirror route off one cushion, hit the ball on, and leave nothing on. Hitting it is half the shot.', real:'White behind the brown, red up-table: escape off one cushion, 10 attempts, score hit + leave.', design:'Stations: one-cushion mirror both sides, cushion-first variant. Score: legal contact + opponent has no pot.'},
+ {id:'shotChoice', tier:'advanced', name:'Shot choice: the trouble ball', blurb:'Pot or play safe? Deal with the awkward red while you still have insurance, not when it is the only ball left.', real:'Three reds, one tight on a side cushion, black on spot: play both orders, compare break totals.', design:'Decision stations: call pot/safe and which red first, then play it. Score: call + outcome vs the other order.'}];
+/* Reel template: engine-rendered Watch beats (no video files). Locked
+   down-the-cue angle already comes from microWatch; beats add yellow title,
+   static captions, one idea per beat, scrub + skip, muted-completable.
+   Construction lines stay labelled and fade 3-2-1-0 in practise. */
+const REEL_SCRIPTS = {
+ contactPoint:{title:'Find the contact point', beats:['Aiming at the red? Wrong point.','Pocket line through the red — white geometry.','Perpendicular touches the contact point.','Ghost ball: aim the white’s centre here.','Red line is the action: send the white there.','Now you: lines fade, feel takes over.']},
+ xDouble:{title:'Find the double with an X', beats:['Double into the middle? Draw the X.','Straight across to the banking cushion.','Spot to pocket, red to pocket across.','Drop from the X: that is the aim point.','Firm pace — soft bends long.','Now you: find the X yourself.']},
+ comboThrow:{title:'Throw bends the plant', beats:['Plant line at the jaw — geometry misses.','White lines: plant line and pocket line.','Aim a touch fuller, slow, centre ball.','Throw bends the second red in.','Closer reds throw more; gap kills it.','Now you: bend it in.']}};
+let reelTimers = [];
+function reelStop(){ reelTimers.forEach(clearTimeout); reelTimers = []; const b=document.getElementById('reelBar'); if(b) b.hidden=true; }
+function reelShow(lessonId, beat){
+  const sc = REEL_SCRIPTS[lessonId]; if(!sc) return;
+  const bar=document.getElementById('reelBar'); bar.hidden=false;
+  document.getElementById('reelTitle').textContent = sc.title;
+  document.getElementById('reelCap').textContent = sc.beats[Math.max(0,Math.min(sc.beats.length-1,beat))];
+  const scrub=document.getElementById('reelScrub'); scrub.max=sc.beats.length-1; scrub.value=beat;
+}
+function reelStart(lessonId){
+  const sc = REEL_SCRIPTS[lessonId]; reelStop(); if(!sc) return;
+  sc.beats.forEach((_,i)=> reelTimers.push(setTimeout(()=>reelShow(lessonId,i), i*2600)));
+  reelTimers.push(setTimeout(reelStop, sc.beats.length*2600+800));
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  const skip=document.getElementById('reelSkip'), scrub=document.getElementById('reelScrub');
+  if(skip) skip.onclick=()=>reelStop();
+  if(scrub) scrub.oninput=()=>{ reelTimers.forEach(clearTimeout); reelTimers=[]; if(state.micro) reelShow(state.micro.id, +scrub.value); };
+  const btn=document.getElementById('scpUnlockBtn');
+  if(btn) btn.onclick=()=>{
+    const code=document.getElementById('scpUnlockCode').value;
+    const ok=scpTryUnlock(code);
+    document.getElementById('scpUnlockStatus').textContent = ok ? 'Unlocked: Intermediate and Advanced are open on this device.' : 'That code was not recognised.';
+    if(ok && !document.getElementById('microPanel').hidden) openMicroPanel();
+  };
+  const st=document.getElementById('scpUnlockStatus');
+  if(st && scpUnlocked()) st.textContent='Intermediate and Advanced are unlocked on this device.';
+});
+
 const microMax = l => l.vars.reduce((s, v) => s + (v.quiz ? 1 : 2), 0);
 function microBest(id){ try { return +(localStorage.getItem('cbt-micro-' + id) || 0); } catch (e) { return 0; } }
 function openMicroPanel(){
   const box = document.getElementById('microList');
-  box.innerHTML = '<div class="cgrid">' + MICRO_LESSONS.map((l, i) => {
+  const unlocked = scpUnlocked();
+  const card = (l) => {
+    const meta = MICRO_META[l.id] || {tier:'basics', real:''};
+    const locked = meta.tier !== 'basics' && !unlocked;
     const best = microBest(l.id);
     return `<article class="ccard">
-      <div class="chead"><span class="cnum">${i + 1}</span><b>${l.name}</b>${best === microMax(l) ? '<span class="tkdone">✓</span>' : ''}</div>
+      <div class="chead"><b>${l.name}</b>${best === microMax(l) ? '<span class="tkdone">✓</span>' : ''}${locked ? '<span class="tkdone" aria-label="Locked">🔒</span>' : ''}</div>
       <p>${l.blurb}</p>
+      ${meta.real ? `<p class="rmeta"><b>On a real table:</b> ${meta.real}</p>` : ''}
       <p class="rmeta">${l.shotsLabel || l.vars.length + ' shots'} · about a minute${best ? ` · your best ${best} of ${microMax(l)}` : ''}</p>
-      <button class="primary cgo" data-id="${l.id}">${best ? 'Play it again' : 'Start'}</button>
+      ${locked ? '<p class="rmeta lockNote">Part of Intermediate + Advanced. Unlock in My game → Settings → Lesson unlock code.</p>' : `<button class="primary cgo" data-id="${l.id}">${best ? 'Play it again' : 'Start'}</button>`}
     </article>`;
-  }).join('') + '</div>';
+  };
+  const designCard = (d) => `<article class="ccard">
+      <div class="chead"><b>${d.name}</b><span class="tkdone">Design for review</span></div>
+      <p>${d.blurb}</p><p class="rmeta">${d.design}</p>
+      <p class="rmeta"><b>On a real table:</b> ${d.real}</p></article>`;
+  box.innerHTML = TIERS.map(t => {
+    const lessons = MICRO_LESSONS.filter(l => (MICRO_META[l.id]||{}).tier === t.id);
+    const designs = SAFETY_DESIGNS.filter(d => d.tier === t.id);
+    return `<div class="tierHead"><h3>${t.name}${t.id==='basics' ? ' · free' : unlocked ? ' · unlocked' : ' · locked'}</h3><p class="rmeta">${t.note}</p></div>
+      <div class="cgrid">${lessons.map(card).join('')}${designs.map(designCard).join('')}</div>`;
+  }).join('');
   box.querySelectorAll('.cgo').forEach(b => b.onclick = () => microStart(b.dataset.id));
   const p = document.getElementById('microPanel'); p.hidden = false;
   setTimeout(() => { try { p.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) {} }, 50);
 }
 function microStart(id){
+  const _meta = MICRO_META[id]; if (_meta && _meta.tier !== 'basics' && !scpUnlocked()){ openMicroPanel(); return; }
   closeMenuIfOpen(); leaveMatch(); endTricks(); wcEnd(); tourEnd(); state.drill = null;
   ['trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'coursePanel', 'microPanel'].forEach(pid => { const el = $m(pid); if (el) el.hidden = true; });
   if (!state.micro) state.microGuide = state.guide;
@@ -11023,6 +11127,7 @@ function microStart(id){
   setTimeout(() => { try { document.getElementById('microBar').scrollIntoView({block:'start'}); } catch (e) {} }, 60);
 }
 function microEnd(){
+  reelStop();
   if (!state.micro) return;
   const m = state.micro;
   clearTimeout(m.revealT);
@@ -11086,6 +11191,7 @@ function microQuizSVG(v){
 }
 function microWatch(){
   const m = state.micro; if (!m || state.mode === 'playing') return;
+  reelStart(m.id);
   m.call = null;
   microLoadVar(m.i);
   m.phase = 'demo'; setGuide(microVar().quiz ? 'off' : 'full');
@@ -11130,6 +11236,7 @@ function microReveal(m){
 }
 function microTry(){
   const m = state.micro, v = microVar(); if (!m) return;
+  reelStop();
   clearTimeout(m.revealT);
   microLoadVar(m.i);
   // the demonstration borrowed the 3D view: hand it back, so your turn is on the flat table
@@ -11456,7 +11563,7 @@ function microRender(){
   const l = microLesson(), v = microVar(), $w = id => document.getElementById(id), ph = m.phase;
   $w('microName').textContent = l.name;
   $w('microProg').textContent = ph === 'concept' ? '60-second lesson' : ph === 'end' ? 'Lesson over' : v.quiz ? `${v.name.split(' — ')[0]} of 4 · which strike was that?` : `Shot ${m.i + 1} of ${l.vars.filter(x => !x.quiz).length} · ${v.name}`;
-  $w('microTeach').innerHTML = ph === 'concept' ? l.concept
+  $w('microTeach').innerHTML = ph === 'concept' ? ((MICRO_META[l.id] && MICRO_META[l.id].intro) ? `<p>${MICRO_META[l.id].intro}</p>` : '') + l.concept + ((MICRO_META[l.id] && MICRO_META[l.id].real) ? `<p><b>On a real table:</b> ${MICRO_META[l.id].real}</p>` : '')
     : ph === 'end' ? microEndHTML()
     : ((l.spin || l.squirt) && (ph === 'call' || ph === 'try') && v.callTip) ? v.callTip
     : (l.aim && m.aimMethod === 'twodot' && v.tipTwo && ph !== 'try') ? v.tipTwo
@@ -11519,12 +11626,12 @@ function courseChecklistHTML(){
   return `<p class="rmeta">${done} of ${main.length} complete · ${prog} in progress · ${fresh} not started</p><p>${rows}</p>`;
 }
 function buildCourseList(){
-  const kinds = [['skill', 'Skill courses', 'One skill at a time: watch, predict, then do it yourself.'], ['game', 'Game courses', 'Real table situations that need everything before them, with a mixed test at the end of each.'], ['extra', 'Extras', 'Open once you’ve finished Where the white goes.']];
+  const kinds = [['basics', 'Basics · free', 'Aim, pot, pace and where the white goes.'], ['intermediate', 'Intermediate', 'Side, cushions, break-building, safety and the rest.'], ['advanced', 'Advanced', 'Snookers, plants, cannons, doubles and into the pack.']];
   let html = courseChecklistHTML();
   for (const [k, title, sub] of kinds){
     html += `<h3 class="rgroup">${title}</h3><p class="rmeta">${sub}</p><div class="cgrid">`;
-    COURSES.filter(c => c.kind === k).forEach(c => {
-      const open = courseOpen(c.id), done = courseComplete(c.id), n = stepsDone(c.id), sv = cSaved(c.id);
+    COURSES.filter(c => COURSE_TIER[c.id] === k).forEach(c => {
+      const open = courseOpen(c.id) && (COURSE_TIER[c.id] === 'basics' || scpUnlocked() || courseStarted(c.id)), done = courseComplete(c.id), n = stepsDone(c.id), sv = cSaved(c.id);
       const uses = (c.uses || []).filter(u => crs(u)).map(u => crs(u).name);
       html += `<article class="ccard${open ? '' : ' locked'}${done ? ' done' : ''}">
         <div class="chead"><span class="cnum">${c.num}</span><b>${c.name}</b>${done ? '<span class="tkdone">✓</span>' : ''}</div>
