@@ -1486,7 +1486,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v36</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v37</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -10485,13 +10485,13 @@ const MICRO_LESSONS = [
       tip:'Finish <b>5</b>, wide off the cushion. <b>Follow with left-hand side</b>: the side grips the top cushion and throws the white out wide, away from the plain-follow line.',
       cue:[2.35, 1.20], red:[3.00, 0.35], pocket:CP.RT, shot:{a:-0.38, b:0.32, pace:1.8}},
    ]},
-  {id:'bankRebounds', name:'Same bank, four rebounds',
-   blurb:'One red, one pocket, and the white banks off the left-hand cushion every time. Top, centre, bottom, then low-left: move the tip, not the aim, and call the rebound.',
-   concept:'Same red, same pocket, same bank off the <b>left-hand cushion</b> — what changes is where the white rebounds to. Four <b>numbered rebounds</b> are marked on the cloth, and the gold one is called before each shot. The cushion <b>grips</b> the spinning white, so the strike point chooses the rebound: <b>top spin</b> sends it straight back across the table, <b>centre ball</b> is the baseline rebound, <b>bottom spin</b> checks it back towards the cushion, and <b>low-left</b> grips and throws it widest of all. Keep the aim and <b>move the tip</b>, firm pace every time. One point for the pot, one for the called rebound.',
+  {id:'bankRebounds', name:'Same cushion, four rebounds',
+   blurb:'One red, one pocket, and the white comes off the left-hand cushion every time. Top, centre, bottom, then low-left: move the tip, not the aim, and call the rebound.',
+   concept:'Same red, same pocket, same cushion, the <b>left-hand cushion</b> — what changes is where the white rebounds to. Four <b>numbered rebounds</b> are marked on the cloth, and the gold one is called before each shot. The cushion <b>grips</b> the spinning white, so the strike point chooses the rebound: <b>top spin</b> sends it straight back across the table, <b>centre ball</b> is the baseline rebound, <b>bottom spin</b> checks it back towards the cushion, and <b>low-left</b> grips and throws it widest of all. Keep the aim and <b>move the tip</b>, firm pace every time. One point for the pot, one for the called rebound.',
    zoneWord:'called rebound', endWord:'rebound',
-   inZoneMsg:'<b>Potted, and the white rebounded into the called finish — that’s the bank.</b>',
-   verdicts:['Full marks. Same bank, four rebounds — and you moved the tip, not the aim, every time.',
-             'Nearly there. The pot and the bank never changed; the strike point chose the rebound.',
+   inZoneMsg:'<b>Potted, and the white rebounded into the called finish — that’s the rebound.</b>',
+   verdicts:['Full marks. Same cushion, four rebounds — and you moved the tip, not the aim, every time.',
+             'Nearly there. The pot and the cushion never changed; the strike point chose the rebound.',
              'That’s the lesson: same aim, same cushion, and the tip decides where the white rebounds. Play it again and watch the strike point each time.'],
    zones:[{x:3.00, y:0.42, r:0.18}, {x:2.92, y:0.91, r:0.18}, {x:2.26, y:1.57, r:0.18}, {x:2.05, y:1.24, r:0.20}],
    vars:[
@@ -10728,7 +10728,7 @@ const MICRO_LESSONS = [
    ]},
   {id:'xDouble', name:'Find the double with an X', xbank:true,
    blurb:'No direct pot, so double the red off the far cushion into the middle pocket. Draw an X on the cloth to find the exact spot on the cushion to aim the red at — then pace decides long or short.',
-   concept:'A double is won or lost on the spot you aim the red at on the cushion. Find it by construction, standing up. <b>1.</b> From the red, go <b>straight across</b> to the cushion you are doubling off — that is your first spot. <b>2.</b> Picture two lines: one from that spot back to <b>your pocket</b>, one from the red to the <b>pocket directly across from yours</b>. <b>3.</b> Where they cross is the <b>X</b>. <b>4.</b> From the X, go <b>straight to the cushion</b>: that is your aim point. Send the red right at it, plain ball, no side. The X gives you the spot — but it knows nothing about pace. A <b>softer</b> red is rolling when it reaches the cushion and the rebound bends it <b>long</b>, past the pocket; played <b>hard</b>, it comes off truer and drops. Same aim, softer = long. One point for sending the red at the <b>aim point</b>, one for the pot. The construction lines fade shot by shot, and the double alternates sides.',
+   concept:'A double is won or lost on the spot you aim the red at on the cushion. Find it by construction, standing up. <b>1.</b> From the red, go <b>straight across</b> to the cushion you are doubling off — that is your first spot. <b>2.</b> Picture two lines: one from that spot back to <b>your pocket</b>, one from the red to the <b>pocket directly across from yours</b>. <b>3.</b> Where they cross is the <b>X</b>. <b>4.</b> From the X, go <b>straight to the cushion</b>: that is your aim point. Send the red right at it, plain ball, no side. The X gives you the spot — but it knows nothing about pace. A <b>softer</b> red is rolling when it reaches the cushion and the rebound bends it <b>long</b>, past the pocket; played <b>hard</b>, it comes off truer and drops. Same aim, softer = long. One point for sending the red at the <b>aim point</b>, one for the pot. The construction lines fade shot by shot, and the double alternates sides. <b>The long diagonal</b> — the red doubled off the far side cushion all the way into the far corner — is the same X, drawn the same way, but treat it as a gamble, not a system: the red travels the length of the table, so cushion grip and pace magnify every error, the exact spot only drops in a narrow pace band, and softer or harder bends it away. The X gives you the starting spot; on a shot that long, expect to correct from what the first attempt does.',
    zoneWord:'aim point', endWord:'aim point',
    verdicts:['Full marks. X drawn, aim point found, hard pace — doubles on demand, both sides.',
              'Nearly there. Build the X standing up every time, then trust it and play the double hard: softer bends long.',
@@ -10813,8 +10813,8 @@ function microTwoDotGeom(cue, o, px, py){
 // perpendicular touching it at the contact point, and the ghost ball behind. Full
 // while you watch; in your turn it fades shot by shot (v.lines: 3 full, 2 no
 // perpendicular or labels, 1 contact dot and faint ghost, 0 nothing).
-// the X-system double (Ray Martin's bank-shot construction, adapted to a snooker
-// double into the middle): straight across from the red to the banking cushion (S),
+// the X-system double (Ray Martin's X construction, adapted to a snooker
+// double into the middle): straight across from the red to the doubling cushion (S),
 // line S to the target pocket, line red to the pocket directly across, X where they
 // cross, drop straight from X to the cushion = the aim point. The aim point is exactly
 // the mirror-system point; what the geometry cannot know is pace — a rolling red
@@ -10840,7 +10840,7 @@ function drawMicroXBank(){
   ctx.save(); ctx.lineCap = 'round';
   const label = (txt, x, y, col) => { ctx.font = `600 ${Math.max(11, s*0.04)}px Barlow, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText(txt, X(x, y) + 6, Y(x, y)); ctx.fillStyle = col; ctx.fillText(txt, X(x, y) + 6, Y(x, y)); };
   if (level >= 2){
-    // 1. straight across from the red to the banking cushion
+    // 1. straight across from the red to the doubling cushion
     ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
     poly([[o.x, o.y], g.S]); ctx.stroke();
     // 2a. first spot back to your pocket
@@ -11157,7 +11157,7 @@ const MICRO_META = {
  parallel:{tier:'basics', real:'Near-straight red to a corner, black on its spot; draw back, follow through, follow with side.', intro:'From “Position: think two shots ahead”: a slight angle beats dead straight.'},
  nextBall:{tier:'intermediate', real:'Red–black–red around the black spot; call the finish zone before each pot.', intro:'From “Building a break”: red-black is the backbone; choose reds that open the table.'},
  bankRebounds:{tier:'intermediate', real:'Angled pink to a corner, white off the side cushion into four chalk zones by tip position.', intro:'From “What side does”: side mainly changes the cushion rebound — move the tip, not the aim.'},
- xDouble:{tier:'intermediate', real:'Red near the far side cushion, double across into the middle; draw the X with cue/chalk, firm pace.', intro:'Two methods, same point: mirror image or the X construction — use whichever you see.'},
+ xDouble:{tier:'intermediate', real:'Red near the far side cushion, double across into the middle; draw the X with cue/chalk, firm pace. Then try the long diagonal into the far corner as a gamble, not a system.', intro:'Two methods, same point: mirror image or the X construction — use whichever you see.'},
  callSpin:{tier:'intermediate', real:'Slow thin cut to a corner: plain ball catches the jaw, outside side drops it; repeat both ways.', intro:'From “What side does”: use side only with a reason — here the reason is cancelling throw.'},
  aimSide:{tier:'intermediate', real:'Long pot with side at firm pace, then soft: aim off firm, aim straight soft and let swerve work.', intro:'From “What side does”: squirt pushes the white off line, swerve curls it back.'},
  frozenPot:{tier:'advanced', real:'Red frozen to the blue near the top cushion; aim two-thirds to the pocket, touch of draw, 10 attempts.', intro:'Contact physics: frozen balls throw together — the gap version will not do it.'},
@@ -11175,7 +11175,7 @@ const SAFETY_DESIGNS = [
    Construction lines stay labelled and fade 3-2-1-0 in practise. */
 const REEL_SCRIPTS = {
  contactPoint:{title:'Find the contact point', beats:['Aiming at the red? Wrong point.','Pocket line through the red — white geometry.','Perpendicular touches the contact point.','Ghost ball: aim the white’s centre here.','Red line is the action: send the white there.','Now you: lines fade, feel takes over.']},
- xDouble:{title:'Find the double with an X', beats:['Double into the middle? Draw the X.','Straight across to the banking cushion.','Spot to pocket, red to pocket across.','Drop from the X: that is the aim point.','Firm pace — soft bends long.','Now you: find the X yourself.']},
+ xDouble:{title:'Find the double with an X', beats:['Double into the middle? Draw the X.','Straight across to the doubling cushion.','Spot to pocket, red to pocket across.','Drop from the X: that is the aim point.','Firm pace — soft bends long.','Now you: find the X yourself.']},
  comboThrow:{title:'Throw bends the plant', beats:['Plant line at the jaw — geometry misses.','White lines: plant line and pocket line.','Aim a touch fuller, slow, centre ball.','Throw bends the second red in.','Closer reds throw more; gap kills it.','Now you: bend it in.']}};
 let reelTimers = [];
 function reelStop(){ reelTimers.forEach(clearTimeout); reelTimers = []; const b=document.getElementById('reelBar'); if(b) b.hidden=true; }
@@ -11472,7 +11472,7 @@ function microJudge(sim){
     const dev = sim.info.objDir == null ? null : Math.abs(wrapA(sim.info.objDir - want))*180/Math.PI;
     const onAim = dev != null && dev <= 1.2;
     const pts = (onAim && !inOff ? 1 : 0) + (potted && !inOff && !(blk && blk.pocket) ? 1 : 0);
-    // long or short: where the red crosses the pocket's cushion line after the bank,
+    // long or short: where the red crosses the pocket's cushion line after the double,
     // measured along the table from the pocket, in the direction it was travelling
     let offCm = null;
     if (!potted && sim.frames){
@@ -12456,18 +12456,18 @@ COURSES.push({
   ]});
 
 
-// ---- extra: doubles (bank shots) ----
+// ---- extra: doubles ----
 const DBL_A = () => [Bl('cue', 1.24, 0.44), Bl('red1', 1.3, 0.2)];
 const DBL_B = () => [Bl('cue', 1.635, 0.65), Bl('red1', 1.65, 0.35)];
 const DBL_C = () => [Bl('cue', 2.82, 0.49), Bl('red1', 2.9, 0.25)];
 const LINE_A = {id:'red1', want:-1.3175}, LINE_B = {id:'red1', want:-1.5224}, LINE_C = {id:'red1', want:-1.2565};
 COURSES.push({
-  id:'doubles', num:'D', name:'Doubles and bank shots', kind:'extra', after:'cushion', uses:['pot', 'pace', 'white', 'side', 'cushion'],
+  id:'doubles', num:'D', name:'Doubles', kind:'extra', after:'cushion', uses:['pot', 'pace', 'white', 'side', 'cushion'],
   blurb:'Sending the object ball off a cushion and in: the mirror line, the pace a double needs, getting the white out of the way with screw and side, and doubles into the corners.',
   steps:[
   {id:'mirror', name:'The mirror line', tags:['cushion', 'pot'], overlay:['dmirror'], dmirror:{id:'red1', pocket:CP.LM, y:R},
    balls:DBL_A,
-   teach:'A <b>double</b> (a bank shot) sends the object ball off a cushion and into a pocket. Picture the pocket <b>reflected in the cushion</b>, the dim circle beyond the cushion line, and send the red straight at that image. It hits the cushion at the gold dot and comes back across into the middle pocket.',
+   teach:'A <b>double</b> sends the object ball off a cushion and into a pocket. Picture the pocket <b>reflected in the cushion</b>, the dim circle beyond the cushion line, and send the red straight at that image. It hits the cushion at the gold dot and comes back across into the middle pocket.',
    demos:[{label:'Straight at the reflected pocket, firm: off the cushion and in.', shot:{line:LINE_A, pace:2.2}}],
    predicts:[{label:'the same line, but soft', shot:{line:LINE_A, pace:1.4}, ask:ASK_IN('red1')}],
    practice:{say:'double the red into the far middle pocket.', guide:'short', aimStart:{hit:'red1', cut:0}, shot:{line:LINE_A, pace:2.2}, task:{pot:'red1', pocket:CP.LM, double:true}, start:{pace:2.2}},
@@ -12488,7 +12488,7 @@ COURSES.push({
    tip:'Screw back (low on the white), medium pace: around 2 to 2.4 m/s.', pun:'No kisses.'},
   {id:'corner', name:'Across into the corner', tags:['cushion', 'pot', 'pace'], overlay:['dmirror'], dmirror:{id:'red1', pocket:CP.LT, y:R},
    balls:DBL_C,
-   teach:'The same mirror works for the corners: a red near one side cushion goes across the table, off the cushion and into the far corner. It’s a longer journey, so it needs more pace, and a corner pocket takes a ball coming in at an angle better than a middle pocket does.',
+   teach:'The same mirror works for the corners: a red near one side cushion goes across the table, off the cushion and into the far corner. It’s a longer journey, so it needs more pace, and a corner pocket takes a ball coming in at an angle better than a middle pocket does. Stretch it to the full long diagonal — off the far side cushion into the far corner — and it stops being a system: pace bends it long or short over that distance, so play it as a gamble and correct from the first attempt.',
    demos:[{label:'Across, off the cushion and into the top corner.', shot:{line:LINE_C, pace:2.8}}],
    predicts:[{label:'the same line at medium pace', shot:{line:LINE_C, pace:2.0}, ask:ASK_IN('red1')}],
    practice:{say:'double the red into the far top corner.', guide:'short', aimStart:{hit:'red1', cut:0}, shot:{line:LINE_C, pace:2.8}, task:{pot:'red1', pocket:CP.LT, double:true}, start:{pace:2.8}},
