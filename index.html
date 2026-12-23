@@ -1166,6 +1166,32 @@ body.apptabs-on .mfloat{bottom:calc(var(--tabH,66px) + 78px)!important}
 body.apptabs-on .wrap{margin-bottom:var(--tabH,66px)}
 body.apptabs-on .photo.cfmode,body.apptabs-on .learn{bottom:var(--tabH,66px)}
 
+
+/* ---------- Learn story journey: the lesson is a story beside/under the table, never over it ----------
+   The panel reserves its own space (bottom sheet upright, left column sideways, in-flow on desktop);
+   resize() shrinks/moves the table into the remaining space, so no text ever covers the cloth. */
+.storybar{border:2px solid var(--brass,#c9a24a);background:var(--felt,none),var(--surface);box-shadow:0 10px 30px rgba(6,20,12,.28)}
+.storybar .dhead{flex-wrap:nowrap}
+.storybar .dname{font-size:22px;letter-spacing:.01em}
+.storykicker{margin:0;font:700 11px var(--body);letter-spacing:.14em;text-transform:uppercase;color:#b8860b}
+.storybeat{margin:0;font:700 13px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.storytrack{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.storytrack i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#c4161c,#f2d488);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.storybar .wcteach{background:color-mix(in srgb,var(--brass,#c9a24a) 14%,var(--surface));border-left:4px solid #c4161c;border-radius:0 10px 10px 0;padding:12px 14px;font-size:16px;line-height:1.5}
+.storybar #wcMsg,.storybar #microMsg{font-size:15.5px;line-height:1.45}
+.storybar .prow button{min-height:44px}
+.storybar .prow .primary{flex:1 1 auto;font-size:16px}
+@keyframes storyIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.storybar .storyin{animation:storyIn .35s cubic-bezier(.2,.8,.2,1) both}
+body.story.port #wcBar,body.story.port #microBar{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:27;margin:0;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;border-radius:20px 20px 0 0;border-bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));transform:none!important;visibility:visible!important}
+body.story.port .porttop{display:none!important}
+body.story.port .portbot{bottom:calc(var(--storyH,0px) + 6px)}
+body.story.port .sbar{bottom:var(--storyH,0px)}
+body.story.port .porttoast{display:none!important}
+body.story.land #wcBar,body.story.land #microBar{position:fixed;left:0;top:0;bottom:var(--sbH,64px);width:var(--storyW,320px);max-height:none;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;margin:0;border-radius:0;border-left:0;border-top:0;border-bottom:0;padding:14px 14px 16px;visibility:visible!important;z-index:21;font-size:14px}
+body.story.land .landchip{display:none!important}
+@media (prefers-reduced-motion: reduce){.storybar .storyin{animation:none}.storytrack i{transition:none}}
+
 /* ---------- How to play: a guided tour of the buttons over a real frame ---------- */
 body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
 .menu .mview[data-view="home"] > .mhowto{order:2;margin-top:10px}
@@ -1582,8 +1608,10 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
         <button class="chip" id="tourEnd">Menu</button>
       </div>
     </div>
-    <div class="scoreboard trickbar" id="wcBar" hidden>
+    <div class="scoreboard trickbar storybar" id="wcBar" hidden>
+      <p class="storykicker" id="wcKicker">Learn to play snooker</p>
       <div class="dhead"><span class="dname" id="wcName"></span><span class="rlevel" id="wcProg"></span></div>
+      <p class="storybeat" id="wcBeat"></p><div class="storytrack" aria-hidden="true"><i id="wcTrack"></i></div>
       <p class="wctags" id="wcTags" hidden></p>
       <p class="lastshot wcteach" id="wcTeach"></p>
       <p class="lastshot" id="wcMsg" aria-live="polite"></p>
@@ -1603,8 +1631,10 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
         <button class="chip" id="wcEnd">Menu</button>
       </div>
     </div>
-    <div class="scoreboard trickbar" id="microBar" hidden>
+    <div class="scoreboard trickbar storybar" id="microBar" hidden>
+      <p class="storykicker">60-second lesson</p>
       <div class="dhead"><span class="dname" id="microName"></span><span class="rlevel" id="microProg"></span></div>
+      <p class="storybeat" id="microBeat"></p><div class="storytrack" aria-hidden="true"><i id="microTrack"></i></div>
       <p class="lastshot wcteach" id="microTeach"></p>
       <div id="microFig" hidden></div>
       <div class="reelBar" id="reelBar" hidden><div class="reelTitle" id="reelTitle"></div><div class="reelCap" id="reelCap" aria-live="polite"></div><div class="reelCtl"><input type="range" id="reelScrub" min="0" max="5" step="1" value="0" aria-label="Reel beat"><button class="chip" id="reelSkip">Skip reel ›</button></div></div>
@@ -3786,6 +3816,33 @@ function toWorld(px,py){ return portrait ? {x:L+RAIL-py/s, y:W+RAIL-px/s} : {x:p
 // a phone turned sideways: the table is sized to the screen height, between a rail on each side
 // The table gets the full height of the screen. If there's width to spare, the scores and notes sit in a rail on
 // the left; on a shorter or narrower screen (inside another app, say) they fold into a drawer over the table instead.
+
+/* Learn story journey: panel reserves space; table fits in what remains, never underneath text. */
+let STORY_H = 0;
+function storyBar(){ const wc=document.getElementById('wcBar'), mi=document.getElementById('microBar');
+  if (state.wc && wc && !wc.hidden) return wc; if (state.micro && mi && !mi.hidden) return mi; return null; }
+function storyReserve(){ const bar=storyBar(); if(!bar) return 0;
+  if (document.body.classList.contains('land')) return 0;
+  if (!document.body.classList.contains('port')) return 0;
+  let h = bar.offsetHeight || 0;
+  if (document.body.classList.contains('port-bot')){ const sb=document.getElementById('sbar'); if(sb) h += sb.offsetHeight||0; }
+  return h; }
+function storySync(beat, frac){
+  const bar = storyBar();
+  document.body.classList.toggle('story', !!bar);
+  if (!bar){ if (STORY_H){ STORY_H=0; document.body.style.setProperty('--storyH','0px'); resize(); } return; }
+  const beatEl = bar.querySelector('.storybeat'), track = bar.querySelector('.storytrack i');
+  if (beatEl && beat) beatEl.textContent = beat;
+  if (track && frac != null) track.style.width = Math.round(Math.max(0,Math.min(1,frac))*100) + '%';
+  requestAnimationFrame(() => {
+    const h = storyReserve();
+    document.body.style.setProperty('--storyH', (bar.offsetHeight||0) + 'px');
+    if (Math.abs(h - STORY_H) > 4){ STORY_H = h; resize(); }
+  });
+}
+function storyBeatIn(bar){ if(!bar) return; bar.scrollTop = 0;
+  bar.querySelectorAll('.wcteach,#wcMsg,#microMsg').forEach(el=>{ el.classList.remove('storyin'); void el.offsetWidth; el.classList.add('storyin'); }); }
+
 let LAND_L = 0, LAND_R = 0, LAND_B = 64;
 function landLayout(){
   const vw = window.innerWidth, vh = window.innerHeight, more = document.body.classList.contains('land-more');
@@ -3798,7 +3855,9 @@ function landLayout(){
   LAND_B = side ? stripSide : stripInline;
   document.body.classList.toggle('sb-side', side);
   document.body.style.setProperty('--sbH', LAND_B + 'px'); document.body.style.setProperty('--gapW', Math.min(130, Math.max(96, gap - 12)) + 'px'); document.body.style.setProperty('--moreW', mw + 'px');
-  LAND_L = 0; LAND_R = mw;
+  const storyW = (state.wc || state.micro) ? Math.max(280, Math.min(340, vw*0.36)) : 0;
+  document.body.style.setProperty('--storyW', storyW + 'px');
+  LAND_L = storyW; LAND_R = mw;
   const drawer = true;
   document.body.classList.toggle('land-drawer', drawer);
   // in drawer mode the tools (menu, full screen, reset, guide) go to the top of the right-hand column
@@ -3834,7 +3893,7 @@ function resize(){
     cv.style.width = cw + 'px'; cv.style.left = (LAND_L + 4 + (w - cw)/2) + 'px'; cv.style.top = Math.max(4, (window.innerHeight - LAND_B - ch)/2) + 'px';
   }
   else if (port){
-    const vh = window.innerHeight - cfReserve();
+    const vh = window.innerHeight - cfReserve() - storyReserve();
     s = Math.min(w/(W+2*RAIL), vh/(L+2*RAIL)); cw = (W+2*RAIL)*s; ch = (L+2*RAIL)*s;
     cv.style.width = cw + 'px'; cv.style.left = ((w - cw)/2) + 'px'; cv.style.top = ((vh - ch)/2) + 'px';
   }
@@ -9702,7 +9761,7 @@ function wcEnd(){
   state.rules = false; state.game = null; document.getElementById('rulesOn').checked = false;
   setGuide(state.wcGuide || 'short');
   document.querySelector('.panel.setup').hidden = false; document.querySelector('.suggest').hidden = false; document.body.classList.remove('in-match');
-  document.getElementById('wcBar').hidden = true; document.getElementById('play').disabled = false;
+  document.getElementById('wcBar').hidden = true; document.getElementById('play').disabled = false; storySync();
 }
 function wcEnter(){
   const w = state.wc, st = wcStep();
@@ -9712,7 +9771,7 @@ function wcEnter(){
   wcPrepPractice(st);
   wcLayout(st);
   if (st.demos && st.demos.length) wcSetShot(st.demos[0].shot); else if (st.practice && st.practice.shot) wcSetShot(st.practice.shot); else update();
-  wcRender();
+  wcRender(); storyBeatIn(document.getElementById('wcBar'));
 }
 // a practice can have several layouts (variants), taken in turn, each with its own shot and hint
 function prVar(pr){ const w = state.wc; return pr.variants ? pr.variants[((w && w.vi) || 0) % pr.variants.length] : pr.variant; }
@@ -10140,6 +10199,8 @@ function wcRender(){
   $w('wcPrev').disabled = testing || w.i === 0; $w('wcNext').disabled = testing || w.i >= c.steps.length - 1;
   const done = (cSaved(w.cid).done || []).includes(st.id); $w('wcDone').hidden = !done || testing;
   document.getElementById('play').disabled = !(ph === 'practice' || ph === 'test');
+  const beats = {learn:'1 · The idea', demo:'2 · Watch it happen', predicting:'2 · Make your call', predict:'2 · Make your call', reveal:'2 · See the answer', afterDemo:'3 · Your turn', practice:'3 · Your turn — play it', done:'4 · Done — next step', test:'The test', testDone:'Course test'};
+  storySync(testing ? 'The test — no lines, just you' : (beats[ph] || 'Learn'), testing ? (w.test.k+1)/w.test.items.length : (w.i + (ph==='done'?1:0.5)) / c.steps.length);
 }
 
 // ---- lines drawn on the table ----
@@ -11123,7 +11184,7 @@ function microStart(id){
   document.querySelector('.panel.setup').hidden = true; document.querySelector('.suggest').hidden = true; document.body.classList.add('in-match');
   microLoadVar(0);
   setGuide('off');
-  microRender(); schedule();
+  microRender(); storyBeatIn(document.getElementById('microBar')); schedule();
   setTimeout(() => { try { document.getElementById('microBar').scrollIntoView({block:'start'}); } catch (e) {} }, 60);
 }
 function microEnd(){
@@ -11136,7 +11197,7 @@ function microEnd(){
   state.rules = false; state.game = null; document.getElementById('rulesOn').checked = false;
   setGuide(state.microGuide || 'short');
   document.querySelector('.panel.setup').hidden = false; document.querySelector('.suggest').hidden = false; document.body.classList.remove('in-match');
-  document.getElementById('microBar').hidden = true; document.getElementById('play').disabled = false;
+  document.getElementById('microBar').hidden = true; document.getElementById('play').disabled = false; storySync();
 }
 function microExit(){ microEnd(); applyPreset('practice'); openMenu('learn'); }
 // lay out a variation and line the demonstration shot up (aim, strike and pace set for you)
@@ -11589,6 +11650,8 @@ function microRender(){
   $w('microNextBtn').textContent = m.i < l.vars.length - 1 ? (l.vars[m.i + 1].quiz && !v.quiz ? 'Quiz finale ›' : v.quiz ? 'Next quiz shot ›' : 'Next shot ›') : 'See your score ›';
   $w('microReplay').hidden = ph !== 'end';
   document.getElementById('play').disabled = ph !== 'try';
+  const mbeats = {concept:'1 · The idea', watch:'2 · Watch it happen', demo:'2 · Watch it happen', call:'2 · Make your call', quiz:'2 · Make your call', try:'3 · Your turn — play it', result:'4 · How you did', end:'Lesson complete'};
+  storySync(mbeats[ph] || '60-second lesson', ph === 'concept' ? 0.08 : ph === 'end' ? 1 : (m.i + (ph==='result'?1:0.5)) / l.vars.length);
 }
 document.getElementById('microStart').onclick = () => { const m = state.micro; if (!m || state.mode === 'playing') return; microLoadVar(0); m.phase = 'watch'; setGuide('full'); m.msg = microVar().tip; microRender(); update(); };
 document.getElementById('microWatchBtn').onclick = () => microWatch();
@@ -13943,7 +14006,7 @@ function portWanted(){
   if (PORT.off || document.body.classList.contains('land') || !(vh > vw && vw <= 600)) return false;
   return !['coursePanel', 'trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'photoPanel', 'microPanel'].some(id => { const el = $pt(id); return el && !el.hidden; });
 }
-function portDrawer(which, open){
+function portDrawer(which, open){ const _wasBot = document.body.classList.contains('port-bot');
   if (open && which === 'bot' && isCpuTurn()) return; // the shot-controls drawer stays shut on the computer's turn
   document.body.classList.toggle('port-' + which, open);
   if (which === 'top') $pt('portTop').setAttribute('aria-expanded', String(open));
@@ -13953,6 +14016,7 @@ function portDrawer(which, open){
   }
   if (open && which === 'top') portToast('');
   portPlace();
+  if (document.body.classList.contains('story')) storySync();
 }
 function setPort(on){
   document.body.classList.toggle('port', on);
@@ -14004,8 +14068,9 @@ function portTick(){
   // a new course step, routine or trick opens its notes once; a match or the free table stays closed
   const key = bar ? bar.id + '|' + (bar.id === 'wcBar' ? $pt('wcName').textContent + $pt('wcProg').textContent : bar.id === 'tourBar' ? $pt('tourProg').textContent : bar.id === 'drillBar' ? $pt('dName').textContent : bar.id === 'trickBar' ? $pt('tkName').textContent : '') : '';
   if (bar !== PORT.bar){ if (!bar) portDrawer('top', false); PORT.bar = bar; }
-  if (key !== PORT.key){ PORT.key = key; PORT.msg = bar && PORT_MSG[bar.id] && $pt(PORT_MSG[bar.id]) ? $pt(PORT_MSG[bar.id]).textContent.trim() : ''; if (bar && /^(wcBar|tourBar|drillBar|trickBar)$/.test(bar.id)) portDrawer('top', true); }
-  $pt('portTop').hidden = !bar;
+  if (key !== PORT.key){ PORT.key = key; PORT.msg = bar && PORT_MSG[bar.id] && $pt(PORT_MSG[bar.id]) ? $pt(PORT_MSG[bar.id]).textContent.trim() : ''; if (bar && /^(tourBar|drillBar|trickBar)$/.test(bar.id)) portDrawer('top', true); }
+  $pt('portTop').hidden = !bar || document.body.classList.contains('story');
+  if (document.body.classList.contains('story') && document.body.classList.contains('port-top')) portDrawer('top', false);
   if (bar){ const h = document.body.classList.contains('port-top') ? '<i>Hide ▴</i>' : portSummary(bar); if ($pt('portTopTxt').innerHTML !== h) $pt('portTopTxt').innerHTML = h; }
   // what just happened: a short peek under the top tab, without opening the scores
   const mEl = bar && PORT_MSG[bar.id] ? $pt(PORT_MSG[bar.id]) : null, msg = mEl && !mEl.hidden ? mEl.textContent.trim() : '';
