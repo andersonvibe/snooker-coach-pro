@@ -1184,9 +1184,15 @@ body.apptabs-on .photo.cfmode,body.apptabs-on .learn{bottom:var(--tabH,66px)}
 .storybar .prow .primary{flex:1 1 auto;font-size:16px}
 @keyframes storyIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .storybar .storyin{animation:storyIn .35s cubic-bezier(.2,.8,.2,1) both}
-body.story.port #wcBar,body.story.port #microBar,body.story.port #tourBar,body.story.port #trickBar,body.story.port #drillBar{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:27;margin:0;height:min(38dvh,370px);max-height:38dvh;overflow:hidden;overscroll-behavior:contain;box-sizing:border-box;border-radius:20px 20px 0 0;border-bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));transform:none!important;visibility:visible!important;gap:6px}
+body.story.port #wcBar,body.story.port #microBar,body.story.port #tourBar,body.story.port #trickBar,body.story.port #drillBar{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:27;margin:0;height:auto;max-height:54dvh;overflow:hidden;overscroll-behavior:contain;box-sizing:border-box;border-radius:20px 20px 0 0;border-bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));transform:none!important;visibility:visible!important;gap:6px}
 .storybar>*{flex:none;min-width:0}
-.storybar .wcteach{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;min-height:38px;font-size:15px;line-height:1.4;padding:9px 12px}
+.storybar .wcteach{flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain;min-height:0;font-size:15px;line-height:1.45;padding:9px 12px}
+.storybar .wcteach.canscroll{mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent)}
+.storynav{display:flex;gap:8px;width:100%}
+.storynav button{flex:1 1 0;min-height:58px;font-size:17px;font-weight:700;border-radius:14px;padding:10px 6px}
+.storynav button.primary{flex:1.7 1 0;font-size:18px}
+.storylinks{display:flex;gap:6px;justify-content:flex-end;width:100%}
+.storylinks button{min-height:34px;font-size:13px;padding:5px 12px;border-radius:999px}
 .storybar .dname{font-size:20px}
 .storykicker{font-size:10px}
 .storybeat{font-size:12px}
@@ -1204,11 +1210,12 @@ body.story.port .pvbox .pvtop{top:8px}
 body.story.port .pvbox .pvcap{top:50px}
 body.story.port .pvbox .pvctl{bottom:8px}
 body.story .pvbtns{max-width:calc(100% - 104px)}
-body.story.port #drillBar{height:auto;overflow-y:auto}
+body.story.port #drillBar{overflow-y:auto}
 body.story.port .porttop{display:none!important}
 body.story.port .portbot{bottom:calc(var(--storyH,0px) + 6px)}
 body.story.port .sbar{bottom:var(--storyH,0px)}
 body.story.port .porttoast{display:none!important}
+body.story.land .storynav{margin-top:auto}
 body.story.land #wcBar,body.story.land #microBar,body.story.land #tourBar,body.story.land #trickBar,body.story.land #drillBar{position:fixed;left:0;top:0;bottom:var(--sbH,64px);width:var(--storyW,290px);max-height:none;overflow:hidden;overscroll-behavior:contain;box-sizing:border-box;margin:0;border-radius:0;border-left:0;border-top:0;border-bottom:0;padding:12px 12px 14px;visibility:visible!important;z-index:21;font-size:13.5px;gap:6px}
 body.story.land .landchip{display:none!important}
 @media (prefers-reduced-motion: reduce){.storybar .storyin{animation:none}.storytrack i{transition:none}}
@@ -1479,7 +1486,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v35</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v36</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -1623,13 +1630,14 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="tourscore" id="tourScore" hidden></div>
       <p class="lastshot wcteach" id="tourText"></p>
       <p class="lastshot toursay" id="tourSay" aria-live="polite" hidden></p>
-      <div class="prow">
-        <button class="primary" id="tourWatch">▶ Watch</button>
+      <div class="prow" id="tourLinks" hidden></div>
+      <div class="storynav">
         <button class="chip" id="tourPrev">‹ Back</button>
+        <button class="primary" id="tourWatch">▶ Watch</button>
+        <button class="primary" id="tourSkip" hidden>⏩ Skip</button>
         <button class="chip" id="tourNextBtn">Next ›</button>
       </div>
-      <div class="prow" id="tourLinks" hidden></div>
-      <div class="prow">
+      <div class="storylinks">
         <button class="chip" id="tourCards">Quick rule cards</button>
         <button class="chip" id="tourEnd">Menu</button>
       </div>
@@ -1650,9 +1658,11 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
         <button class="chip" id="wcTry">Try it yourself</button>
         <button class="chip" id="wcShow" hidden>Show me</button>
       </div>
-      <div class="prow">
+      <div class="storynav">
         <button class="chip" id="wcPrev">‹ Back</button>
         <button class="chip" id="wcNext">Next ›</button>
+      </div>
+      <div class="storylinks">
         <button class="chip" id="wcCourses">All courses</button>
         <button class="chip" id="wcEnd">Menu</button>
       </div>
@@ -1678,7 +1688,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
         <button class="primary" id="microNextBtn" hidden>Next shot ›</button>
         <button class="primary" id="microReplay" hidden>Play the lesson again</button>
       </div>
-      <div class="prow">
+      <div class="storylinks">
         <button class="chip" id="microListBtn">All lessons</button>
         <button class="chip" id="microEndBtn">Menu</button>
       </div>
@@ -3869,6 +3879,7 @@ function storySync(beat, frac){
   if (beatEl && beat) beatEl.textContent = beat;
   if (track && frac != null) track.style.width = Math.round(Math.max(0,Math.min(1,frac))*100) + '%';
   requestAnimationFrame(() => {
+    bar.querySelectorAll('.wcteach').forEach(el => el.classList.toggle('canscroll', el.scrollHeight > el.clientHeight + 2));
     const h = storyReserve();
     document.body.style.setProperty('--storyH', (bar.offsetHeight||0) + 'px');
     if (Math.abs(h - STORY_H) > 4){ STORY_H = h; resize(); }
@@ -4280,8 +4291,9 @@ function markPacks(info){
     if (group.length >= 2 && e.v > 0.4){ e.pack = group.length + 1; group.forEach(o => o.inPack = true); }
   }
 }
+function animNow(){ return Math.max(0, (performance.now() - state.animStart)/1000) * (state.animSpeed || 1); }
 function drawPlaying(sim, bs, info){
-    const t = Math.max(0, (performance.now() - state.animStart)/1000);
+    const t = animNow();
     const fi = Math.min(sim.frames.length-1, Math.floor(t*60));
     if (pathsOn()) drawPaths(bs, 0.35);
     drawWC(sim); drawTour();
@@ -4302,7 +4314,7 @@ function drawPlaying(sim, bs, info){
       fr.forEach((p,i) => { const q = prev[i]; if (p && q) sp += Math.hypot(p[0]-q[0], p[1]-q[1])*60; });
       setRoll(sp);
     }
-    const endT = (sim.frames.length-1)/60;
+    const endT = state.animEnd != null ? state.animEnd : (sim.frames.length-1)/60;
     if (t >= endT + DROP){ stopRoll(); if (state.mode === 'replaying') endReplay(); else finishShot(); }
     else requestAnimationFrame(draw);
 }
@@ -5077,7 +5089,7 @@ function startReplay(){
   const wait = showTable();
   initAudio();
   playSound(state.replay.sim.info.events[0], wait);
-  state.lastT = 0;
+  state.lastT = 0; state.animSpeed = 1; state.animEnd = null;
   if (PV.open) pvWatch();
   state.mode = 'replaying'; setLocked(true); state.animStart = performance.now() + wait*1000; draw();
   setTimeout(() => { if (state.mode === 'replaying') startRoll(); }, wait*1000);
@@ -5141,10 +5153,16 @@ function playShot(cueAct){
   initAudio();
   playSound(state.sim.info.events[0], wait);
   state.lastT = 0;
+  // watching a lesson demo: play it briskly and cut the long slow settle at the end
+  state.animSpeed = (state.tour && state.tour.running) ? 1.7 : ((state.wc && state.wc.phase === 'demo') || (state.micro && state.micro.phase === 'demo') || (state.trick && state.trick.phase === 'demo')) ? 1.4 : 1;
+  state.animEnd = null;
+  if (state.animSpeed > 1){ const fr = state.sim.frames; let last = 0;
+    for (let i = 1; i < fr.length; i++){ let m = 0; fr[i].forEach((q, j) => { const o = fr[i-1][j]; if (q && o) m = Math.max(m, Math.hypot(q[0]-o[0], q[1]-o[1])); }); if (m > 0.0006) last = i; }
+    state.animEnd = Math.min((fr.length-1)/60, last/60 + 0.35); }
   if (reduce){ finishShot(); return; }
   setTimeout(() => { if (state.mode === 'playing') startRoll(); }, wait*1000);
   state.mode = 'playing'; setLocked(true); state.animStart = performance.now() + 60 + wait*1000; draw();
-  const shotId = state.shotId = (state.shotId || 0) + 1, lasts = (state.sim.frames.length/60 + DROP + 2 + wait)*1000;
+  const shotId = state.shotId = (state.shotId || 0) + 1, lasts = (((state.animEnd != null ? state.animEnd : state.sim.frames.length/60) + DROP + 2) / (state.animSpeed || 1) + wait)*1000;
   setTimeout(() => { if (state.mode === 'playing' && state.shotId === shotId){ stopRoll(); finishShot(); } }, lasts);
 }
 /* ---------- swipe to cue: pace by feel ----------
@@ -9486,6 +9504,7 @@ function tourAim(step){
   return null;
 }
 const PNAME = i => `Player ${i + 1}`;
+function tourTimer(fn, ms){ const t = state.tour; const id = setTimeout(fn, ms); if (t){ (t.timers = t.timers || []).push(id); } return id; }
 function tourWatch(){
   const t = state.tour; if (!t || t.running) return;
   if (t.phase === 'done') tourLoad();
@@ -9497,8 +9516,8 @@ function tourNext(){
   if (t.step >= steps.length){ t.running = false; t.phase = 'done'; tourRender(); return; }
   const step = steps[t.step];
   if (step.turn != null) t.turn = step.turn;
-  if (step.do === 'say'){ t.say = step.say; t.step++; tourRender(); setTimeout(() => { if (state.tour === t) tourNext(); }, 2600); return; }
-  if (step.do === 'restore'){ if (t.pre){ state.setup = t.pre.setup; state.game.on = t.pre.on; } t.say = step.say; t.step++; tourRender(); update(); setTimeout(() => { if (state.tour === t) tourNext(); }, 2800); return; }
+  if (step.do === 'say'){ t.say = step.say; t.step++; tourRender(); tourTimer(() => { if (state.tour === t) tourNext(); }, 1400); return; }
+  if (step.do === 'restore'){ if (t.pre){ state.setup = t.pre.setup; state.game.on = t.pre.on; } t.say = step.say; t.step++; tourRender(); update(); tourTimer(() => { if (state.tour === t) tourNext(); }, 1500); return; }
   if (step.do === 'report'){
     if (step.say === 'snookered'){
       const sn = isSnookered(state.setup, state.game);
@@ -9508,20 +9527,20 @@ function tourNext(){
       const ch = quickBestPot(state.setup, state.game);
       t.say = `Now ${PNAME(t.turn)}’s best pot is only about a <b>${Math.round(ch*100)}% chance</b>.`;
     }
-    t.step++; tourRender(); setTimeout(() => { if (state.tour === t) tourNext(); }, 3000); return;
+    t.step++; tourRender(); tourTimer(() => { if (state.tour === t) tourNext(); }, 1600); return;
   }
   state.game.freeBall = !!step.freeBall;
   t.say = step.say ? step.say : 'Thinking…'; tourRender();
   setTimeout(() => {
     if (state.tour !== t) return;
     const sh = tourAim(step);
-    if (!sh){ t.say = (step.say || '') + ' (No shot found.)'; t.step++; tourRender(); setTimeout(() => { if (state.tour === t) tourNext(); }, 1500); return; }
+    if (!sh){ t.say = (step.say || '') + ' (No shot found.)'; t.step++; tourRender(); tourTimer(() => { if (state.tour === t) tourNext(); }, 800); return; }
     t.pre = {setup:JSON.parse(JSON.stringify(state.setup)), on:state.game.on};
     t.stepNotes = sh.next && sh.next.id ? [{type:'ring', id:sh.next.id, col:'#7fd4ff'}] : null;
     if (!step.say && sh.id) t.say = `${PNAME(t.turn)}: the ${INFO[kindOf(sh.id)].name} into the ${sh.pocket.name.replace(' pocket', '')}${sh.next && sh.next.id ? `, with the white set for the ${INFO[kindOf(sh.next.id)].name} (ringed in blue)` : ''}.`;
     state.a = sh.a; state.b = sh.b; state.pace = sh.pace; paceEl.value = sh.pace; setElev(4);
     setAimTheta(sh.theta); update(); tourRender();
-    setTimeout(() => { if (state.tour === t){ document.getElementById('play').disabled = false; document.getElementById('play').onclick(); } }, 700);
+    tourTimer(() => { if (state.tour === t){ document.getElementById('play').disabled = false; document.getElementById('play').onclick(); } }, 350);
   }, 60);
 }
 function tourFinish(){
@@ -9537,7 +9556,7 @@ function tourFinish(){
   if (v.foul || v.points <= 0){ t.turn = 1 - t.turn; t.brk = 0; }
   t.step++;
   tourRender();
-  setTimeout(() => { if (state.tour === t){ state.mode = 'setup'; update(); setTimeout(() => { if (state.tour === t) tourNext(); }, 900); } }, 1500);
+  tourTimer(() => { if (state.tour === t){ state.mode = 'setup'; update(); tourTimer(() => { if (state.tour === t) tourNext(); }, 300); } }, 650);
   requestAnimationFrame(draw);
 }
 function tourRender(){
@@ -9552,6 +9571,7 @@ function tourRender(){
   if (t.score) sb.innerHTML = [0, 1].map(i => `<span class="tsc${t.turn === i ? ' on' : ''}"><b>${PNAME(i)}${t.turn === i && t.brk ? ` <i>break ${t.brk}</i>` : ''}</b><span class="tscore">${t.score[i]}</span></span>`).join('');
   const hasSteps = !!(sc.steps && sc.steps.length);
   $t('tourWatch').hidden = !hasSteps || t.running;
+  $t('tourSkip').hidden = !t.running;
   $t('tourWatch').textContent = t.phase === 'done' ? '↻ Watch again' : '▶ Watch';
   $t('tourPrev').disabled = t.i === 0 || t.running; $t('tourNextBtn').disabled = t.i >= n - 1 || t.running;
   $t('tourNextBtn').textContent = t.i >= n - 1 ? 'Finished' : 'Next ›';
@@ -9596,7 +9616,14 @@ function drawTour(){
   }
   ctx.restore();
 }
+function tourSkip(){
+  const t = state.tour; if (!t || !t.running) return;
+  (t.timers || []).forEach(clearTimeout); t.timers = [];
+  if (state.mode === 'playing'){ state.animSpeed = 8; state.animStart = performance.now() - 60000; return; } // ball shot finishes at once, tourFinish advances
+  t.step = (tourScene().steps || []).length; t.running = false; t.phase = 'done'; tourRender();
+}
 document.getElementById('tourWatch').onclick = tourWatch;
+document.getElementById('tourSkip').onclick = tourSkip;
 document.getElementById('tourPrev').onclick = () => { const t = state.tour; if (t && t.i > 0 && !t.running){ t.i--; tourLoad(); } };
 document.getElementById('tourNextBtn').onclick = () => { const t = state.tour; if (t && t.i < t.scenes.length - 1 && !t.running){ t.i++; tourLoad(); } };
 document.getElementById('tourEnd').onclick = () => { tourEnd(); applyPreset('practice'); openMenu(); };
@@ -9840,7 +9867,7 @@ function wcRunDemo(){
   const r = wcSetShot(d.shot);
   w.msg = `<b>Watch:</b> ${d.label}`; wcRender();
   if (!r){ w.msg = 'No shot found here.'; wcRender(); return; }
-  setTimeout(() => { if (state.wc === w && w.phase === 'demo') wcPlay(); }, 900);
+  setTimeout(() => { if (state.wc === w && w.phase === 'demo') wcPlay(); }, 450);
 }
 function wcPredict(){
   const w = state.wc, st = wcStep(); if (!st.predicts || !st.predicts.length){ wcTry(); return; }
@@ -10057,7 +10084,7 @@ function wcFinish(){
     w.brk = null;
     w.demoIdx++;
     if (w.after === 'practice'){ w.after = null; w.phase = 'afterDemo'; w.msg = 'That’s one way. Your go again…'; setTimeout(() => { if (state.wc === w) wcTry(); }, 2000); }
-    else if (w.demoIdx < st.demos.length) setTimeout(() => { if (state.wc === w && w.phase === 'demo') wcRunDemo(); }, 1800);
+    else if (w.demoIdx < st.demos.length) setTimeout(() => { if (state.wc === w && w.phase === 'demo') wcRunDemo(); }, 900);
     else { w.phase = 'afterDemo'; w.msg = st.predicts && st.predicts.length ? 'Now you: <b>predict</b> what happens, then <b>try it</b> yourself.' : 'Now <b>try it</b> yourself.'; }
   } else if (w.phase === 'predicting'){
     w.phase = 'reveal'; w.lastEnd = null; w.lastTrace = null;
@@ -13011,7 +13038,7 @@ function pvWatch(){
 }
 function pvLiveBalls(){
   const sim = (state.mode === 'replaying' && state.replay) ? state.replay.sim : state.sim; if (!sim || !sim.frames || !sim.frames.length) return state.setup;
-  const t = Math.max(0, (performance.now() - state.animStart)/1000), fr = sim.frames[Math.min(sim.frames.length - 1, Math.floor(t*60))];
+  const t = animNow(), fr = sim.frames[Math.min(sim.frames.length - 1, Math.floor(t*60))];
   const out = []; fr.forEach((q, i) => { if (q) out.push({id:sim.bs[i].id, x:q[0], y:q[1]}); });
   return out;
 }
@@ -13749,7 +13776,7 @@ function pvDropPos(e, tt, s){
 function pvBallsNow(){
   const out = [], seen = new Set(), sim = (state.mode === 'replaying' && state.replay) ? state.replay.sim : state.sim, live = !!(PV.live && sim && sim.frames && sim.frames.length);
   if (live){
-    const t = Math.max(0, (performance.now() - state.animStart)/1000), fr = sim.frames[Math.min(sim.frames.length - 1, Math.floor(t*60))];
+    const t = animNow(), fr = sim.frames[Math.min(sim.frames.length - 1, Math.floor(t*60))];
     fr.forEach((q, i) => { if (q){ out.push({id:sim.bs[i].id, x:q[0], y:q[1], z:R}); seen.add(sim.bs[i].id); } });
     for (const e of (sim.info && sim.info.events) || []){
       if (e.type !== 'pot' || t < e.t) continue;
