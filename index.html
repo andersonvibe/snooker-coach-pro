@@ -1388,7 +1388,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <button class="mhowto" data-htp><span class="mhticon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8" fill="none" stroke="#f2d488" stroke-width="2" opacity=".85"/><rect x="13" y="8" width="6" height="21" rx="3" fill="#fffaf0"/><circle cx="16" cy="11" r="2" fill="#c4161c"/></svg></span><span><b>How to play</b><span>Start with the buttons: a two-minute tour in a real frame, step by step.</span></span></button>
       <button class="mtile mrow mpic" data-go="learn"><span class="mbanner mph-learn" aria-hidden="true"></span><b>New to snooker? Start here</b><span>The rules played out on the table, tactics, the history and the greats.</span></button>
       <button class="mtile mrow mpic bl" data-go="courses"><span class="mbanner mph-routines" aria-hidden="true"></span><b>Coaching courses</b><span>Fifteen courses, step by step: aiming, potting, pace, where the white goes, side and cushions, then break-building, the black and the pack, safety, snookers, plants, the pack and doubles. Watch, predict, then try it.</span></button>
-      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, a few shots: watch it played, then play it yourself and finish the white in the target. Parallel-ball position play, stop it in the ring, same pot five finishes, same bank four rebounds, play for the next ball, the impossible frozen pot, find the contact point, call the white, call the spin, aim off for side, and find the double with an X.</span></button>
+      <button class="mtile mrow mpic" data-go="micro"><span class="mbanner mph-learn" aria-hidden="true"></span><b>60-second lessons</b><span>One idea, a few shots: watch it played, then play it yourself and finish the white in the target. Parallel-ball position play, stop it in the ring, same pot five finishes, same bank four rebounds, play for the next ball, the impossible frozen pot, find the contact point, call the white, call the spin, aim off for side, find the double with an X, and throw bends the plant.</span></button>
       <div class="mcard mprac"><span class="mbanner mph-practice" aria-hidden="true"></span><b>Practise</b><span>Set up any shot on a free table and see where every ball goes, or work through scored routines: line-ups, long pots and drills.</span>
         <div class="mpbtns"><button class="mtile mpb" data-go="practice">Free table</button><button class="mtile mpb" data-go="routines">Scored routines</button></div></div>
     </section>
@@ -4810,7 +4810,7 @@ function paceText(){
 function cap(t){ return t[0].toUpperCase()+t.slice(1); }
 function results(){
   if (state.trick){ document.getElementById('resultList').innerHTML = '<li>Trick shots: no hints. Judge it yourself.</li>'; return; }
-  if (state.micro && state.micro.phase === 'try'){ const ml = microLesson(); if (ml && ml.call){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called zone ${'ABC'[state.micro.call]}. Pot the red with the strike as set and land the white there.</li>`; return; } if (ml && ml.squirt){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called aim ${['left', 'straight', 'right'][state.micro.call]}. The side and pace are set; pot the red.</li>`; return; } if (ml && ml.spin){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called ${['left side', 'no side', 'right side'][state.micro.call]}. The side and pace are set; aim a hair toward the side used, for the squirt, and pot the red.</li>`; return; } if (ml && ml.xbank){ document.getElementById('resultList').innerHTML = '<li>Your shot: double the red off the far cushion into the middle pocket. Straight across, two lines, X, drop to the cushion — send the red at that spot, plain ball, hard pace; softer bends long.</li>'; return; } if (ml && ml.aim){ document.getElementById('resultList').innerHTML = state.micro.aimMethod === 'twodot' ? '<li>Your shot: pot the red dead down the pocket line. Two dots, connect them, slide the line to the white’s centre — same aim as the ghost ball.</li>' : '<li>Your shot: pot the red dead down the pocket line. Pocket line, contact point, ghost ball — aim the white’s centre at the ghost.</li>'; return; } const zw = microZoneWord(); document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
+  if (state.micro && state.micro.phase === 'try'){ const ml = microLesson(); if (ml && ml.call){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called zone ${'ABC'[state.micro.call]}. Pot the red with the strike as set and land the white there.</li>`; return; } if (ml && ml.squirt){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called aim ${['left', 'straight', 'right'][state.micro.call]}. The side and pace are set; pot the red.</li>`; return; } if (ml && ml.spin){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called ${['left side', 'no side', 'right side'][state.micro.call]}. The side and pace are set; aim a hair toward the side used, for the squirt, and pot the red.</li>`; return; } if (ml && ml.xbank){ document.getElementById('resultList').innerHTML = '<li>Your shot: double the red off the far cushion into the middle pocket. Straight across, two lines, X, drop to the cushion — send the red at that spot, plain ball, hard pace; softer bends long.</li>'; return; } if (ml && ml.combo){ document.getElementById('resultList').innerHTML = '<li>Your shot: plant the second red into the corner. The plant line points at the jaw — aim a touch fuller than the plant, slow, centre ball, and throw bends it in.</li>'; return; } if (ml && ml.aim){ document.getElementById('resultList').innerHTML = state.micro.aimMethod === 'twodot' ? '<li>Your shot: pot the red dead down the pocket line. Two dots, connect them, slide the line to the white’s centre — same aim as the ghost ball.</li>' : '<li>Your shot: pot the red dead down the pocket line. Pocket line, contact point, ghost ball — aim the white’s centre at the ghost.</li>'; return; } const zw = microZoneWord(); document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
   if (state.match && !pathsOn()){ document.getElementById('resultList').innerHTML = '<li>In a frame, where the balls will go is hidden: you judge it, as on a real table. Set the guide to Full paths to see it.</li>'; return; }
   const {bs, info} = state.sim; const out = [];
   const tname = state.target ? INFO[kindOf(state.target)].name : null;
@@ -10621,6 +10621,43 @@ const MICRO_LESSONS = [
       inZoneMsg:'<b>Doubled in, with no lines drawn.</b> That is the whole method — now it is yours.',
       cue:[0.9363, 0.6765], red:[1.12, 1.30], pocket:CP.RM, shot:{a:0, b:0, pace:3.2, theta:1.284349}, tryTheta:1.336808, tryPace:3.0},
    ]},
+  {id:'comboThrow', name:'Throw bends the plant', combo:true,
+   blurb:'A plant that points at the jaw, not the pocket — and still goes in. Friction between the two reds throws the second one off the plant line; aim a touch fuller and let throw bend it in.',
+   concept:'A <b>plant</b> (combo) is two reds in line: hit the first into the second and the second goes where the line through both centres points — the <b>plant line</b>. Almost. As the first red slides across the second, friction <b>throws</b> the second red off that line, towards the side the first red came from. Here the plant line points at the <b>jaw</b>, about 3 cm wide of the pocket, and throw bends the second red <b>1.5–2.3 cm</b> at the pocket — jaw to centre. So the rule is: <b>plant line at the jaw, aim a touch fuller than the plant, throw bends it in.</b> Aim dead on the plant line and the second red stays on it and hits the jaw. The closer the two reds, the more throw; give the first red room to roll and the throw fades, so aim nearer the plant line. Play it <b>slow</b> — not because slow throws more (it doesn’t), but because slow gives you the <b>widest margin</b>. <b>Centre ball only</b>: side spin just shoves the whole plant sideways, so leave it out. One point for aiming fuller by the right amount, one for the pot. On a real table: two reds about a ball’s width apart, second red roughly 45 cm from a corner, plant line at the jaw — aim a touch fuller, slow, centre ball.',
+   zoneWord:'fuller aim', endWord:'fuller aim',
+   verdicts:['Full marks. Plant line at the jaw, a touch fuller, slow and centre ball — throw bent every one in.',
+             'Nearly there. Read the plant line first, then aim a touch fuller than it: the closer the reds, the fuller you aim.',
+             'That’s the lesson: the plant line points at the jaw and friction does the rest. Aim a touch fuller than the plant, slow, centre ball, and let throw bend the second red in. Play it again and watch the second red leave the plant line.'],
+   vars:[
+     {name:'Plant line at the jaw', kind:'centre', strikeLabel:'CENTRE · SLOW', lines:3,
+      plantTheta:-0.680678, fullSign:1, aimCentre:1.18, aimTol:0.9,
+      tip:'Every line drawn. The <b>plant line</b> through both reds points at the <b>jaw</b> — on geometry alone this misses. Aim a <b>touch fuller</b> on the first red (the gold ghost), slow, centre ball, and friction <b>throws</b> the second red off the plant line and into the pocket. Watch it bend.',
+      tryMsg:'<b>Your turn:</b> the aim starts dead on the plant line — that hits the jaw. Move it a <b>touch fuller</b> on the first red, centre ball, slow pace. Fine aim is in Shot controls.',
+      inZoneMsg:'<b>Thrown in.</b> Plant line at the jaw, a touch fuller, and friction bent the second red into the pocket.',
+      cue:[2.6808, 0.6846], red:[3.1082, 0.3385], extra:[['red2', 3.1704, 0.2881]], pocket:CP.RT,
+      shot:{a:0, b:0, pace:1.4, theta:-0.66016}, tryTheta:-0.680678, tryPace:1.4},
+     {name:'Same plant, other side', kind:'centre', strikeLabel:'CENTRE · SLOW', lines:2,
+      plantTheta:-0.541052, fullSign:-1, aimCentre:1.20, aimTol:0.9,
+      tip:'The plant mirrored: now the plant line points at the <b>other jaw</b>, and throw bends the second red back the other way. Same rule — <b>a touch fuller</b> than the plant, slow, centre ball. In your turn the labels go; the lines stay.',
+      tryMsg:'<b>Your turn:</b> no labels. Plant line at the jaw, aim a touch fuller than the plant, centre ball, slow. Dead on the plant line is the jaw, every time.',
+      inZoneMsg:'<b>Thrown in from the other side.</b> Throw always bends the second red towards where the first red came from — read which jaw, then aim fuller.',
+      cue:[2.6304, 0.6126], red:[3.1018, 0.3293], extra:[['red2', 3.1704, 0.2881]], pocket:CP.RT,
+      shot:{a:0, b:0, pace:1.4, theta:-0.56207}, tryTheta:-0.541052, tryPace:1.4},
+     {name:'Wider gap, less throw', kind:'centre', strikeLabel:'CENTRE · SLOW', lines:1,
+      plantTheta:-0.680678, fullSign:1, aimCentre:0.42, aimTol:0.30,
+      tip:'Same plant line at the jaw, but the reds are <b>further apart</b> — the first red has room to start rolling, so there is <b>much less throw</b>. Aim only a <b>hair fuller</b> than the plant this time: the full amount from the first shot now overthrows it past the pocket. The gap is the dial.',
+      tryMsg:'<b>Your turn:</b> just the plant and pocket lines left. Wider gap, less throw — aim a <b>hair fuller</b> than the plant line, not the full touch. Centre ball, slow.',
+      inZoneMsg:'<b>In, with barely any bend.</b> Wider gap, less throw — you aimed nearer the plant line and that was right.',
+      cue:[2.6415, 0.7164], red:[3.0690, 0.3702], extra:[['red2', 3.1704, 0.2881]], pocket:CP.RT,
+      shot:{a:0, b:0, pace:1.6, theta:-0.67335}, tryTheta:-0.680678, tryPace:1.6},
+     {name:'Cut into the plant, no lines', kind:'centre', strikeLabel:'CENTRE · SLOW', lines:0,
+      plantTheta:-1.35095, fullSign:1, aimCentre:0.88, aimTol:0.70,
+      tip:'Now you are <b>cutting into</b> the plant at an angle, and in your turn there are <b>no lines at all</b> — as on a real table. The plant line still points at the jaw; the cut does not change the rule. A touch fuller, slow, centre ball — and no side — side only shoves the plant sideways.',
+      tryMsg:'<b>Your turn:</b> no lines drawn. Read the plant line standing up — it points at the jaw — then aim a touch fuller than the plant, centre ball, slow.',
+      inZoneMsg:'<b>Thrown in, cut and all, with no lines drawn.</b> Plant line at the jaw, a touch fuller: that is the whole method.',
+      cue:[2.9566, 0.8671], red:[3.1082, 0.3385], extra:[['red2', 3.1704, 0.2881]], pocket:CP.RT,
+      shot:{a:0, b:0, pace:1.6, theta:-1.33559}, tryTheta:-1.35095, tryPace:1.6},
+   ]},
 ];
 const microLesson = () => state.micro && MICRO_LESSONS.find(l => l.id === state.micro.id);
 const microVar = () => { const m = state.micro, l = microLesson(); return l && l.vars[m.i]; };
@@ -10704,6 +10741,48 @@ function drawMicroXBank(){
   }
   ctx.restore();
 }
+// the plant construction on the cloth: plant line through both reds extended to the
+// jaw it points at, pocket line from the second red, and the gold ghost where the
+// white's centre goes for the fuller aim. Throw bends the second red from the plant
+// line to the pocket line. Fades like the other constructions (v.lines 3..0).
+function drawMicroCombo(){
+  const m = state.micro, v = microVar(); if (!m || !v) return;
+  const level = m.phase === 'try' ? (v.lines != null ? v.lines : 3) : 3;
+  if (level <= 0) return;
+  const o = state.setup.find(b => b.id === 'red1'), o2 = state.setup.find(b => b.id === 'red2'), pk = pocketNamed(v.pocket);
+  if (!o || !o2 || !pk) return;
+  const [px, py] = pocketAim(pk);
+  const vd = Math.hypot(o2.x - o.x, o2.y - o.y), vx = (o2.x - o.x)/vd, vy = (o2.y - o.y)/vd;
+  const jaw = [o2.x + vx*0.45, o2.y + vy*0.45];
+  // ghost centre for the taught fuller aim: on the demo aim line, one ball-diameter
+  // of contact from the first red's centre
+  const th = v.shot.theta, ux = Math.cos(th), uy = Math.sin(th);
+  const dx = o.x - v.cue[0], dy = o.y - v.cue[1], proj = dx*ux + dy*uy;
+  const perp2 = Math.max(0, dx*dx + dy*dy - proj*proj);
+  const back = Math.sqrt(Math.max(0, 4*R*R - perp2));
+  const ghost = [v.cue[0] + ux*(proj - back), v.cue[1] + uy*(proj - back)];
+  ctx.save(); ctx.lineCap = 'round';
+  const label = (txt, x, y, col) => { ctx.font = `600 ${Math.max(11, s*0.04)}px Barlow, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText(txt, X(x, y) + 6, Y(x, y)); ctx.fillStyle = col; ctx.fillText(txt, X(x, y) + 6, Y(x, y)); };
+  // plant line: through both reds, on to the jaw
+  ctx.strokeStyle = level >= 2 ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+  poly([[o.x - vx*0.10, o.y - vy*0.10], jaw]); ctx.stroke();
+  // pocket line from the second red
+  ctx.strokeStyle = level >= 2 ? 'rgba(127,212,255,0.95)' : 'rgba(127,212,255,0.55)';
+  poly([[px, py], [o2.x, o2.y]]); ctx.stroke(); ctx.setLineDash([]);
+  // jaw marker where the plant line points
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(X(jaw[0], jaw[1]), Y(jaw[0], jaw[1]), Math.max(3, R*s*0.28), 0, Math.PI*2); ctx.fill();
+  ctx.lineWidth = 1.2; ctx.strokeStyle = '#06324a'; ctx.stroke();
+  // ghost ball for the fuller aim
+  ctx.strokeStyle = level >= 2 ? 'rgba(255,214,77,0.95)' : 'rgba(255,214,77,0.55)'; ctx.lineWidth = 2;
+  circle(ghost[0], ghost[1], R*s); ctx.stroke();
+  if (level >= 3){
+    label('plant line — at the jaw', (o2.x + jaw[0])/2, (o2.y + jaw[1])/2, '#ffffff');
+    label('pocket line', (o2.x + px)/2, (o2.y + py)/2, '#7fd4ff');
+    label('aim fuller: ghost here', ghost[0], ghost[1] - 0.07, '#ffd64d');
+    label('throw bends it in', o2.x + 0.05, o2.y + 0.10, '#ffd64d');
+  }
+  ctx.restore();
+}
 function drawMicroAim(){
   const m = state.micro; if (!m) return;
   const l = microLesson(); if (!l) return;
@@ -10711,6 +10790,7 @@ function drawMicroAim(){
   if (l.spin){ drawMicroSpin(); return; }
   if (l.squirt){ drawMicroSquirt(); return; }
   if (l.xbank){ drawMicroXBank(); return; }
+  if (l.combo){ drawMicroCombo(); return; }
   if (!l.aim) return;
   const v = microVar(); if (!v) return;
   const level = m.phase === 'try' ? (v.lines != null ? v.lines : 3) : 3;
@@ -11036,7 +11116,7 @@ function microWatch(){
 // is plain to see. Timed from the shot's own frames, the way the pocket-cam cut is.
 function microReveal(m){
   const sim = state.sim; if (!sim || !sim.frames || !PV.open) return;
-  const ri = sim.bs.findIndex(b => b.id === 'red1');
+  const ri = sim.bs.findIndex(b => b.id === (microLesson() && microLesson().combo ? 'red2' : 'red1'));
   let potF = -1;
   if (ri >= 0) for (let i = 0; i < sim.frames.length; i++){ if (!sim.frames[i][ri]){ potF = i; break; } }
   const start = Math.min(1.4, Math.max(0.6, (potF > 0 ? potF/60 : 0.6) + 0.1));
@@ -11187,6 +11267,28 @@ function microJudge(sim){
     else if (sim.info.firstHit !== 'red1') msg = '<b>Missed the red altogether.</b> The white only has to send the red at the aim point — plain ball, full-ish contact.';
     else if (onAim) msg = `<b>Right spot, wrong pace.</b> The red went at the aim point and didn’t drop.${ls}`;
     else msg = `<b>The red didn’t go in</b> — it was sent ${dev != null ? dev.toFixed(1) + '° ' : ''}off the aim point. Straight across, two lines, X, drop to the cushion: that spot, hard pace.${ls}`;
+    return {pts, msg, potted, inZone:onAim};
+  }
+  if (l.combo){
+    const red2 = sim.bs.find(b => b.id === 'red2'), red1 = sim.bs.find(b => b.id === 'red1'), cue = sim.bs[0], blk = sim.bs.find(b => b.id === 'black');
+    const potted = red2 && red2.pocket === v.pocket, inOff = !!cue.pocket;
+    const played = m.played || {};
+    // aim offset from the plant line, in degrees, positive = fuller than the plant
+    const off = played.theta == null ? null : v.fullSign*wrapA(played.theta - v.plantTheta)*180/Math.PI;
+    const onAim = off != null && Math.abs(off - v.aimCentre) <= v.aimTol;
+    const pts = (onAim && !inOff ? 1 : 0) + (potted && !inOff && !(blk && blk.pocket) ? 1 : 0);
+    const distCm = Math.hypot(v.red[0] - v.cue[0], v.red[1] - v.cue[1])*100;
+    const errCm = off == null ? null : Math.round(Math.abs(off - v.aimCentre)*Math.PI/180*distCm*10)/10;
+    let msg;
+    if (inOff) msg = '<b>In-off!</b> The white followed through. Slow, centre ball — the plant does the travelling, not the white.';
+    else if (blk && blk.pocket) msg = '<b>The black went in</b> — in a frame that’s a foul. This plant is for the corner pocket.';
+    else if (red1 && red1.pocket && !potted) msg = '<b>The first red went in, not the second.</b> That is far too full — you have driven the first red through instead of planting it. A touch fuller than the plant line, no more.';
+    else if (potted && onAim) msg = v.inZoneMsg || '<b>Thrown in.</b> Plant line at the jaw, a touch fuller, throw bent it in.';
+    else if (potted) msg = '<b>It dropped</b> — but the aim was not the fuller amount this plant wants; you got away with one. Read the plant line, then aim fuller by the right amount for the gap.';
+    else if (sim.info.firstHit !== 'red1') msg = '<b>Missed the first red altogether.</b> The white only has to meet it a touch fuller than the plant line — centre ball, slow.';
+    else if (off != null && off < v.aimCentre - v.aimTol) msg = `<b>Too thin — not full enough.</b> Your aim was about <b>${errCm} cm</b> thin of the fuller aim at the first red, so the second red stayed near the plant line and found the jaw. Aim a touch fuller and let throw bend it in.`;
+    else if (off != null && off > v.aimCentre + v.aimTol) msg = `<b>Too full.</b> Your aim was about <b>${errCm} cm</b> fuller than this plant wants at the first red, so throw over-bent the second red past the pocket. ${v.aimCentre < 0.6 ? 'Wider gap, less throw — aim nearer the plant line.' : 'A touch fuller than the plant, no more.'}`;
+    else msg = '<b>Right aim, no drop.</b> The fuller aim was there; check the pace stayed slow and the strike stayed centre ball.';
     return {pts, msg, potted, inZone:onAim};
   }
   const red = sim.bs.find(b => b.id === 'red1'), cue = sim.bs[0], blk = sim.bs.find(b => b.id === 'black'), sh = m.played || {};
