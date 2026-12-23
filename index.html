@@ -1178,17 +1178,17 @@ body.apptabs-on .photo.cfmode,body.apptabs-on .learn{bottom:var(--tabH,66px)}
 .storytrack{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .storytrack i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#c4161c,#f2d488);transition:width .45s cubic-bezier(.2,.8,.2,1)}
 .storybar .wcteach{background:color-mix(in srgb,var(--brass,#c9a24a) 14%,var(--surface));border-left:4px solid #c4161c;border-radius:0 10px 10px 0;padding:12px 14px;font-size:16px;line-height:1.5}
-.storybar #wcMsg,.storybar #microMsg{font-size:15.5px;line-height:1.45}
+.storybar #wcMsg,.storybar #microMsg,.storybar #tourSay,.storybar #tkMsg,.storybar #dLast{font-size:15.5px;line-height:1.45}
 .storybar .prow button{min-height:44px}
 .storybar .prow .primary{flex:1 1 auto;font-size:16px}
 @keyframes storyIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .storybar .storyin{animation:storyIn .35s cubic-bezier(.2,.8,.2,1) both}
-body.story.port #wcBar,body.story.port #microBar{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:27;margin:0;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;border-radius:20px 20px 0 0;border-bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));transform:none!important;visibility:visible!important}
+body.story.port #wcBar,body.story.port #microBar,body.story.port #tourBar,body.story.port #trickBar,body.story.port #drillBar{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:27;margin:0;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;border-radius:20px 20px 0 0;border-bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));transform:none!important;visibility:visible!important}
 body.story.port .porttop{display:none!important}
 body.story.port .portbot{bottom:calc(var(--storyH,0px) + 6px)}
 body.story.port .sbar{bottom:var(--storyH,0px)}
 body.story.port .porttoast{display:none!important}
-body.story.land #wcBar,body.story.land #microBar{position:fixed;left:0;top:0;bottom:var(--sbH,64px);width:var(--storyW,320px);max-height:none;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;margin:0;border-radius:0;border-left:0;border-top:0;border-bottom:0;padding:14px 14px 16px;visibility:visible!important;z-index:21;font-size:14px}
+body.story.land #wcBar,body.story.land #microBar,body.story.land #tourBar,body.story.land #trickBar,body.story.land #drillBar{position:fixed;left:0;top:0;bottom:var(--sbH,64px);width:var(--storyW,320px);max-height:none;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;margin:0;border-radius:0;border-left:0;border-top:0;border-bottom:0;padding:14px 14px 16px;visibility:visible!important;z-index:21;font-size:14px}
 body.story.land .landchip{display:none!important}
 @media (prefers-reduced-motion: reduce){.storybar .storyin{animation:none}.storytrack i{transition:none}}
 
@@ -1458,6 +1458,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v34</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -1575,8 +1576,10 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
   </header>
 
   <section class="tablebox">
-    <div class="scoreboard drillbar" id="drillBar" hidden>
+    <div class="scoreboard drillbar storybar" id="drillBar" hidden>
+      <p class="storykicker">Practice routine</p>
       <div class="dhead"><span class="dname" id="dName"></span><span class="rlevel" id="dLevel"></span></div>
+      <p class="storybeat" id="dBeat"></p><div class="storytrack" aria-hidden="true"><i id="dTrack"></i></div>
       <div class="sbrow">
         <div class="sb"><span class="sblabel">Score</span><span class="sbnum big"><span id="dScore">0</span><span class="dof"> / <span id="dTarget">0</span></span></span></div>
         <div class="sb"><span class="sblabel" id="dProgLabel">Shot</span><span class="sbnum" id="dProg"></span></div>
@@ -1591,8 +1594,10 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
         <button class="chip" id="dEnd">End routine</button>
       </div>
     </div>
-    <div class="scoreboard trickbar" id="tourBar" hidden>
+    <div class="scoreboard trickbar storybar" id="tourBar" hidden>
+      <p class="storykicker">Learn to play snooker</p>
       <div class="dhead"><span class="dname" id="tourName"></span><span class="rlevel" id="tourProg"></span></div>
+      <p class="storybeat" id="tourBeat"></p><div class="storytrack" aria-hidden="true"><i id="tourTrack"></i></div>
       <div class="chiprow tourch" id="tourChapters" hidden></div>
       <div class="tourscore" id="tourScore" hidden></div>
       <p class="lastshot wcteach" id="tourText"></p>
@@ -1657,14 +1662,16 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
         <button class="chip" id="microEndBtn">Menu</button>
       </div>
     </div>
-    <div class="scoreboard trickbar" id="trickBar" hidden>
+    <div class="scoreboard trickbar storybar" id="trickBar" hidden>
+      <p class="storykicker">Trick shots</p>
       <div class="dhead"><span class="dname" id="tkName"></span><span class="rlevel">Trick shots</span></div>
+      <p class="storybeat" id="tkBeat"></p><div class="storytrack" aria-hidden="true"><i id="tkTrack"></i></div>
       <div class="sbrow">
         <div class="sb"><span class="sblabel">Score</span><span class="sbnum big" id="tkScore">0</span></div>
         <div class="sb"><span class="sblabel">Trick</span><span class="sbnum" id="tkProg"></span></div>
         <div class="sb"><span class="sblabel">Your best</span><span class="sbnum" id="tkBest">0</span></div>
       </div>
-      <p class="lastshot" id="tkDesc"></p>
+      <p class="lastshot wcteach" id="tkDesc"></p>
       <p class="rmeta" id="tkWorth"></p>
       <p class="lastshot" id="tkMsg" aria-live="polite"></p>
       <div class="prow">
@@ -3819,8 +3826,10 @@ function toWorld(px,py){ return portrait ? {x:L+RAIL-py/s, y:W+RAIL-px/s} : {x:p
 
 /* Learn story journey: panel reserves space; table fits in what remains, never underneath text. */
 let STORY_H = 0;
-function storyBar(){ const wc=document.getElementById('wcBar'), mi=document.getElementById('microBar');
-  if (state.wc && wc && !wc.hidden) return wc; if (state.micro && mi && !mi.hidden) return mi; return null; }
+function storyBar(){ // every lesson-like bar: courses, micro-lessons, the rules/strategy tours, tricks, routines
+  const pairs = [[state.tour,'tourBar'],[state.wc,'wcBar'],[state.micro,'microBar'],[state.trick,'trickBar'],[state.drill,'drillBar']];
+  for (const [st,id] of pairs){ const el=document.getElementById(id); if (st && el && !el.hidden) return el; }
+  return null; }
 function storyReserve(){ const bar=storyBar(); if(!bar) return 0;
   if (document.body.classList.contains('land')) return 0;
   if (!document.body.classList.contains('port')) return 0;
@@ -3841,7 +3850,7 @@ function storySync(beat, frac){
   });
 }
 function storyBeatIn(bar){ if(!bar) return; bar.scrollTop = 0;
-  bar.querySelectorAll('.wcteach,#wcMsg,#microMsg').forEach(el=>{ el.classList.remove('storyin'); void el.offsetWidth; el.classList.add('storyin'); }); }
+  bar.querySelectorAll('.wcteach,#wcMsg,#microMsg,#tourSay,#tkMsg,#dLast').forEach(el=>{ el.classList.remove('storyin'); void el.offsetWidth; el.classList.add('storyin'); }); }
 
 let LAND_L = 0, LAND_R = 0, LAND_B = 64;
 function landLayout(){
@@ -3855,7 +3864,7 @@ function landLayout(){
   LAND_B = side ? stripSide : stripInline;
   document.body.classList.toggle('sb-side', side);
   document.body.style.setProperty('--sbH', LAND_B + 'px'); document.body.style.setProperty('--gapW', Math.min(130, Math.max(96, gap - 12)) + 'px'); document.body.style.setProperty('--moreW', mw + 'px');
-  const storyW = (state.wc || state.micro) ? Math.max(280, Math.min(340, vw*0.36)) : 0;
+  const storyW = (state.wc || state.micro || state.tour || state.trick || state.drill) ? Math.max(280, Math.min(340, vw*0.36)) : 0;
   document.body.style.setProperty('--storyW', storyW + 'px');
   LAND_L = storyW; LAND_R = mw;
   const drawer = true;
@@ -6585,8 +6594,9 @@ function renderDrill(){
   document.getElementById('dHowText').innerHTML = `<b>Goal:</b> ${def.goal}<br><b>Why it helps:</b> ${def.why}<br><b>Scoring:</b> ${def.scoring} <b>Target:</b> ${def.target}.`;
   document.getElementById('dRestart').textContent = d.done ? 'Try again' : 'Restart';
   document.getElementById('play').disabled = d.done;
+  storySync(d.done ? 'Done — try again or pick another routine' : 'Your turn — play it', def.kind === 'stations' ? Math.min(1, (d.i + 0.5) / Math.max(1, def.n)) : Math.min(1, d.score / Math.max(1, def.target)));
 }
-function endRoutine(){ state.drill = null; document.getElementById('play').disabled = false; applyPreset('practice'); }
+function endRoutine(){ state.drill = null; document.getElementById('drillBar').hidden = true; document.getElementById('play').disabled = false; storySync(); applyPreset('practice'); }
 document.getElementById('dRestart').onclick = () => {
   const d = state.drill; if (!d) return;
   if (d.def.kind === 'stations'){ d.i = 0; d.score = 0; d.done = false; d.last = ''; d.attempts++; loadStation(); }
@@ -7362,7 +7372,7 @@ function startFrame(){
 }
 function showMatchUI(on){
   document.querySelector('.panel.setup').hidden = on;
-  $m('drillBar').hidden = true;
+  $m('drillBar').hidden = true; storySync();
   $m('matchBar').hidden = !on;
   if (on){ $m('routinePanel').hidden = true; pPanel.hidden = true; }
   document.body.classList.toggle('in-match', on);
@@ -8408,7 +8418,7 @@ function endTricks(){
   if (!state.trick) return;
   state.trick = null; setGuide(state.savedGuide || 'full');
   document.querySelector('.panel.setup').hidden = false; document.querySelector('.suggest').hidden = false; document.body.classList.remove('in-match');
-  document.getElementById('trickBar').hidden = true; document.getElementById('play').disabled = false;
+  document.getElementById('trickBar').hidden = true; document.getElementById('play').disabled = false; storySync();
 }
 function openTrickPanel(){
   if (state.trick){ endTricks(); applyPreset('practice'); }
@@ -8776,6 +8786,7 @@ function renderTrick(){
   $t('tkHintBtn').hidden = over || !(tr.phase === 'try' || tr.phase === 'failed' || tr.phase === 'made');
   $t('tkHintBtn').textContent = (tr.hintLvl || 0) ? '💡 More help' : '💡 How do I play it?';
   document.getElementById('play').disabled = !(tr.phase === 'try') && tr.phase !== 'demo';
+  storySync(tr.phase === 'demo' ? '2 · Watch it happen' : over ? '3 · Done' : (tr.phase === 'made' || tr.phase === 'failed') ? '3 · How did you do?' : '1 · The idea — then your turn', (tr.i + (over ? 1 : 0.5)) / Math.max(1, tr.order.length));
 }
 document.getElementById('tkWatch').onclick = watchTrick;
 document.getElementById('tkNext').onclick = nextTrick;
@@ -9399,19 +9410,18 @@ function tourStart(key, ci){
   state.tour = {key, scenes:tourScenes(key), i:0, phase:'intro', say:'', running:false};
   if (ci) state.tour.i = Math.max(0, state.tour.scenes.findIndex(sc => sc.ci === ci));
   document.querySelector('.panel.setup').hidden = true; document.querySelector('.suggest').hidden = true; document.body.classList.add('in-match');
-  tourLoad();
-  setTimeout(() => { try { document.getElementById('tourBar').scrollIntoView({block:'start'}); } catch (e) {} }, 60);
+  tourLoad(); storyBeatIn(document.getElementById('tourBar'));
 }
 function tourEnd(){
   if (!state.tour) return;
   state.tour = null; state.rules = false; state.game = null;
   setGuide(state.tourGuide || 'short');
   document.querySelector('.panel.setup').hidden = false; document.querySelector('.suggest').hidden = false; document.body.classList.remove('in-match');
-  document.getElementById('tourBar').hidden = true; document.getElementById('play').disabled = false;
+  document.getElementById('tourBar').hidden = true; document.getElementById('play').disabled = false; storySync();
 }
 function tourScene(){ const t = state.tour; return t && t.scenes[t.i]; }
 function tourLoad(){
-  const t = state.tour, sc = tourScene();
+  const t = state.tour, sc = tourScene(); storyBeatIn(document.getElementById('tourBar'));
   t.phase = 'intro'; t.say = ''; t.step = 0; t.running = false; t.stepNotes = null; t.pre = null; t.lastMsg = '';
   t.score = sc.score ? sc.score.slice() : null; t.turn = sc.turn || 0; t.brk = 0;
   state.setup = sc.balls().map(b => ({...b}));
@@ -9531,6 +9541,7 @@ function tourRender(){
   $t('tourChapters').querySelectorAll('[data-tc]').forEach(b => b.onclick = () => { if (t.running) return; t.i = t.scenes.findIndex(s => s.ci === +b.dataset.tc); tourLoad(); });
   $t('tourCards').hidden = t.key !== 'rules';
   document.getElementById('play').disabled = true;
+  storySync(t.phase === 'running' ? '2 · Watch it happen' : t.phase === 'done' ? '3 · Done — on to the next scene' : hasSteps ? '1 · The idea — then watch it happen' : '1 · The idea', (t.i + (t.phase === 'done' ? 1 : 0.5)) / n);
 }
 function tourLink(l){
   if (l.routine){ tourEnd(); startRoutine(l.routine); return; }
@@ -14063,12 +14074,13 @@ function portTick(){
   const want = portWanted();
   if (want !== document.body.classList.contains('port')) setPort(want);
   $pt('portBack').hidden = !PORT.off; document.body.classList.toggle('port-off', PORT.off);
+  if (!!storyBar() !== document.body.classList.contains('story')) storySync();
   if (!want) return;
   const bar = portVisibleBar();
   // a new course step, routine or trick opens its notes once; a match or the free table stays closed
   const key = bar ? bar.id + '|' + (bar.id === 'wcBar' ? $pt('wcName').textContent + $pt('wcProg').textContent : bar.id === 'tourBar' ? $pt('tourProg').textContent : bar.id === 'drillBar' ? $pt('dName').textContent : bar.id === 'trickBar' ? $pt('tkName').textContent : '') : '';
   if (bar !== PORT.bar){ if (!bar) portDrawer('top', false); PORT.bar = bar; }
-  if (key !== PORT.key){ PORT.key = key; PORT.msg = bar && PORT_MSG[bar.id] && $pt(PORT_MSG[bar.id]) ? $pt(PORT_MSG[bar.id]).textContent.trim() : ''; if (bar && /^(tourBar|drillBar|trickBar)$/.test(bar.id)) portDrawer('top', true); }
+  if (key !== PORT.key){ PORT.key = key; PORT.msg = bar && PORT_MSG[bar.id] && $pt(PORT_MSG[bar.id]) ? $pt(PORT_MSG[bar.id]).textContent.trim() : ''; /* lesson bars live in the story panel now — nothing auto-opens over the table */ }
   $pt('portTop').hidden = !bar || document.body.classList.contains('story');
   if (document.body.classList.contains('story') && document.body.classList.contains('port-top')) portDrawer('top', false);
   if (bar){ const h = document.body.classList.contains('port-top') ? '<i>Hide ▴</i>' : portSummary(bar); if ($pt('portTopTxt').innerHTML !== h) $pt('portTopTxt').innerHTML = h; }
