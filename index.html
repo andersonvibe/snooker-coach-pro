@@ -474,7 +474,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .elevread{min-width:92px;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
 .elevhint{margin:6px 0 0}
 .tourscore{display:flex;gap:10px;margin:2px 0 6px}
-.tsc{flex:1;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px}
+.tsc{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:4px 12px;font-size:15px}
+.tsc b{font-weight:600}.tsc .tscore{font:700 22px var(--display);line-height:1;font-variant-numeric:tabular-nums}
 .tsc.on{border-color:#2a68a8;box-shadow:0 0 0 1px #2a68a8 inset}
 .tsc i{font-style:normal;color:var(--muted);font-size:13px}
 .toursay{border-left:3px solid #2a68a8;padding-left:10px}
@@ -1183,12 +1184,32 @@ body.apptabs-on .photo.cfmode,body.apptabs-on .learn{bottom:var(--tabH,66px)}
 .storybar .prow .primary{flex:1 1 auto;font-size:16px}
 @keyframes storyIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .storybar .storyin{animation:storyIn .35s cubic-bezier(.2,.8,.2,1) both}
-body.story.port #wcBar,body.story.port #microBar,body.story.port #tourBar,body.story.port #trickBar,body.story.port #drillBar{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:27;margin:0;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;border-radius:20px 20px 0 0;border-bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));transform:none!important;visibility:visible!important}
+body.story.port #wcBar,body.story.port #microBar,body.story.port #tourBar,body.story.port #trickBar,body.story.port #drillBar{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:27;margin:0;height:min(38dvh,370px);max-height:38dvh;overflow:hidden;overscroll-behavior:contain;box-sizing:border-box;border-radius:20px 20px 0 0;border-bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));transform:none!important;visibility:visible!important;gap:6px}
+.storybar>*{flex:none;min-width:0}
+.storybar .wcteach{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;min-height:38px;font-size:15px;line-height:1.4;padding:9px 12px}
+.storybar .dname{font-size:20px}
+.storykicker{font-size:10px}
+.storybeat{font-size:12px}
+.storybar .prow{gap:6px 8px}
+.storybar .prow button{min-height:40px}
+.storybar #wcMsg,.storybar #microMsg,.storybar #tourSay,.storybar #tkMsg,.storybar #dLast{font-size:14.5px;line-height:1.35}
+.tourscore{margin:0;gap:8px}
+/* watching a lesson (tour, course teach/demo): clean 2D only — no 3D toggle,
+   no shot-control overlays; the table gets that space back */
+body.story-watch.port .portbot,body.story-watch.port .sbar{display:none!important}
+body.story-watch #viewTog,body.story-watch #landEye{display:none!important}
+/* when 3D is in use in a lesson (your turn / designed down-the-cue views),
+   keep its controls inside the table box and clear of each other */
+body.story.port .pvbox .pvtop{top:8px}
+body.story.port .pvbox .pvcap{top:50px}
+body.story.port .pvbox .pvctl{bottom:8px}
+body.story .pvbtns{max-width:calc(100% - 104px)}
+body.story.port #drillBar{height:auto;overflow-y:auto}
 body.story.port .porttop{display:none!important}
 body.story.port .portbot{bottom:calc(var(--storyH,0px) + 6px)}
 body.story.port .sbar{bottom:var(--storyH,0px)}
 body.story.port .porttoast{display:none!important}
-body.story.land #wcBar,body.story.land #microBar,body.story.land #tourBar,body.story.land #trickBar,body.story.land #drillBar{position:fixed;left:0;top:0;bottom:var(--sbH,64px);width:var(--storyW,320px);max-height:none;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;margin:0;border-radius:0;border-left:0;border-top:0;border-bottom:0;padding:14px 14px 16px;visibility:visible!important;z-index:21;font-size:14px}
+body.story.land #wcBar,body.story.land #microBar,body.story.land #tourBar,body.story.land #trickBar,body.story.land #drillBar{position:fixed;left:0;top:0;bottom:var(--sbH,64px);width:var(--storyW,290px);max-height:none;overflow:hidden;overscroll-behavior:contain;box-sizing:border-box;margin:0;border-radius:0;border-left:0;border-top:0;border-bottom:0;padding:12px 12px 14px;visibility:visible!important;z-index:21;font-size:13.5px;gap:6px}
 body.story.land .landchip{display:none!important}
 @media (prefers-reduced-motion: reduce){.storybar .storyin{animation:none}.storytrack i{transition:none}}
 
@@ -1458,7 +1479,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v34</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v35</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -3830,15 +3851,19 @@ function storyBar(){ // every lesson-like bar: courses, micro-lessons, the rules
   const pairs = [[state.tour,'tourBar'],[state.wc,'wcBar'],[state.micro,'microBar'],[state.trick,'trickBar'],[state.drill,'drillBar']];
   for (const [st,id] of pairs){ const el=document.getElementById(id); if (st && el && !el.hidden) return el; }
   return null; }
+function storyWatch(){ // watching, not playing: rules/strategy tour, or a course teach/demo beat
+  return !!(state.tour || (state.wc && ['learn','demo','afterDemo','done'].includes(state.wc.phase))); }
 function storyReserve(){ const bar=storyBar(); if(!bar) return 0;
   if (document.body.classList.contains('land')) return 0;
   if (!document.body.classList.contains('port')) return 0;
   let h = bar.offsetHeight || 0;
-  if (document.body.classList.contains('port-bot')){ const sb=document.getElementById('sbar'); if(sb) h += sb.offsetHeight||0; }
+  if (!storyWatch() && document.body.classList.contains('port-bot')){ const sb=document.getElementById('sbar'); if(sb) h += sb.offsetHeight||0; }
   return h; }
 function storySync(beat, frac){
   const bar = storyBar();
   document.body.classList.toggle('story', !!bar);
+  document.body.classList.toggle('story-watch', !!bar && storyWatch());
+  if (bar && storyWatch() && typeof PV !== 'undefined' && PV.open) closePV(); // lessons are watched in clean 2D
   if (!bar){ if (STORY_H){ STORY_H=0; document.body.style.setProperty('--storyH','0px'); resize(); } return; }
   const beatEl = bar.querySelector('.storybeat'), track = bar.querySelector('.storytrack i');
   if (beatEl && beat) beatEl.textContent = beat;
@@ -3864,7 +3889,7 @@ function landLayout(){
   LAND_B = side ? stripSide : stripInline;
   document.body.classList.toggle('sb-side', side);
   document.body.style.setProperty('--sbH', LAND_B + 'px'); document.body.style.setProperty('--gapW', Math.min(130, Math.max(96, gap - 12)) + 'px'); document.body.style.setProperty('--moreW', mw + 'px');
-  const storyW = (state.wc || state.micro || state.tour || state.trick || state.drill) ? Math.max(280, Math.min(340, vw*0.36)) : 0;
+  const storyW = (state.wc || state.micro || state.tour || state.trick || state.drill) ? Math.max(258, Math.min(300, vw*0.32)) : 0;
   document.body.style.setProperty('--storyW', storyW + 'px');
   LAND_L = storyW; LAND_R = mw;
   const drawer = true;
@@ -9524,7 +9549,7 @@ function tourRender(){
   $t('tourSay').innerHTML = t.say ? t.say + (t.lastMsg && t.phase !== 'intro' ? ` <span class="rmeta">${t.lastMsg.replace(/<[^>]+>/g, '')}</span>` : '') : '';
   $t('tourSay').hidden = !t.say;
   const sb = $t('tourScore'); sb.hidden = !t.score;
-  if (t.score) sb.innerHTML = [0, 1].map(i => `<span class="tsc${t.turn === i ? ' on' : ''}"><b>${PNAME(i)}</b> ${t.score[i]}${t.turn === i && t.brk ? ` <i>break ${t.brk}</i>` : ''}</span>`).join('');
+  if (t.score) sb.innerHTML = [0, 1].map(i => `<span class="tsc${t.turn === i ? ' on' : ''}"><b>${PNAME(i)}${t.turn === i && t.brk ? ` <i>break ${t.brk}</i>` : ''}</b><span class="tscore">${t.score[i]}</span></span>`).join('');
   const hasSteps = !!(sc.steps && sc.steps.length);
   $t('tourWatch').hidden = !hasSteps || t.running;
   $t('tourWatch').textContent = t.phase === 'done' ? '↻ Watch again' : '▶ Watch';
@@ -13348,6 +13373,7 @@ function pvSize(){
   pvGLSize(w, h);
 }
 function openPV(opt = {}){
+  if (storyWatch()) return; // watch beats stay in clean 2D; designed down-the-cue steps are practice/predict, not watch
   if (!state.setup.length || state.mode === 'playing' || state.mode === 'replaying') return;
   pvGLLoad();
   if (opt.guides === false) PV.lines = 'off'; else if (opt.guides && PV.lines === 'off') PV.lines = 'aim';
@@ -13672,6 +13698,7 @@ function pvSpinAt(sx, sy, force){
 }
 // a whole-table view or down on the cue, and which of them, are what you last chose
 function pvSetView(three){
+  if (three && storyWatch()) three = false;
   matchPrefs.view = three ? 'eye' : 'table'; saveMatchPrefs();
   try { renderMenu(); } catch (e) {}
   if (three){ PV.skip = false; openPV(); } else { PV.skip = true; closePV(); }
@@ -13688,12 +13715,12 @@ function viewTogPlace(){
   const t = document.getElementById('viewTog'); if (!t || !PV) return;
   const menu = document.getElementById('menu'), land = document.body.classList.contains('land');
   const el = PV.open ? pvBox : cv, r = el.getBoundingClientRect();
-  const hide = !r.width || !r.height || document.body.classList.contains('cfcoach') || (menu && !menu.hidden);
+  const hide = !r.width || !r.height || storyWatch() || document.body.classList.contains('cfcoach') || (menu && !menu.hidden);
   t.hidden = hide; if (hide) return;
   // on the 3D view, the top left corner; on the flat table, the middle of the top rail, clear of the pockets
   // (a sideways table has a middle pocket in the middle of the top rail, so it goes a quarter of the way along)
   const portUp = document.body.classList.contains('port');
-  const x = PV.open || portUp ? r.left + 8 : r.left + r.width*(r.width > r.height ? 0.27 : 0.5) - t.offsetWidth/2, y = portUp ? Math.max(r.top, 0) + 56 : PV.open ? r.top + 8 : r.top + 3;
+  const x = PV.open || portUp ? r.left + 8 : r.left + r.width*(r.width > r.height ? 0.27 : 0.5) - t.offsetWidth/2, y = portUp && !document.body.classList.contains('story') ? Math.max(r.top, 0) + 56 : PV.open || portUp ? Math.max(r.top, 0) + 8 : r.top + 3;
   if (land){ t.style.left = x + 'px'; t.style.top = y + 'px'; }
   else { const pr = t.parentElement.getBoundingClientRect(); t.style.left = (x - pr.left) + 'px'; t.style.top = (y - pr.top) + 'px'; }
 }
