@@ -16090,7 +16090,18 @@ trkRestore();
   document.getElementById('scpClear').onclick = function(){ try { localStorage.removeItem(S.KEY); } catch (e) {} show(); };
   // (back navigation lives in the main script now: it needs the app’s own functions)
   show();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    var hadController = !!navigator.serviceWorker.controller, reloadedForUpdate = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (hadController && !reloadedForUpdate) { reloadedForUpdate = true; location.reload(); }
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(reg){
+      reg.update().catch(function(){});
+      document.addEventListener('visibilitychange', function(){
+        if (document.visibilityState === 'visible') reg.update().catch(function(){});
+      });
+    }).catch(function(){});
+  }
 })();
 </script>
 </body>
