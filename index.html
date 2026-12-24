@@ -1220,6 +1220,41 @@ body.story.land #wcBar,body.story.land #microBar,body.story.land #tourBar,body.s
 body.story.land .landchip{display:none!important}
 @media (prefers-reduced-motion: reduce){.storybar .storyin{animation:none}.storytrack i{transition:none}}
 
+
+/* ---------- scp-v42 UI overhaul: the table is sacred ----------
+   Chrome lives in reserved space outside the cloth: a slim top bar (score/turn + 2D/3D),
+   a message line under it, and a slim bottom row with the shot-controls sheet above it.
+   resize() shrinks the table into what remains; nothing overlays the balls. */
+.frametop{display:flex;align-items:center;gap:8px;min-height:44px}
+.frametop .ftmsg{flex:1;min-width:0;font:600 13px var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frametop .viewtog{position:static;flex:none;margin-left:auto}
+.frametop .porttop{position:static;transform:none;flex:0 1 auto;flex-direction:row;align-items:center;gap:7px;min-height:36px;padding:5px 12px}
+.ftchev{color:rgba(255,255,255,.6);font-size:12px}
+body.port .frametop{position:fixed;top:0;left:0;right:0;z-index:26;height:calc(52px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0;box-sizing:border-box;background:linear-gradient(180deg,#12291b,#0b1a11);border-bottom:2px solid var(--brass,#c9a24a)}
+body.port .frametop .ftmsg{color:#cfe0d2}
+body.land .frametop{position:fixed;top:0;left:var(--storyW,0px);right:0;z-index:26;height:44px;padding:0 10px;box-sizing:border-box;background:linear-gradient(180deg,#12291b,#0b1a11);border-bottom:2px solid var(--brass,#c9a24a)}
+body.land .frametop .ftmsg{color:#cfe0d2}
+body.story-watch .frametop{display:none!important}
+body.port .porttoast{top:calc(52px + env(safe-area-inset-top,0px));left:0;right:0;width:auto;transform:none;border-radius:0;border-left:0;border-right:0;animation:none}
+body.port #matchBar,body.port #scoreboard{top:calc(52px + env(safe-area-inset-top,0px))}
+body.port .portbot{bottom:0;height:calc(60px + env(safe-area-inset-bottom,0px));align-items:center;padding:0 10px calc(env(safe-area-inset-bottom,0px));box-sizing:border-box;background:var(--surface);border-top:2px solid var(--brass,#c9a24a);pointer-events:auto}
+body.port .portbot .portpill{background:var(--bg);color:var(--ink);border-color:var(--line);box-shadow:none;flex-direction:row;min-height:44px;padding:6px 14px}
+body.port .portsum{flex:1;min-width:0;font:600 12.5px var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+body.port.port-bot .portbot .portround,body.port.port-bot .portbot .portplay{visibility:visible}
+body.port .sbar{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+body.port .sheet{bottom:calc(60px + env(safe-area-inset-bottom,0px) + var(--portSbH,200px))}
+body.port .mfloat{bottom:calc(68px + env(safe-area-inset-bottom,0px));left:8px;right:8px}
+body.story.port .portbot{bottom:var(--storyH,0px)}
+body.story.port .sbar{bottom:calc(var(--storyH,0px) + 60px + env(safe-area-inset-bottom,0px))}
+body.cpu-turn .portsum{display:none!important}
+.pvbox .pvtop,.pvbox .pvctl{transition:opacity .5s ease}
+.pvbox.pv-idle .pvtop,.pvbox.pv-idle .pvctl{opacity:.22}
+body.port .pvbox .pvtop{top:8px}
+body.port .pvbox .pvcap{top:50px}
+body.port .pvbox .pvctl{bottom:8px}
+body.land .landchip{top:50px}
+@media (prefers-reduced-motion: reduce){.pvbox .pvtop,.pvbox .pvctl{transition:none}}
+
 /* ---------- How to play: a guided tour of the buttons over a real frame ---------- */
 body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
 .menu .mview[data-view="home"] > .mhowto{order:2;margin-top:10px}
@@ -1486,7 +1521,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v41</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v42</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -1739,6 +1774,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <p class="lastshot" id="lastShot" aria-live="polite"></p>
     </div>
     <div class="rotatehint" id="rotateHint"><span>↻ Turn your phone sideways for the full-screen table</span><button class="chip" id="rotateOff" aria-label="Hide this tip">✕</button></div>
+    <div class="frametop" id="frameTop"><button class="portpill porttop" id="portTop" aria-expanded="false" aria-label="Show the scores" hidden><span class="ptxt" id="portTopTxt"></span><span class="ftchev" aria-hidden="true">▾</span></button><span class="ftmsg" id="frameMsg"></span><div class="viewtog" id="viewTog" role="group" aria-label="How you see the table" hidden><button data-vt="2d" aria-pressed="true" aria-label="From above (2D)">2D</button><button data-vt="3d" aria-pressed="false" aria-label="3D: the televised view, and down on the cue to play">3D</button></div></div>
     <canvas id="table" aria-label="Snooker table viewed from above"></canvas>
     <div class="pvbox" id="pvBox" hidden role="region" aria-label="Player's view: looking down the cue" tabindex="-1">
       <canvas id="pvCanvas" aria-label="The table in 3D. Pinch to step back or come in, drag with two fingers to walk round the table or tilt the view. Tap a ball to aim at it; down on the cue, slide sideways to fine-tune the aim."></canvas>
@@ -1747,8 +1783,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <p class="pvhint" id="pvHint">Tap a ball to aim at it and get down on the shot. Tap the cloth to look from that side of the table.</p>
       <div class="pvctl" id="pvCtl" role="group" aria-label="Where you look from"><button class="chip pvmain" id="pvMode">Get down on the shot</button><button class="chip" data-step="-1" aria-pressed="false" aria-label="Step to the left">◀ Left</button><button class="chip" data-step="0" aria-pressed="true" aria-label="Behind the cue">Behind</button><button class="chip" data-step="1" aria-pressed="false" aria-label="Step to the right">Right ▶</button><button class="chip" id="pvStand" aria-pressed="false">Stand up</button><button class="chip" id="pvZoomOut" aria-label="Step back">−</button><button class="chip" id="pvZoomIn" aria-label="Come in closer">+</button><button class="chip" id="pvReset" hidden aria-label="Put the camera back">↺ Reset view</button><button class="chip" id="pvNextBall" aria-label="Aim at the next ball you can play">Next ball</button><button class="chip" id="pvPot" aria-pressed="false" aria-label="Look down the line from the object ball to a pocket">Pot line</button></div>
     </div>
-    <div class="viewtog" id="viewTog" role="group" aria-label="How you see the table" hidden><button data-vt="2d" aria-pressed="true" aria-label="From above (2D)">2D</button><button data-vt="3d" aria-pressed="false" aria-label="3D: the televised view, and down on the cue to play">3D</button></div>
-    <button class="landchip" id="landChip" aria-expanded="false"></button>
+        <button class="landchip" id="landChip" aria-expanded="false"></button>
     <div class="landtools" id="landTools">
       <button class="chip" id="landMenu" aria-label="Menu">☰</button>
       <button class="chip" id="landFull" aria-label="Full screen">⛶</button>
@@ -2077,9 +2112,8 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
     <div class="sbsec sbport"><select class="gsel" id="portGuide" aria-label="Aiming guide"><option value="short">Short line</option><option value="full">Full paths</option><option value="coach">Coach lines</option><option value="off">Guide off</option></select><button class="chip" id="portPage">Full page</button></div>
   </div>
   <div class="mfloat" id="mFloat" hidden role="status" aria-live="polite"></div>
-  <button class="portui portpill porttop" id="portTop" aria-expanded="false" aria-label="Show the scores" hidden><i class="pgrab"></i><span class="ptxt" id="portTopTxt"></span></button>
-  <div class="porttoast portui" id="portToast" role="status" hidden></div>
-  <div class="portui portbot" id="portBot"><button class="portround" id="portMenu" aria-label="Menu">☰</button><button class="portpill" id="portBotTab" aria-expanded="false" aria-label="Show the shot controls"><i class="pgrab"></i><span class="ptxt" id="portBotTxt">Shot controls</span></button><button class="portplay" id="portPlay">Play</button></div>
+    <div class="porttoast portui" id="portToast" role="status" hidden></div>
+  <div class="portui portbot" id="portBot"><button class="portround" id="portMenu" aria-label="Menu">☰</button><button class="portpill" id="portBotTab" aria-expanded="false" aria-label="Show the shot controls"><i class="pgrab"></i><span class="ptxt" id="portBotTxt">Shot controls ▴</span></button><span class="portsum" id="portSum"></span><button class="portplay" id="portPlay">Play</button></div>
   <div class="dock" id="dock">
     <button class="dockbtn" id="dockControls" aria-expanded="false">Shot controls</button>
     <div class="dgroup" role="group" aria-label="Your shot">
@@ -3863,6 +3897,25 @@ function storyBar(){ // every lesson-like bar: courses, micro-lessons, the rules
   return null; }
 function storyWatch(){ // watching, not playing: rules/strategy tour, or a course teach/demo beat
   return !!(state.tour || (state.wc && ['learn','demo','afterDemo','done'].includes(state.wc.phase))); }
+function uiTopReserve(){ // slim top bar (+ message line / opened scores) reserves its own space
+  if (storyWatch()) return 0;
+  const B=document.body.classList;
+  if (B.contains('land')) return 44;
+  if (!B.contains('port')) return 0;
+  let h=52; const t=document.getElementById('portToast');
+  if (t && !t.hidden) h+=t.offsetHeight||0;
+  if (B.contains('port-top') && typeof PORT!=='undefined' && PORT.bar) h+=PORT.bar.offsetHeight||0;
+  return h; }
+function uiBotReserve(){ // slim bottom row (+ opened shot sheet / review panel) reserves its own space
+  const B=document.body.classList;
+  if (!B.contains('port') || storyWatch()) return 0;
+  if (storyBar()) return 60; // story panel itself is in storyReserve()
+  let h=60;
+  if (B.contains('port-bot')){ const sb=document.getElementById('sbar'); if(sb) h+=sb.offsetHeight||0; }
+  const mf=document.getElementById('mFloat');
+  if (mf && !mf.hidden) h+=(mf.offsetHeight||0)+8;
+  if (B.contains('port-more')){ const sh=document.getElementById('sheet'); if(sh && !sh.hidden) h+=sh.offsetHeight||0; }
+  return h; }
 function storyReserve(){ const bar=storyBar(); if(!bar) return 0;
   if (document.body.classList.contains('land')) return 0;
   if (!document.body.classList.contains('port')) return 0;
@@ -3933,14 +3986,14 @@ function resize(){
   portrait = !land && w < 640;
   const dpr = window.devicePixelRatio || 1;
   if (land){
-    const hAvail = window.innerHeight - LAND_B - 8;
+    const hAvail = window.innerHeight - LAND_B - uiTopReserve() - 8;
     s = Math.min(w/(L+2*RAIL), hAvail/(W+2*RAIL)); cw = (L+2*RAIL)*s; ch = (W+2*RAIL)*s;
-    cv.style.width = cw + 'px'; cv.style.left = (LAND_L + 4 + (w - cw)/2) + 'px'; cv.style.top = Math.max(4, (window.innerHeight - LAND_B - ch)/2) + 'px';
+    cv.style.width = cw + 'px'; cv.style.left = (LAND_L + 4 + (w - cw)/2) + 'px'; cv.style.top = (uiTopReserve() + Math.max(4, (hAvail - ch)/2)) + 'px';
   }
   else if (port){
-    const vh = window.innerHeight - cfReserve() - storyReserve();
+    const vh = window.innerHeight - cfReserve() - storyReserve() - uiTopReserve() - uiBotReserve();
     s = Math.min(w/(W+2*RAIL), vh/(L+2*RAIL)); cw = (W+2*RAIL)*s; ch = (L+2*RAIL)*s;
-    cv.style.width = cw + 'px'; cv.style.left = ((w - cw)/2) + 'px'; cv.style.top = ((vh - ch)/2) + 'px';
+    cv.style.width = cw + 'px'; cv.style.left = ((w - cw)/2) + 'px'; cv.style.top = (uiTopReserve() + (vh - ch)/2) + 'px';
   }
   else if (portrait){ s = w/(W+2*RAIL); cw = w; ch = (L+2*RAIL)*s; }
   else { s = w/(L+2*RAIL); cw = w; ch = (W+2*RAIL)*s; }
@@ -6824,7 +6877,7 @@ document.querySelectorAll('.nudge2').forEach(b => b.onclick = () => nudgeAim(par
   // pace and aim
   $e('sbPace').addEventListener('input', () => { paceEl.value = $e('sbPace').value; paceEl.dispatchEvent(new Event('input')); });
   document.querySelectorAll('#sbar .sbstep[data-d]').forEach(b => b.onclick = () => { if (!busy()) nudgeAim(parseFloat(b.dataset.d)); });
-  $e('sbPlay').onclick = () => document.getElementById('play').click();
+  $e('sbPlay').onclick = () => { if (document.body.classList.contains('port-bot')) portDrawer('bot', false); document.getElementById('play').click(); };
   $e('sbReplay').onclick = () => startReplay();
   $e('sbMenu').onclick = () => { if (state.match && state.mode !== 'playing') saveMatch(); openMenu(); };
   // More: sideways, the full panels open beside the table (which shrinks to fit); upright, jump to them in the page
@@ -8102,7 +8155,7 @@ appTabs.querySelectorAll('[data-at]').forEach(b => b.onclick = () => {
 });
 function appTabsTick(){
   const lr = document.getElementById('learn'), learnOpen = lr && !lr.hidden, B = document.body.classList;
-  const show = learnOpen || (menuEl.hidden && !B.contains('port') && !B.contains('land'));
+  const show = learnOpen || (menuEl.hidden && !B.contains('port') && !B.contains('land') && !state.match);
   if (appTabs.hidden === show) appTabs.hidden = !show;
   B.toggle('apptabs-on', show);
   if (!show) return;
@@ -13465,7 +13518,7 @@ function openPV(opt = {}){
     const a = aimNow(), y = PV.view === 'tv' ? PV.tvYaw : Math.atan2(a.dy, a.dx), p = -1.4;
     PV.walk = {e:[L/2 - Math.cos(y)*0.4, W/2 - Math.sin(y)*0.4, 5.5], f:[Math.cos(y)*Math.cos(p), Math.sin(y)*Math.cos(p), Math.sin(p)], F:(pvH/2)/Math.tan(0.55), cx:pvW/2, cy:pvH/2, t0:performance.now(), ms:PV_MS + 400};
   }
-  pvSync(); pvSchedule();
+  pvSync(); pvSchedule(); pvWake();
   clearTimeout(PV.hintT); PV.hintT = setTimeout(() => { PV.hinted = true; if (PV.open) pvSync(); }, 7000);
   document.querySelectorAll('[data-pv]').forEach(b => b.setAttribute('aria-pressed', 'true'));
   viewTogSync();
@@ -13502,6 +13555,9 @@ function pvSync(){
   // Left and Right are there on the whole table too: they take you down on the shot, a step to that side
   document.querySelectorAll('#pvCtl [data-step]').forEach(b => b.hidden = !!PV.live || (tv && b.dataset.step === '0'));
   document.getElementById('pvStand').hidden = tv || !!PV.live;
+  const cpuView = !!PV.live || isCpuTurn();
+  document.getElementById('pvSuggest').hidden = document.getElementById('pvSuggest').hidden || cpuView;
+  ln.hidden = ln.hidden || cpuView;
   const pb = document.getElementById('pvPot'); pb.hidden = !!PV.live || !state.target || pvIsBreakOff() || !pvPotOptions().length; pb.setAttribute('aria-pressed', String(!!PV.potLine));
   const nb = document.getElementById('pvNextBall'); if (nb) nb.hidden = !!PV.live || !pvCanAim() || pvTargetBalls().length < 2;
   document.getElementById('pvHint').textContent = tv ? 'Drag to walk round the table, pinch to step back or come in. Tap a ball to aim at it and get down on the shot.' : 'Touch the white where you want to strike it. Slide sideways to move the aim, or tap Next ball to change the ball you are on. Two fingers: pinch to step back, slide to walk round.';
@@ -13875,19 +13931,12 @@ function viewTogSync(){
   t.querySelector('[data-vt="2d"]').setAttribute('aria-pressed', String(!PV.open));
   viewTogPlace();
 }
-// the 2D / 3D switch sits in the top corner of the table, whichever way you're looking at it
+// the 2D / 3D switch lives in the slim top bar, outside the cloth (scp-v42)
 function viewTogPlace(){
   const t = document.getElementById('viewTog'); if (!t || !PV) return;
-  const menu = document.getElementById('menu'), land = document.body.classList.contains('land');
+  const menu = document.getElementById('menu');
   const el = PV.open ? pvBox : cv, r = el.getBoundingClientRect();
-  const hide = !r.width || !r.height || (PV && PV.compare) || storyWatch() || document.body.classList.contains('cfcoach') || (menu && !menu.hidden);
-  t.hidden = hide; if (hide) return;
-  // on the 3D view, the top left corner; on the flat table, the middle of the top rail, clear of the pockets
-  // (a sideways table has a middle pocket in the middle of the top rail, so it goes a quarter of the way along)
-  const portUp = document.body.classList.contains('port');
-  const x = PV.open || portUp ? r.left + 8 : r.left + r.width*(r.width > r.height ? 0.27 : 0.5) - t.offsetWidth/2, y = portUp && !document.body.classList.contains('story') ? Math.max(r.top, 0) + 56 : PV.open || portUp ? Math.max(r.top, 0) + 8 : r.top + 3;
-  if (land){ t.style.left = x + 'px'; t.style.top = y + 'px'; }
-  else { const pr = t.parentElement.getBoundingClientRect(); t.style.left = (x - pr.left) + 'px'; t.style.top = (y - pr.top) + 'px'; }
+  t.hidden = !r.width || !r.height || (PV && PV.compare) || storyWatch() || document.body.classList.contains('cfcoach') || (menu && !menu.hidden);
 }
 // the balls as they are now: on the cloth, dropping into a pocket, or lying in its net
 const PV_NETTOP = -0.035, PV_NETZ = PV_NETTOP - 0.143;
@@ -14197,7 +14246,12 @@ pvCv.addEventListener('pointerup', pvLift); pvCv.addEventListener('pointercancel
 // the wheel raises or lowers your head; a trackpad pinch (or ctrl and the wheel) zooms
 pvCv.addEventListener('contextmenu', e => e.preventDefault());
 pvCv.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || PV.view === 'tv'){ PV.walk = null; PV.orb.s *= Math.exp(e.deltaY*(e.ctrlKey ? 0.01 : 0.0015)); pvSync(); pvSchedule(); return; } PV.headGoal = null; PV.head = Math.max(PV_HEAD[0], Math.min(PV_HEAD[1], PV.head*Math.exp(e.deltaY*0.0015))); pvSync(); pvSchedule(); }, {passive:false});
-pvBox.addEventListener('keydown', e => {
+let pvIdleT=0;
+function pvWake(){ pvBox.classList.remove('pv-idle'); clearTimeout(pvIdleT);
+  pvIdleT=setTimeout(()=>{ if(PV.open && !PV.compare) pvBox.classList.add('pv-idle'); }, 3500); }
+pvBox.addEventListener('pointerdown', pvWake, true);
+pvBox.addEventListener('pointermove', pvWake, true);
+pvBox.addEventListener('keydown', e => { pvWake();
   if (e.key === 'Escape'){ pvSetView(false); e.preventDefault(); }
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ nudgeAim(e.key === 'ArrowLeft' ? 0.05 : -0.05); e.preventDefault(); }
   else if (e.key === '+' || e.key === '='){ pvZoomBy(1.5); e.preventDefault(); }
@@ -14228,7 +14282,7 @@ function portDrawer(which, open){ const _wasBot = document.body.classList.contai
     if (!open && document.body.classList.contains('port-more')){ document.body.classList.remove('port-more'); closeSheet(); $pt('sbMore').setAttribute('aria-expanded', 'false'); }
   }
   if (open && which === 'top') portToast('');
-  portPlace();
+  portPlace(); resize();
   if (document.body.classList.contains('story')) storySync();
 }
 function setPort(on){
@@ -14245,7 +14299,8 @@ function portSummary(bar){
   const esc = x => x.replace(/[&<>]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;'})[c]);
   if (!bar) return '';
   switch (bar.id){
-    case 'matchBar': return `<i>${esc(t('mYouName'))}</i><b>${esc(t('mScoreYou'))} – ${esc(t('mScoreCpu'))}</b><i>${esc(t('mCpuName'))}</i>`;
+    case 'matchBar': { const m=state.match, turn=m?(m.frameOver?'Frame over':m.pvp?(m.turn==='you'?t('mYouName'):t('mCpuName'))+' to play':m.turn==='cpu'?'Computer to play':'Your turn'):'';
+      const brk=m&&m.break>0?` · Break ${m.break}`:''; return `<i>${esc(t('mYouName'))}</i><b>${esc(t('mScoreYou'))} – ${esc(t('mScoreCpu'))}</b><i>${esc(t('mCpuName'))} · ${esc(turn)}${brk}</i>`; }
     case 'scoreboard': return `<i>Score</i><b>${esc(t('sbScore'))}</b><i>Break ${esc(t('sbBreak'))}</i>`;
     case 'drillBar': return `<i>${esc(t('dName'))}</i><b>${esc(t('dScore'))}/${esc(t('dTarget'))}</b>`;
     case 'trickBar': return `<i>${esc(t('tkName'))}</i><b>${esc(t('tkScore'))}</b>`;
@@ -14256,9 +14311,9 @@ function portSummary(bar){
 }
 function portToast(text){
   const el = $pt('portToast'); clearTimeout(PORT.toastT);
-  if (!text || document.body.classList.contains('port-top')){ el.hidden = true; return; }
-  el.textContent = text; el.hidden = false;
-  PORT.toastT = setTimeout(() => { el.hidden = true; }, Math.min(9000, 3500 + text.length*35));
+  if (!text || document.body.classList.contains('port-top')){ if(!el.hidden){ el.hidden = true; resize(); } return; }
+  el.textContent = text; el.hidden = false; resize();
+  PORT.toastT = setTimeout(() => { el.hidden = true; resize(); }, Math.min(9000, 3500 + text.length*35));
 }
 function portPlace(){
   if (!document.body.classList.contains('port')) return;
@@ -14267,17 +14322,19 @@ function portPlace(){
   const sbH = sb ? sb.offsetHeight : 200;
   document.body.style.setProperty('--portSbH', sbH + 'px');
   const open = document.body.classList.contains('port-bot');
-  const more = document.body.classList.contains('port-more') && !$pt('sheet').hidden ? $pt('sheet').offsetHeight : 0;
-  $pt('portBot').style.bottom = open ? (sbH + more + 6) + 'px' : '';
-  document.body.style.setProperty('--portB', (open ? sbH : 52) + 'px');
+  document.body.style.setProperty('--portB', (open ? sbH + 60 : 60) + 'px');
   if (PV.open && !pvBox.hidden) requestAnimationFrame(() => { const ctl = document.getElementById('pvCtl'), cr = ctl.getBoundingClientRect(), br = pvBox.getBoundingClientRect(); if (cr.height) document.getElementById('pvHint').style.bottom = (Math.max(0, br.bottom - cr.top) + 8) + 'px'; });
 }
 function portTick(){
+  const t2 = id => ($pt(id) ? $pt(id).textContent.trim() : '');
   const want = portWanted();
   if (want !== document.body.classList.contains('port')) setPort(want);
   $pt('portBack').hidden = !PORT.off; document.body.classList.toggle('port-off', PORT.off);
   if (!!storyBar() !== document.body.classList.contains('story')) storySync();
-  if (!want) return;
+  if (!want){ const bar2=portVisibleBar(); const pt2=$pt('portTop');
+    if (document.body.classList.contains('land') && bar2 && !storyBar()){ pt2.hidden=false; const hh=portSummary(bar2); if($pt('portTopTxt').innerHTML!==hh) $pt('portTopTxt').innerHTML=hh; }
+    else if (!document.body.classList.contains('port')) pt2.hidden=true;
+    return; }
   const bar = portVisibleBar();
   // a new course step, routine or trick opens its notes once; a match or the free table stays closed
   const key = bar ? bar.id + '|' + (bar.id === 'wcBar' ? $pt('wcName').textContent + $pt('wcProg').textContent : bar.id === 'tourBar' ? $pt('tourProg').textContent : bar.id === 'drillBar' ? $pt('dName').textContent : bar.id === 'trickBar' ? $pt('tkName').textContent : '') : '';
@@ -14294,17 +14351,22 @@ function portTick(){
   PORT.frameEnd = feOn;
   // the bottom row: Play, or what the game is waiting for
   const sm = $pt('sbMsg') ? $pt('sbMsg').textContent.trim() : '';
-  $pt('portBotTxt').textContent = document.body.classList.contains('port-bot') ? 'Hide controls ▾' : (sm || 'Shot controls');
+  $pt('portBotTxt').textContent = document.body.classList.contains('port-bot') ? 'Hide controls ▾' : (sm || 'Shot controls ▴');
+  const ps=$pt('portSum'); if(ps){ const sum=[t2('dkStrikeV'),t2('dkContactV'),t2('dkPaceV')].filter(Boolean).join(' · '); if(ps.textContent!==sum) ps.textContent=sum; }
+  const fm=$pt('frameMsg'); if(fm){ const ft=bar?portSummary(bar).replace(/<[^>]+>/g,' '):''; if(fm.textContent!==ft) fm.textContent=''; }
+  if (isCpuTurn() && document.body.classList.contains('port-bot')) portDrawer('bot', false);
+  const uiKey=[document.body.classList.contains('port-bot'),document.body.classList.contains('port-top'),document.body.classList.contains('port-more'),!$pt('mFloat').hidden,$pt('mFloat').offsetHeight,$pt('sheet').offsetHeight].join('|');
+  if (uiKey!==PORT.uiKey){ PORT.uiKey=uiKey; resize(); }
   $pt('portPlay').disabled = $pt('sbPlay').disabled || !!sm;
   $pt('portPlay').hidden = (state.mode === 'playing' || state.mode === 'replaying');
   if ((state.mode === 'playing' || state.mode === 'replaying') && document.body.classList.contains('port-bot')) portDrawer('bot', false);
   const g = $pt('showPaths'); if (g){ $pt('portGuide').value = g.value; $pt('portGuide').disabled = g.disabled; }
   portPlace();
 }
-$pt('portTop').onclick = () => portDrawer('top', !document.body.classList.contains('port-top'));
+$pt('portTop').onclick = () => { if (document.body.classList.contains('land')) document.body.classList.toggle('land-open'); else portDrawer('top', !document.body.classList.contains('port-top')); };
 $pt('portBotTab').onclick = () => portDrawer('bot', !document.body.classList.contains('port-bot'));
 $pt('portToast').onclick = () => portDrawer('top', true);
-$pt('portPlay').onclick = () => { if (!$pt('portPlay').disabled) $pt('sbPlay').click(); };
+$pt('portPlay').onclick = () => { if (!$pt('portPlay').disabled){ portDrawer('bot', false); $pt('sbPlay').click(); } };
 $pt('portMenu').onclick = () => $pt('sbMenu').click();
 $pt('portGuide').onchange = () => { setGuide($pt('portGuide').value); draw(); };
 $pt('portPage').onclick = () => { PORT.off = true; setPort(false); };
@@ -14348,6 +14410,17 @@ window.addEventListener('pointerup', e => {
 }, true);
 window.addEventListener('pointercancel', () => { PORT.sw = null; }, true);
 window.addEventListener('resize', portTick);
+// tap the table to put the shot-controls sheet away (aiming still works; the sheet just closes)
+[cv, pvCv].forEach(el => el && el.addEventListener('pointerdown', () => {
+  if (document.body.classList.contains('port') && document.body.classList.contains('port-bot') && !storyBar()) portDrawer('bot', false);
+}, true));
+// swipe up on the bottom row opens the sheet; swipe down on it closes
+(function(){ let sy=null;
+  $pt('portBot').addEventListener('pointerdown', e=>{ sy=e.clientY; });
+  $pt('portBot').addEventListener('pointermove', e=>{ if(sy==null) return; const dy=e.clientY-sy;
+    if(dy<-24){ sy=null; portDrawer('bot', true); } else if(dy>24){ sy=null; portDrawer('bot', false); } });
+  $pt('portBot').addEventListener('pointerup', ()=>{ sy=null; });
+})();
 setInterval(portTick, 250);
 
 /* ---------- Coach me at the table: photo → check the balls → what's the shot → coached shot → how did it go ----------
@@ -15253,7 +15326,7 @@ const HTP_STEPS = [
    act:'Pick a guide, or Next', on:['#portGuide', '#landGuide', '#showPaths'], fx:'tap', small:true,
    enter(){ htpDrawer(true); }},
   {chap:'2D and 3D', title:'Switch to 3D', target:['#viewTog', '#sbEye', '#landEye', '#tzEye'], dim:true,
-   text:'The 2D / 3D switch sits on the table, top left. 3D opens on the television camera, behind the white, so you still see every ball.',
+   text:'The 2D / 3D switch sits in the bar above the table, top right. 3D opens on the television camera, behind the white, so you still see every ball.',
    why:'<b>Why 3D?</b> It shows the shot the way you see it at a real table. Practising angles here trains your eye for the club.',
    act:'Tap 3D', on:['#viewTog [data-vt="3d"]', '[data-pv]'], fx(){ const b = htpFirst(['#viewTog [data-vt="3d"]', '#sbEye', '#landEye']); return b ? [{g:'tap', x:htpMid(b)[0], y:htpMid(b)[1]}] : []; },
    enter(){ htpDrawer(false); if (PV.open) HTP.done = true; }},
