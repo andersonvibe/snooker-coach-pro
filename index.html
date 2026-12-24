@@ -1486,7 +1486,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v38</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v39</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -13380,12 +13380,40 @@ function pvCompareDraw(){
   // the contact points on the object ball
   dot(C.mine.contact, '#ff6b5e');
   dot(C.fix.contact, '#37d67a');
-  // labels on opposite sides, so they never sit on top of each other when the gap is a millimetre
-  pvLabel('Your aim', [C.mine.ghost[0], C.mine.ghost[1], 0], '#ff8a7a', 18);
-  pvLabel('The aim that goes in', [C.fix.ghost[0], C.fix.ghost[1], 0], '#7fe6a8', -18);
-  pvLabel('Your contact point', [C.mine.contact[0], C.mine.contact[1], R*2.6], '#ff8a7a', 16);
-  pvLabel('Correct contact point', [C.fix.contact[0], C.fix.contact[1], R*2.6], '#7fe6a8', -16);
-  pvLabel('Pocket', [C.pocket[0], C.pocket[1], 0], '#ffd64d', -8);
+  // two labels only, pushed apart on screen with leader lines so they can never collide
+  const lab = (txt, p, col, dx, dy) => { const s = pvPt([p[0], p[1], 0]); if (!s) return; const x = s[0] + dx, y = s[1] + dy;
+    c.save(); c.strokeStyle = col; c.lineWidth = 1.2; c.beginPath(); c.moveTo(s[0], s[1]); c.lineTo(x, y + 4); c.stroke();
+    c.font = '700 14px Barlow, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+    c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,0.65)'; c.strokeText(txt, x, y); c.fillStyle = col; c.fillText(txt, x, y); c.restore(); };
+  lab('Yours', C.mine.ghost, '#ff8a7a', -52, 30);
+  lab('Goes in', C.fix.ghost, '#7fe6a8', 52, -14);
+  // magnified inset of the contact points: when the gap is a millimetre the full-table
+  // lines are virtually identical, so show the one thing that differs, blown up and labelled
+  const gapMm = Math.hypot(C.mine.contact[0] - C.fix.contact[0], C.mine.contact[1] - C.fix.contact[1])*1000;
+  const iw = Math.min(168, pvW*0.44), ih = iw + 34, ix = pvW - iw - 10, iy = 64;
+  if (pvW > 260 && pvH > ih + 150){
+    c.save();
+    c.fillStyle = 'rgba(10,14,12,0.88)'; c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1;
+    c.beginPath(); c.roundRect(ix, iy, iw, ih, 12); c.fill(); c.stroke();
+    const cx = ix + iw/2, cy = iy + iw/2 + 8, br = iw*0.36;
+    c.beginPath(); c.arc(cx, cy, br, 0, Math.PI*2); c.fillStyle = '#b3232a'; c.fill();
+    c.beginPath(); c.arc(cx - br*0.35, cy - br*0.4, br*0.28, 0, Math.PI*2); c.fillStyle = 'rgba(255,255,255,0.35)'; c.fill();
+    const mx = (C.mine.contact[0] + C.fix.contact[0])/2 - C.obj[0], my = (C.mine.contact[1] + C.fix.contact[1])/2 - C.obj[1];
+    const px = cx + mx/R*br, py = cy - my/R*br;
+    let ux = C.fix.contact[0] - C.mine.contact[0], uy = -(C.fix.contact[1] - C.mine.contact[1]);
+    const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+    const sep = Math.max(18, Math.min(br*1.1, gapMm*6));
+    const mag = Math.max(1, Math.round(sep/(gapMm*(2*br/52.5) || 1)));
+    const idot = (x, y, col) => { c.beginPath(); c.arc(x, y, 6, 0, Math.PI*2); c.fillStyle = col; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); };
+    c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 1.2; c.setLineDash([3, 3]);
+    c.beginPath(); c.moveTo(px - ux*sep/2, py - uy*sep/2); c.lineTo(px + ux*sep/2, py + uy*sep/2); c.stroke(); c.setLineDash([]);
+    idot(px - ux*sep/2, py - uy*sep/2, '#ff6b5e'); idot(px + ux*sep/2, py + uy*sep/2, '#37d67a');
+    c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '700 13px Barlow, system-ui, sans-serif';
+    c.fillText('Contact points', cx, iy + 18);
+    c.font = '600 11.5px Barlow, system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,0.85)';
+    c.fillText(mag > 1 ? `magnified ×${mag} · ${Math.max(1, Math.round(gapMm))} mm apart` : `${Math.round(gapMm)} mm apart`, cx, iy + ih - 8);
+    c.restore();
+  }
 }
 function pvSchedule(){ if (!PV.raf) PV.raf = requestAnimationFrame(pvDraw); }
 function pvSize(){
@@ -13433,10 +13461,12 @@ function closePV(){
 function pvSync(){
   const ln = document.getElementById('pvLines'), names = {aim:'Lines: aim', full:'Lines: full', off:'Lines: off'};
   ln.textContent = names[PV.lines]; ln.setAttribute('aria-label', PV.lines === 'full' ? 'Lines on the table: full lines' : PV.lines === 'aim' ? 'Lines on the table: aim line' : 'Lines on the table: none');
-  ln.hidden = document.getElementById('pvSuggest').hidden = !!PV.lockGuides;
+  ln.hidden = document.getElementById('pvSuggest').hidden = !!PV.lockGuides || !!PV.compare;
+  document.getElementById('pvSharp').hidden = !!PV.compare;
   const sh = document.getElementById('pvSharp'); sh.textContent = PV.sharp ? 'Sharp: on' : 'Sharp: off'; sh.setAttribute('aria-pressed', String(PV.sharp));
-  const lb = document.getElementById('pvLabels'); lb.textContent = PV.labels ? 'Labels: on' : 'Labels: off'; lb.setAttribute('aria-pressed', String(PV.labels)); lb.hidden = PV.view !== 'eye' || !!PV.live || !PV.sharp;
-  document.getElementById('pvHint').hidden = PV.hinted;
+  const lb = document.getElementById('pvLabels'); lb.textContent = PV.labels ? 'Labels: on' : 'Labels: off'; lb.setAttribute('aria-pressed', String(PV.labels)); lb.hidden = PV.view !== 'eye' || !!PV.live || !PV.sharp || !!PV.compare;
+  document.getElementById('pvHint').hidden = PV.hinted || !!PV.compare;
+  document.getElementById('pvCtl').hidden = !!PV.compare;
   const cap = document.getElementById('pvCap'); cap.innerHTML = PV.cap; cap.hidden = !PV.cap;
   document.querySelectorAll('#pvCtl [data-step]').forEach(b => b.setAttribute('aria-pressed', String(!PV.away && !PV.potLine && PV.view === 'eye' && +b.dataset.step === PV.step)));
   const hg = PV.headGoal ?? PV.head, up = hg > 0.4, st = document.getElementById('pvStand');
@@ -13741,7 +13771,7 @@ function viewTogPlace(){
   const t = document.getElementById('viewTog'); if (!t || !PV) return;
   const menu = document.getElementById('menu'), land = document.body.classList.contains('land');
   const el = PV.open ? pvBox : cv, r = el.getBoundingClientRect();
-  const hide = !r.width || !r.height || storyWatch() || document.body.classList.contains('cfcoach') || (menu && !menu.hidden);
+  const hide = !r.width || !r.height || (PV && PV.compare) || storyWatch() || document.body.classList.contains('cfcoach') || (menu && !menu.hidden);
   t.hidden = hide; if (hide) return;
   // on the 3D view, the top left corner; on the flat table, the middle of the top rail, clear of the pockets
   // (a sideways table has a middle pocket in the middle of the top rail, so it goes a quarter of the way along)
@@ -15341,7 +15371,6 @@ function shotReview(S){
   const setup = S.setup, cue = setup[0], sim = S.sim, info = sim.info, R_ = {head:'', lines:[], fix:null, fixSim:null};
   const O = (S.target && setup.find(b => b.id === S.target)) || (info.firstHit && setup.find(b => b.id === info.firstHit));
   const strike = `${strikeName(S.a, S.b)}, ${paceName(S.pace).toLowerCase()} (${rvSlider(S.pace)} out of 10)`;
-  R_.lines.push(`<b>You played:</b> ${strike}.`);
   const sideOn = Math.abs(S.a) > 0.05, other = S.a > 0 ? 'left-hand side' : 'right-hand side';
   // the screw: did it last?
   const screwNote = () => {
@@ -15350,8 +15379,8 @@ function shotReview(S){
     const st = info.ratio > 0.85 ? 'rolling forward' : info.ratio > 0.2 ? 'already running forward' : 'just about stopped spinning (a stun)';
     let needP = null;
     for (let p = Math.ceil(S.pace*10 + 1)/10; p <= 4.5; p += 0.1){ const sm = simulate({setup, theta:S.theta, pace:p, a:S.a, b:S.b, lite:true, untilHit:true}); if (sm.info.firstHit && sm.info.ratio != null && sm.info.ratio < -0.3){ needP = p; break; } }
-    return `<b>Your screw wore off.</b> The white slid ${dist} cm before it reached the ${rvNm(info.firstHit)}, and backspin fades as it slides, so it got there ${st}.` +
-      (needP ? ` To keep the screw on from there, hit it harder (about ${rvSlider(needP)} out of 10) or strike lower.` : ' From that far, screw back is very hard: stun or a different position is safer.');
+    return `<b>Why:</b> your screw wore off on the way — by contact the white was ${st}.` +
+      (needP ? ` <b>Next time:</b> hit it harder (about ${rvSlider(needP)} out of 10) or strike lower.` : ' <b>Next time:</b> from that far, stun or play for different position — screw back is very hard.');
   };
   const sw = screwNote();
   if (!info.firstHit){
@@ -15400,7 +15429,7 @@ function shotReview(S){
     if (sw) R_.lines.push(sw);
     for (const b of [-0.3, 0, 0.3]) for (const k of [1, 0.8, 1.2]){
       if (Math.abs(b - S.b) < 0.1 && k === 1) continue;
-      const sm = rvRun(S, {b, pace:S.pace*k}); if (rvPots(sm, O.id, pn)){ setFix(`Same aim with ${strikeName(S.a, b).toLowerCase()}${k !== 1 ? (k < 1 ? ', a little softer' : ', a little harder') : ''}: the ${rvNm(O.id)} goes in and the white stays out.`, sm); return R_; }
+      const sm = rvRun(S, {b, pace:S.pace*k}); if (rvPots(sm, O.id, pn)){ setFix(`Keep the same aim, play ${strikeName(S.a, b).toLowerCase()}${k !== 1 ? (k < 1 ? ' and a little softer' : ' and a little harder') : ''} — the ${rvNm(O.id)} goes in and the white stays out.`, sm); return R_; }
     }
     return R_;
   }
@@ -15408,68 +15437,53 @@ function shotReview(S){
   const missCm = Math.abs(d2*Math.sin(eAct*Math.PI/180))*100;
   const onLine = Math.abs(eAct) <= tolDeg*0.9;
   if (!onLine){
-    R_.head = `The ${rvNm(O.id)} missed the ${pocketShort} pocket by about ${missCm < 1 ? 'a centimetre' : Math.round(missCm) + ' cm'}: you hit it ${thickThin(eAct)}.`;
-    // the headline numbers, pulled out for the card's stat strip
+    const missWords = missCm < 1.5 ? 'about a finger’s width' : missCm < 3 ? 'about a finger’s width' : missCm < 4.5 ? 'about half a ball' : missCm < 7 ? 'about a ball’s width' : 'well wide';
+    R_.head = `The ${rvNm(O.id)} missed the ${pocketShort} pocket by about ${missCm < 1 ? 'a centimetre' : Math.round(missCm) + ' cm'} (${missWords}): you hit it ${thickThin(eAct)}.`;
     R_.stats = [
       {v: missCm < 1 ? '~1 cm' : Math.round(missCm) + ' cm', l: 'missed by'},
-      {v: Math.abs(eAct).toFixed(1) + '°', l: thickThin(eAct)},
+      {v: thickThin(eAct), l: 'the contact'},
       {v: '~' + mm(eAct) + ' mm', l: 'on the contact point'}
     ];
-    R_.lines.push(`To go in it needed to be within about ${tolDeg.toFixed(1)}° of the pocket line; it went ${Math.abs(eAct).toFixed(1)}° ${straight ? thickWord(eAct) : thickThin(eAct)}. That’s about ${mm(eAct)} mm on the contact point.`);
-    // break the error down: your aim (plain ball), side (squirt, swerve, throw), the cue coming off line
-    if (eC != null){
-      if (Math.abs(eC) <= tolDeg*0.8) R_.lines.push(`<b>Your aim was good.</b> With ${sideOn ? 'centre ball' : 'that strike'} this line goes in: the ghost ball and contact point were right.`);
-      else R_.lines.push(`<b>Your aim:</b> even with ${sideOn ? 'centre ball' : 'that strike'}, this line sends the ${rvNm(O.id)} ${Math.abs(eC).toFixed(1)}° ${straight ? thickWord(eC) + ' of the pocket' : thickThin(eC)}. Your contact point was about ${mm(eC)} mm ${straight ? 'off' : thickThin(eC)}.`);
-    }
-    if (sideOn && e0 != null && eC != null){
-      const sd = e0 - eC, g = sC.info.contact, c = s0.info.contact, dx = Math.cos(S.theta), dy = Math.sin(S.theta);
-      const lat = g && c ? ((c[0] - g[0])*dy - (c[1] - g[1])*dx)*1000 : 0;   // + = the white arrives right of the plain-ball path
-      const thr = s0.info.throwDeg - sC.info.throwDeg;
-      let t = `<b>Your ${rvSideW(S.a)}</b>`;
-      const parts = [];
-      if (Math.abs(lat) >= 1) parts.push(`pushed the white ${Math.round(Math.abs(lat))} mm ${lat > 0 ? 'right' : 'left'} by the time it reached the ${rvNm(O.id)} (squirt${S.elev > 8 ? ' and swerve' : ''})`);
-      if (Math.abs(thr) >= 0.2) parts.push(`threw the ${rvNm(O.id)} ${Math.abs(thr).toFixed(1)}° ${thr > 0 ? 'left' : 'right'} at contact`);
-      t += parts.length ? ` ${parts.join(' and ')}` : ' made little difference here';
-      if (Math.abs(sd) >= 0.2) t += `: together that sent it ${Math.abs(sd).toFixed(1)}° ${thickWord(sd)}${Math.sign(sd) === Math.sign(eAct) ? ', which is part of why it missed' : ', which helped'}.`; else t += '.';
-      R_.lines.push(t);
-    } else if (!sideOn && eC != null && Math.abs(s0.info.throwDeg) >= 0.4 && Math.sign(s0.info.throwDeg) === Math.sign(eAct)){
-      R_.lines.push(`<b>Throw:</b> friction at contact dragged the ${rvNm(O.id)} ${Math.abs(s0.info.throwDeg).toFixed(1)}° ${thickWord(s0.info.throwDeg)} (cut throw is biggest on slow cuts), so aim a fraction ${straight ? 'over' : 'thinner'} than the pure ghost ball.`);
-    }
+    // one Why line: the biggest cause, in club-player words. No degrees, no repeats.
     const wob = e0 != null ? eAct - e0 : 0;
-    if (S.miscued) R_.lines.push(`<b>Miscue:</b> you struck the white out past the miscue limit and the tip slipped off.`);
-    else if (Math.abs(wob) >= 0.15){
-      const why = S.eq ? `Playing ${S.eq.short || 'off the rest'}, the cue isn’t quite as steady as off your hand` : S.pace > 3.4 ? 'At power, the cue came off line a fraction' : 'Your cue came off line a fraction';
-      R_.lines.push(`<b>Cueing:</b> ${why}: that moved the ${rvNm(O.id)} ${Math.abs(wob).toFixed(1)}° ${thickWord(wob)}.`);
-    }
+    if (S.miscued) R_.lines.push(`<b>Why:</b> you miscued — the tip slipped off the white.`);
+    else if (sideOn && e0 != null && eC != null && Math.abs(eC) <= tolDeg*0.8 && Math.abs(e0 - eC) >= 0.2)
+      R_.lines.push(`<b>Why:</b> your aim was right, but the ${rvSideW(S.a)} pushed the white off line before contact.`);
+    else if (!sideOn && eC != null && Math.abs(s0.info.throwDeg) >= 0.4 && Math.sign(s0.info.throwDeg) === Math.sign(eAct) && Math.abs(eC) <= tolDeg*0.8)
+      R_.lines.push(`<b>Why:</b> throw — friction at contact dragged the ${rvNm(O.id)} ${thickWord(s0.info.throwDeg)}. Slow cuts throw most.`);
+    else if (Math.abs(wob) >= 0.3 && (eC == null || Math.abs(wob) > Math.abs(eC)))
+      R_.lines.push(`<b>Why:</b> the cue came off line a fraction${S.eq ? ' off the rest' : S.pace > 3.4 ? ' at power' : ''}.`);
+    else if (eC != null)
+      R_.lines.push(`<b>Why:</b> the contact point was about ${mm(eC)} mm ${straight ? 'off line' : thickThin(eC)} — ${straight ? 'a hair off centre' : thickThin(eC) === 'too thin' ? 'a hair too much cut' : 'not quite enough cut'}.`);
   } else {
     // on line, but it didn't drop: the jaws, or the pace
     const jaw = info.events.some(e => e.type === 'cushion' && e.id === O.id && Math.hypot(e.x - P.m[0], e.y - P.m[1]) < 0.16);
     const end = sb.trace[sb.trace.length - 1], left = Math.hypot(end[0] - px, end[1] - py);
     if (jaw){ R_.head = `The ${rvNm(O.id)} was on line but caught the jaw of the ${pocketShort} pocket.`;
       R_.stats = [
-        {v: Math.abs(eAct).toFixed(1) + '°', l: 'off the line'},
-        {v: tolDeg.toFixed(1) + '°', l: 'pocket window'}
+        {v: 'On line', l: 'the aim'},
+        {v: 'Jaw', l: 'what stopped it'}
       ];
-      R_.lines.push(`It was ${Math.abs(eAct).toFixed(1)}° off the pocket line, inside the ${tolDeg.toFixed(1)}° window, but ${S.pace > 2.6 ? 'at that pace the pocket plays smaller: a fast ball that touches a jaw bounces out' : 'it touched the near jaw on the way in'}.`); }
-    else if (sb.on && left < d2){ R_.head = `The ${rvNm(O.id)} was on line but stopped ${Math.round(left*100)} cm short.`; R_.lines.push('Not enough pace: it needed a touch more to reach the pocket.'); }
+      R_.lines.push(`<b>Why:</b> the aim was good enough — ${S.pace > 2.6 ? 'at that pace the pocket plays smaller, and a fast ball that touches a jaw bounces out' : 'it just touched the near jaw on the way in'}.`); }
+    else if (sb.on && left < d2){ R_.head = `The ${rvNm(O.id)} was on line but stopped ${Math.round(left*100)} cm short.`; R_.lines.push('<b>Why:</b> not enough pace to reach the pocket.'); }
     else { R_.head = `The ${rvNm(O.id)} was on line but didn’t drop.`; }
   }
   if (sw) R_.lines.push(sw);
   // a version that goes in, found by playing it again with one change at a time
   const tryFix = (o, txt) => { const sm = rvRun(S, o); if (rvPots(sm, O.id, pn)){ setFix(txt, sm); return true; } return false; };
-  if (sideOn && (tryFix({a:0}, `Same aim with <b>no side</b> (${strikeName(0, S.b).toLowerCase()}): it goes in.`) ||
-      tryFix({a:-S.a}, `Same aim with <b>${other}</b> instead: it goes in.`))) return R_;
+  if (sideOn && (tryFix({a:0}, `Keep the same aim but use <b>no side</b> — it goes in.`) ||
+      tryFix({a:-S.a}, `Keep the same aim but use <b>${other}</b> instead — it goes in.`))) return R_;
   if (onLine){
-    for (const k of [1.15, 1.3, 0.85, 0.7]) if (tryFix({pace:Math.min(4.5, S.pace*k)}, `Same aim and strike, a little ${k > 1 ? 'harder' : 'softer'} (about ${rvSlider(Math.min(4.5, S.pace*k))} out of 10): it goes in.`)) return R_;
+    for (const k of [1.15, 1.3, 0.85, 0.7]) if (tryFix({pace:Math.min(4.5, S.pace*k)}, `Same aim and strike, just a little ${k > 1 ? 'harder' : 'softer'} (about ${rvSlider(Math.min(4.5, S.pace*k))} out of 10) — it goes in.`)) return R_;
   }
   // the nearest aim that pots it with the same strike
   for (let k = 1; k <= 90; k++) for (const sg of [1, -1]){
     const th = S.theta + sg*k*0.00025, sm = simulate({setup, theta:th, pace:S.pace, a:S.a, b:S.b, elev:S.elev, lite:true});
     if (!rvPots(sm, O.id, pn)) continue;
     const full = rvRun(S, {theta:th}), e1 = dirOf(full), de = e1 != null && e0 != null ? e1 - e0 : 0;
-    setFix(`Same strike, aimed about ${mm(de)} mm ${thickWord(de)} on the contact point (the ghost ball ${Math.max(1, Math.round(2*mm(de)))} mm over): it goes in.`, full); return R_;
+    setFix(`Aim a fraction ${thickWord(de)} — contact point about ${mm(de)} mm ${straight ? thickWord(de) : thickWord(de) === 'thicker' ? 'nearer the centre of the ' + rvNm(O.id) : 'further from the centre of the ' + rvNm(O.id)}. Same strike, it goes in.`, full); return R_;
   }
-  if (!onLine && tryFix({a:0, b:S.b, pace:S.pace}, 'With centre ball it goes in.')) return R_;
+  if (!onLine && tryFix({a:0, b:S.b, pace:S.pace}, 'Use centre ball on the same aim — it goes in.')) return R_;
   return R_;
 }
 
@@ -15526,10 +15540,11 @@ function rvRender(box){
   if (r.compare && r.data){
     const d = r.data;
     box.className = 'mfloat rvcard rvcmpact';
+    const gap = d.gapMm != null ? d.gapMm : null;
     box.innerHTML = `<p class="rvtop"><span class="rvhead">Your aim vs the aim that goes in</span></p>
-      <p class="rvcmp"><span class="rvyours">Red</span> your aim · <span class="rvright">Green</span> the aim that pots the ${rvNm(r.S.target)}<button class="rvmini" data-rv="cmpmore">How to read this ▸</button></p>
-      <p class="rvcmp rvcmpfull" hidden>The two ghost balls show where the white would be at contact on each line — the dots are the contact points on the ball. Drag to walk round it.</p>
-      ${d.fix ? `<p class="rvfix"><b>What would have gone in:</b> ${d.fix}</p>` : ''}
+      <p class="rvcmp"><span class="rvyours">Red</span> yours · <span class="rvright">Green</span> goes in${gap != null && gap <= 3 ? ` — virtually identical, contact points about ${Math.max(1, Math.round(gap))} mm apart. The inset magnifies them.` : gap != null ? ` — contact points about ${Math.round(gap)} mm apart.` : ''}<button class="rvmini" data-rv="cmpmore">How to read this ▸</button></p>
+      <p class="rvcmp rvcmpfull" hidden>The rings show where the white would be at contact on each line. The inset is a magnified close-up of the contact points on the ${rvNm(r.S.target)} — red is where you hit it, green is where it needed hitting. Drag to walk round it.</p>
+      ${d.fix ? `<p class="rvfix"><b>Next time:</b> ${d.fix}</p>` : ''}
       <div class="prow rvbtns"><button class="chip" data-rv="back">‹ Back to the review</button></div>`;
     box.querySelectorAll('button[data-rv]').forEach(b => b.onclick = () => rvAct(b.dataset.rv));
     return;
@@ -15541,7 +15556,7 @@ function rvRender(box){
     if (!d) body = '<p class="rvmuted">I couldn’t work this one out.</p>';
     else body = (d.stats ? `<div class="rvstats">${d.stats.map(s => `<div class="rvstat"><b>${s.v}</b><span>${s.l}</span></div>`).join('')}</div>` : '') +
       `<ul class="rvlist">${d.lines.map(x => `<li>${x}</li>`).join('')}</ul>` +
-      (d.fix ? `<p class="rvfix"><b>What would have gone in:</b> ${d.fix}</p>` : '');
+      (d.fix ? `<p class="rvfix"><b>Next time:</b> ${d.fix}</p>` : '');
   }
   box.innerHTML = `<p class="rvtop">${r.open ? '<span class="rvhead">' + last + '</span>' : '<b>Your shot:</b> ' + last}</p>${body}
     <div class="prow rvbtns">
@@ -15602,7 +15617,8 @@ function rvCompareOn(r){
   if (!PV.open) openPV({eye:true});
   else { pvPotOff(); pvGlideFromHere(800); PV.view = 'eye'; PV.orb = {yaw:0, tilt:0, s:1}; PV.zoom = 1; PV.away = null; PV.step = PV.st = 0; }
   PV.compare = {cue:[state.setup[0].x, state.setup[0].y], obj:[O.x, O.y], objId:O.id, pocket:[px, py], pocketName:pk.name, mine:gh(S.theta), fix:gh(th)};
-  PV.cap = '<b>Red</b> is your aim · <b>Green</b> is the aim that goes in';
+  d.gapMm = Math.hypot(PV.compare.mine.contact[0] - PV.compare.fix.contact[0], PV.compare.mine.contact[1] - PV.compare.fix.contact[1])*1000;
+  PV.cap = ''; PV.headGoal = 0.45;
   r.compare = true;
   // re-render the card only: renderMatch would save the match, and right now the table is
   // deliberately standing where it stood before the shot, not where the frame actually is
@@ -15610,7 +15626,7 @@ function rvCompareOn(r){
 }
 function rvCompareOff(r){
   if (!r || !r.compare) return;
-  r.compare = false; PV.compare = null; PV.cap = '';
+  r.compare = false; PV.compare = null; PV.cap = ''; PV.headGoal = 0.17;
   if (r.compareRestore){ state.setup = r.compareRestore.setup; state.target = r.compareRestore.target; state.freeTheta = r.compareRestore.freeTheta; r.compareRestore = null; }
   renderDecision(); draw(); pvSync(); pvSchedule();
 }
