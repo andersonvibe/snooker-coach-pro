@@ -1693,7 +1693,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v55</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v56</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -11188,6 +11188,27 @@ const MICRO_LESSONS = [
       paths:['straight','tangent','roll'], correct:1,
       callZones:[{x:3.22, y:0.74, r:0.18}, {x:3.16, y:1.50, r:0.18}, {x:3.33, y:1.17, r:0.18}]},
    ]},
+  {id:'stun90', name:'The stun shot: the 90-degree rule',
+   blurb:'Full hit or thin cut, a sliding white leaves at right angles to the red’s path. Same strike, four cuts — watch the tangent line hold, then land the white in the circle on it.',
+   concept:'The stun shot is the stop shot’s sister. Strike <b>just below centre, firmly</b>, so the white is still <b>sliding</b> — no follow, no screw, no side — when it meets the red. Then it leaves at <b>90 degrees to the red’s path to the pocket</b>, along the <b>tangent line</b>: the line crossing the pot line like a <b>+</b> at contact. <b>Full hit or thin cut, the angle holds</b> — what changes is the speed: nearly full, the white barely moves; thin, it keeps most of its pace along the tangent. Two honest warnings: if follow or screw is still on the white at contact it curves off the line, and friction between the balls (throw) nudges the real exit a few degrees. One point for the pot, one for finishing in the <b>circle on the tangent</b>.',
+   zoneWord:'circle', endWord:'circle',
+   verdicts:['Full marks. Sliding white, tangent line, every cut — that is break-building position play.',
+             'Nearly there. Find the pot line, cross it at right angles at contact, and stun firmly enough that the white is still sliding.',
+             'That’s the lesson: a sliding white leaves at 90 degrees to the red’s path, full or thin. Play it again and draw the + standing up before each shot.'],
+   vars:[
+     {name:'Nearly full — white barely moves', kind:'stop', strikeLabel:'STUN', zone:{x:3.071,y:0.532,r:0.19},
+      tip:'A <b>nearly full</b> hit. The tangent line still crosses the pot line at right angles — but the white gives almost all its pace to the red, so it only creeps along the tangent into the circle. This is the stop shot’s sister at work.',
+      cue:[2.574,0.695], red:[3.05,0.42], pocket:CP.RT, shot:{a:0,b:-0.30,pace:1.9}},
+     {name:'Medium cut — same line, more pace', kind:'stop', strikeLabel:'STUN', zone:{x:3.297,y:0.778,r:0.19},
+      tip:'A <b>medium cut</b>, same firm stun. The white leaves on the <b>same right-angle line</b> as before — it just keeps more of its pace along it. Angle from the rule, distance from the cut.',
+      cue:[2.533,0.608], red:[3.05,0.42], pocket:CP.RT, shot:{a:0,b:-0.30,pace:1.9}},
+     {name:'Thin cut — white runs the tangent', kind:'stop', strikeLabel:'STUN', zone:{x:3.402,y:1.276,r:0.19},
+      tip:'Now a <b>thin cut</b>. Still sliding, still <b>90 degrees to the red’s path</b> — but the white keeps most of its speed, so it runs a long way along the tangent, off the cushion and into the circle. Same line, far more travel: judge both.',
+      cue:[2.50,0.42], red:[3.05,0.42], pocket:CP.RT, shot:{a:0,b:-0.30,pace:1.9}},
+     {name:'Thin cut, other side', kind:'stop', strikeLabel:'STUN', zone:{x:3.244,y:0.320,r:0.19},
+      tip:'The thin cut mirrored. Nothing new to memorise: pot line, cross it at <b>right angles</b> at contact, stun firmly so the white is sliding, and it takes the tangent. Follow would bend it forward, screw would drag it back — sliding keeps the line.',
+      cue:[2.508,1.455], red:[3.05,1.358], pocket:CP.LT, shot:{a:0,b:-0.30,pace:1.9}},
+   ]},
   {id:'callSpin', name:'Call the spin', spin:true,
    blurb:'The sequel to Find the contact point: friction drags a slow cut thick and into the jaw. Outside spin cancels the drag like meshing gears — call left, none or right before you play.',
    concept:'The ghost ball gives you the geometry, but the balls <b>grip</b> at contact: friction rubs the red a few degrees <b>thick</b> — this is <b>throw</b> — so a slow cut aimed dead at the ghost can still catch the jaw. The cure is <b>outside spin</b>: spin <b>away from the cut</b>, so the surfaces mesh like gears and the drag cancels. Red cut to the <b>right</b>, use <b>left-hand side</b>; cut to the <b>left</b>, use <b>right-hand side</b>. A small cut needs a touch, a bigger cut needs more, and too much throws the red the other way. <b>Dead straight: no side at all</b> — there is no drag to cancel, so side only adds error. One catch: side <b>squirts</b> the white offline, so aim a hair <b>toward the side you use</b>. Watch each pot, then <b>call the spin — left, none or right</b> — before you play it. One point for the call, one for the pot. The amount of side and the pace are set for you; the aim starts on the ghost line.',
@@ -11676,6 +11697,7 @@ const TIERS = [
  {id:'advanced', name:'Advanced', note:'Contact physics: throw, frozen balls and problem balls.'}];
 const MICRO_META = {
  contactPoint:{tier:'basics', real:'Red a foot from a corner pocket, white a foot behind it at a slight angle; chalk-mark the ghost position, pot 10.', intro:'From “Cue action and long pots”: pick the contact point standing up, then deliver straight through it.'},
+ stun90:{tier:'basics', real:'Red a foot from a corner, white behind it: pot with firm stun at full, medium and thin cuts, chalk-mark where the white crosses the tangent each time.', intro:'From “Stun, screw and follow”: a sliding white leaves at 90 degrees — full or thin, only the pace along the line changes.'},
  callWhite:{tier:'basics', real:'Short angled red to a corner; call tangent (firm) or roll line (soft) out loud before each of 10 shots.', intro:'From “Stun, screw and follow”: stun leaves on the tangent, rolling follow bends forward of it.'},
  ring:{tier:'basics', real:'Chalk/coin ring 15cm across behind a short red; stun, follow and draw into it, 10 each.', intro:'From “Pace: aim for a zone”: the ring turns pace control into a yes-or-no test.'},
  fiveFinishes:{tier:'basics', real:'Red near the top cushion to a corner; five chalk rings, called before each shot.', intro:'From “Stun, screw and follow”: same pot, strike point chooses the finish.'},
@@ -11699,6 +11721,7 @@ const SAFETY_DESIGNS = [
    static captions, one idea per beat, scrub + skip, muted-completable.
    Construction lines stay labelled and fade 3-2-1-0 in practise. */
 const REEL_SCRIPTS = {
+ stun90:{title:'The stun shot: the 90-degree rule', beats:['Stun: the stop shot’s sister.','Sliding white, no follow, no screw.','It leaves at 90 degrees to the red.','Full hit: barely moves. Thin: runs.','Same tangent line every time.','Now you: land it in the circle.']},
  contactPoint:{title:'Find the contact point', beats:['Aiming at the red? Wrong point.','Pocket line through the red — white geometry.','Perpendicular touches the contact point.','Ghost ball: aim the white’s centre here.','Red line is the action: send the white there.','Now you: lines fade, feel takes over.']},
  xDouble:{title:'Find the double with an X', beats:['Double into the middle? Draw the X.','Straight across to the doubling cushion.','Spot to pocket, red to pocket across.','Drop from the X: that is the aim point.','Firm pace — soft bends long.','Now you: find the X yourself.']},
  comboThrow:{title:'Throw bends the plant', beats:['Plant line at the jaw — geometry misses.','White lines: plant line and pocket line.','Aim a touch fuller, slow, centre ball.','Throw bends the second red in.','Closer reds throw more; gap kills it.','Now you: bend it in.']}};
