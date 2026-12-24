@@ -1308,7 +1308,7 @@ body.port .sbview .sblab{text-align:center}
 body.port #sbPlay,body.port #sbMenu,body.port #sbEye{display:none!important}
 body:not(.port) .sbview{display:none!important}
 
-/* ---------- scp-v47: vibrant balls, plain summary, 3D ball in hand, toggle clash ---------- */
+/* ---------- scp-v48: vibrant balls, plain summary, 3D ball in hand, toggle clash ---------- */
 body.port .frametop,body.land .frametop{z-index:40}
 .frametop .viewtog{position:relative;z-index:41;flex:none}
 .frametop .viewtog button{min-width:46px;min-height:40px;padding:6px 13px}
@@ -1545,7 +1545,8 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <button class="mtile hrow hbig" data-go="tracker"><span><b>Score a real frame</b><span>At the club? Keep score on your phone: breaks, reds and points left, snookers needed, and a log of your 20+ breaks.</span></span><span class="hchev" aria-hidden="true">›</span></button>
       <button class="mtile hrow" data-go="photo"><span><b>Coach me at the table</b><span>In a real frame? Snap the table and get the shot to play.</span></span><span class="hchev" aria-hidden="true">›</span></button>
       <button class="mtile hrow" data-go="video"><span><b>Review a video of a shot</b><span>Film a shot and get it judged: what happened and what to change.</span></span><span class="hchev" aria-hidden="true">›</span></button>
-      <button class="mtile hrow" data-view-go="me"><span><b>My game &amp; stats</b><span>Your record, breaks, settings and what kind of player you are.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+<button class="mtile hrow" data-go="routines"><span><b>Routines on a real table</b><span>The same scored routines, set up and scored at the club.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+            <button class="mtile hrow" data-view-go="me"><span><b>My game &amp; stats</b><span>Your record, breaks, settings and what kind of player you are.</span></span><span class="hchev" aria-hidden="true">›</span></button>
       </div></section>
     </section>
     <section class="mview" data-view="learn" hidden>
@@ -1590,7 +1591,8 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <button class="mtile hrow hbig" data-go="tracker"><span><b>Score a real frame</b><span>Playing a real person at a real table? Score the frame here — big buttons, break counting, snookers-required maths and a high-break log.</span></span><span class="hchev" aria-hidden="true">›</span></button>
       <button class="mtile hrow" data-go="photo"><span><b>Coach me at the table</b><span>Snap the table during a real frame and get the shot to play.</span></span><span class="hchev" aria-hidden="true">›</span></button>
       <button class="mtile hrow" data-go="video"><span><b>Review a video of a shot</b><span>Film a shot and get it judged: what happened and what to change.</span></span><span class="hchev" aria-hidden="true">›</span></button>
-      <button class="mtile hrow" data-view-go="me"><span><b>My game &amp; stats</b><span>Your record, breaks and settings.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+<button class="mtile hrow" data-go="routines"><span><b>Routines on a real table</b><span>The same scored routines, set up and scored at the club.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+            <button class="mtile hrow" data-view-go="me"><span><b>My game &amp; stats</b><span>Your record, breaks and settings.</span></span><span class="hchev" aria-hidden="true">›</span></button>
       </div>
     </section>
     <section class="mview" data-view="me" hidden>
@@ -1603,7 +1605,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v47</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v48</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
