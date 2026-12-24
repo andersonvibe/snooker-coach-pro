@@ -128,6 +128,23 @@
 .awide .aart{height:126px}
 .menu .mbanner{display:block;height:104px;background-color:#14532d;background-position:center;background-size:cover;background-repeat:no-repeat}
 @media (max-width:380px){.seccard{min-height:168px}.agrid .aart{height:74px}}
+
+/* challenge ladder: simple cards, one action each */
+.ladgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.ladcard{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.ladart{height:92px;position:relative}
+.ladart svg{width:100%;height:100%;display:block}
+.ladlock{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.72);color:#fff;font:700 12px var(--body);padding:5px 9px;border-radius:999px}
+.ladbody{padding:14px 16px 16px}.ladbody h3{margin:0 0 6px;font-size:19px}.ladbody p{margin:0 0 10px;line-height:1.45}
+.ladbar{height:10px;background:#e7ece8;border-radius:999px;overflow:hidden;margin:8px 0 6px}
+.ladbar i{display:block;height:100%;background:linear-gradient(90deg,#18a058,#f2c230);border-radius:999px}
+.ladprog{font-size:13px;color:#5b6b60;margin:0 0 12px!important}
+.ladbtn{position:relative;width:100%;min-height:50px;border:0;border-radius:12px;background:#147a45;color:#fff;font:700 16px var(--body);cursor:pointer}
+.ladbtn.learn{background:#eef4f0;color:#14532d;border:1px solid #bcd8c6}
+.ladfinger{position:absolute;right:14px;top:-30px;font-size:30px;animation:ladtap 1s ease-in-out infinite alternate;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+@keyframes ladtap{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(9px) rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){.ladfinger{animation:none}}
+@media (orientation:landscape) and (max-height:600px){#ladderPanel{position:fixed;right:0;top:0;bottom:0;width:min(470px,54vw);overflow-y:auto;z-index:45;border-radius:16px 0 0 16px;box-shadow:-10px 0 30px rgba(0,0,0,.3)}.ladgrid{grid-template-columns:1fr 1fr}.ladart{height:64px}}
 </style>
 </head>
 <body>
@@ -1673,6 +1690,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
 <div class="agrid">
       <button class="mtile acard awide" data-go="tricks"><span class="aart art-tricks"></span><span class="atxt"><b>Trick shots</b><span>Exhibition challenges</span></span><span class="achev" aria-hidden="true">›</span></button>
             <button class="mtile acard awide" data-go="target"><span class="aart art-target"></span><span class="atxt"><b>Target challenges</b><span>Hologram rings, safety box, doubles &amp; Shootout</span></span><span class="achev" aria-hidden="true">›</span></button>
+      <button class="mtile acard awide" data-go="ladder"><span class="aart art-target"></span><span class="atxt"><b>Challenge ladder</b><span>Unlock challenges by learning — no coins, ever</span></span><span class="achev" aria-hidden="true">›</span></button>
 </div>
     </section>
     <section class="mview" data-view="real" hidden>
@@ -1695,7 +1713,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Academy 101 · scp-v62</p>
+      <p class="mhint" id="scpVersion">Snooker Academy 101 · scp-v63</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -2103,6 +2121,11 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
     <p class="pstep">Poolhouse-style games on the virtual table: hologram rings and zones are drawn on the cloth. Four modes, five rounds each (Shootout is 60 seconds), two tries a round and your best try counts. Gold is 90+, silver 60+, bronze 35+.</p>
     <div id="tgModes"></div>
     <div class="tkstats"><div class="tkbox"><h3>Recent runs</h3><div id="tgLog"></div></div></div>
+  </section>
+  <section class="panel routines" id="ladderPanel" hidden>
+    <div class="phead"><h2>Challenge ladder</h2><button class="chip" id="ladderMenu">Menu</button></div>
+    <p class="pstep">Have a pop first, learn from what happens. Challenges unlock through lessons, courses and routines — never coins or energy. Table tiers scale the distance and aiming help; the table itself stays full size. Tip: turn your phone sideways — the ladder sits at the side and the table stays in view.</p>
+    <div id="ladderList"></div>
   </section>
   <section class="panel photo" id="photoPanel" hidden>
     <div class="cfhead">
@@ -8345,7 +8368,7 @@ menuEl.querySelectorAll('.mtile, .mhero, .mtabgo').forEach(t => t.onclick = () =
   if (go === 'settings'){ menuView('me'); return; }
   if (go === 'tracker'){ openTracker(); return; }
   closeMenu(() => {
-    leaveMatch(); endTricks(); endTarget(); wcEnd(); tourEnd(); microEnd(); $m('trickPanel').hidden = true; $m('tgPanel').hidden = true; $m('gamePanel').hidden = true; $m('coursePanel').hidden = true; $m('microPanel').hidden = true;
+    leaveMatch(); endTricks(); endTarget(); wcEnd(); tourEnd(); microEnd(); $m('trickPanel').hidden = true; $m('tgPanel').hidden = true; $m('ladderPanel').hidden = true; $m('gamePanel').hidden = true; $m('coursePanel').hidden = true; $m('microPanel').hidden = true;
     if (go === 'practice'){ applyPreset('practice'); }
     if (go === 'routines'){ applyPreset('practice'); $m('routinesOpen').click(); setTimeout(() => $m('routinePanel').scrollIntoView({block:'start'}), 50); }
     if (go === 'photo'){ applyPreset('practice'); cfOpen(); }
@@ -8353,6 +8376,7 @@ menuEl.querySelectorAll('.mtile, .mhero, .mtabgo').forEach(t => t.onclick = () =
     if (go === 'lessons'){ applyPreset('practice'); openLessons(); }
     if (go === 'tricks'){ startTricks(); }
     if (go === 'target'){ openTargetPanel(); }
+    if (go === 'ladder'){ openLadderPanel(); }
     if (go === 'mygame'){ openGame(false); }
     if (go === 'whitecourse'){ wcStart('white'); }
     if (go === 'courses'){ applyPreset('practice'); openCoursePanel(); }
@@ -8796,6 +8820,47 @@ function tgGrade(mode, ch, sim){
   }
   return {pts:0, label:''};
 }
+
+/* ---------- challenge ladder: unlocked by learning, never coins ---------- */
+function ladRoutinesPassed(){ return ROUTINES.filter(r => ((state.drillBest || {})[r.id] || 0) >= r.target / 2).length; }
+function ladMicro(id){ const l = MICRO_LESSONS.find(q => q.id === id); const max = l ? microMax(l) : 1; return [Math.min(microBest(id), max), max]; }
+function ladArt(hue, seed){
+  const bx = 30 + (seed * 37) % 120, by = 24 + (seed * 23) % 42;
+  return `<svg viewBox="0 0 200 92" role="img" aria-label="Challenge table diagram"><rect width="200" height="92" fill="hsl(${hue} 65% 32%)"/><rect x="12" y="10" width="176" height="72" rx="8" fill="hsl(${hue} 70% 42%)" stroke="#6b3a17" stroke-width="7"/><circle cx="16" cy="14" r="6" fill="#111"/><circle cx="184" cy="14" r="6" fill="#111"/><circle cx="16" cy="78" r="6" fill="#111"/><circle cx="184" cy="78" r="6" fill="#111"/><circle cx="100" cy="12" r="5" fill="#111"/><circle cx="100" cy="80" r="5" fill="#111"/><line x1="${bx}" y1="${by}" x2="178" y2="18" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".85"/><circle cx="${bx}" cy="${by}" r="7" fill="#fff"/><circle cx="${bx + 34}" cy="${Math.max(20, by - 10)}" r="7" fill="#e02323"/><circle cx="158" cy="64" r="7" fill="#111"/><circle cx="70" cy="66" r="7" fill="#f2c230"/></svg>`;
+}
+const LADDER = [
+ {id:'nolines', name:'No aiming lines', hue:150, desc:'Ten pots, no guide line. Trust the contact point you picked standing up.', unlock:'Finish the Aiming course.', prog:() => [stepsDone('aim'), crs('aim').steps.length], learn:() => { applyPreset('practice'); openCoursePanel(); }, learnLabel:'Go to Aiming course', play:() => beginTarget('shootout', {guide:'off', bestKey:'lad-nolines', name:'No aiming lines', teach:'Coach: misses thick or thin tell you where your contact point really was — “Find the contact point” sharpens it.'})},
+ {id:'stun', name:'Stun master', hue:205, desc:'Pot the red and park the white in the ring, five times over.', unlock:'Score at least half marks in “The stun shot: the 90-degree rule”.', prog:() => { const [b, m] = ladMicro('stun90'); return [b, Math.ceil(m / 2)]; }, learn:() => microStart('stun90'), learnLabel:'Learn the stun shot', play:() => beginTarget('stop', {bestKey:'lad-stun', name:'Stun master'})},
+ {id:'inoff', name:'In-off escape', hue:275, desc:'Pot the black without following it in. Plain ball is the trap — bend the white off the tangent.', unlock:'Score at least half marks in “The stun shot: the 90-degree rule”.', prog:() => { const [b, m] = ladMicro('stun90'); return [b, Math.ceil(m / 2)]; }, learn:() => microStart('stun90'), learnLabel:'Learn the stun shot', play:() => microStart('blackInOff')},
+ {id:'doubles', name:'Double trouble', hue:25, desc:'Five doubles off the glowing cushion X. Commit to the mirror point.', unlock:'Score 10 or more in the “Doubles across the table” routine.', prog:() => [Math.min((state.drillBest || {}).doubles || 0, 10), 10], learn:() => { applyPreset('practice'); document.getElementById('routinesOpen').click(); }, learnLabel:'Practise doubles routine', play:() => beginTarget('double', {bestKey:'lad-doubles', name:'Double trouble'})},
+ {id:'safety', name:'Safety box streak', hue:330, desc:'Leave the white in the baulk box five times. Lay a snooker for the bonus.', unlock:'Score 8 or more in “Laying a snooker” or 6 or more in “Safety: thin off the pack”.', prog:() => [Math.max(Math.min((state.drillBest || {}).snookers || 0, 8) / 8, Math.min((state.drillBest || {}).packSafety || 0, 6) / 6) * 8, 8], learn:() => { applyPreset('practice'); document.getElementById('routinesOpen').click(); }, learnLabel:'Practise safety routines', play:() => beginTarget('safety', {bestKey:'lad-safety', name:'Safety box streak'})},
+ ...[[6,0,'shootout','short','Short pots, friendly distances.'],[8,2,'stop','short','Ring control from further out.'],[9,4,'double','short','Doubles with less room for error.'],[10,7,'safety','off','Safety with no aiming line.'],[12,10,'shootout','off','Full-size pressure: ten pots, no lines.']].map(([ft, need, mode, guide, desc], i) => ({
+   id:'tier' + ft, name:ft + 'ft tier', hue:95 + i * 28, desc, unlock:need === 0 ? 'Open from the start.' : `Pass ${need} routines (score at least half the routine target).`,
+   prog:() => [Math.min(ladRoutinesPassed(), need), need], learn:() => { applyPreset('practice'); document.getElementById('routinesOpen').click(); }, learnLabel:'Go to routines',
+   play:() => beginTarget(mode, {guide, bestKey:'lad-tier' + ft, name:ft + 'ft tier', teach:'Coach: routines are how the next tier opens — weakest area first, then run it again.'})
+ }))
+];
+function openLadderPanel(){
+  if (state.tg) endTarget();
+  const seen = (() => { try { return localStorage.getItem('cbt-ladder-seen') === '1'; } catch (e) { return true; } })();
+  let fingerUsed = false;
+  document.getElementById('ladderList').innerHTML = '<div class="ladgrid">' + LADDER.map((c, i) => {
+    const [cur, need] = c.prog(); const open = need === 0 || cur >= need;
+    const pct = need === 0 ? 100 : Math.min(100, Math.round(cur / need * 100));
+    const finger = !seen && !fingerUsed ? (fingerUsed = true, '<span class="ladfinger" aria-hidden="true">👉</span>') : '';
+    const best = tgBest('lad-' + c.id) || tgBest('lad-tier' + c.id.replace('tier',''));
+    return `<article class="ladcard"><div class="ladart">${ladArt(c.hue, i + 1)}${open ? '' : '<span class="ladlock">🔒 Locked</span>'}</div><div class="ladbody"><h3>${c.name}</h3><p>${c.desc}</p><div class="ladbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Unlock progress"><i style="width:${pct}%"></i></div><p class="ladprog">${open ? (best ? 'Unlocked · your best ' + best : 'Unlocked — have a pop') : c.unlock + ' (' + Math.floor(cur) + ' of ' + need + ')'}</p><button class="ladbtn${open ? '' : ' learn'}" data-lad="${c.id}">${finger}${open ? 'Play' : c.learnLabel}</button></div></article>`;
+  }).join('') + '</div>';
+  document.querySelectorAll('button[data-lad]').forEach(b => b.onclick = () => {
+    try { localStorage.setItem('cbt-ladder-seen', '1'); } catch (e) {}
+    const c = LADDER.find(q => q.id === b.dataset.lad); const [cur, need] = c.prog();
+    document.getElementById('ladderPanel').hidden = true;
+    if (need === 0 || cur >= need) c.play(); else c.learn();
+  });
+  const p = document.getElementById('ladderPanel'); p.hidden = false;
+  setTimeout(() => { try { p.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) {} }, 50);
+}
+document.getElementById('ladderMenu').onclick = () => { document.getElementById('ladderPanel').hidden = true; openMenu('play'); };
 function openTargetPanel(){
   if (state.tg) endTarget();
   const box = document.getElementById('tgModes');
@@ -8809,14 +8874,14 @@ function openTargetPanel(){
   const p = document.getElementById('tgPanel'); p.hidden = false;
   setTimeout(() => { try { p.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) {} }, 50);
 }
-function beginTarget(mode){
+function beginTarget(mode, opts){ opts = opts || {};
   closePop(); wcEnd(); tourEnd(); microEnd(); endTricks(); leaveMatch();
   state.drill = null; state.rules = false; document.getElementById('rulesOn').checked = false; state.game = null;
-  document.getElementById('tgPanel').hidden = true;
+  document.getElementById('tgPanel').hidden = true; document.getElementById('ladderPanel').hidden = true;
   if (!state.tg) state.savedGuide = state.guide;
-  state.tg = {mode, rounds:tgRounds(mode), i:0, score:0, bests:[], tries:0, phase:'try', msg:'', streak:0, pots:0,
-              endsAt: mode === 'shootout' ? Date.now() + 60000 : 0, best:tgBest(mode)};
-  setGuide('short');
+  state.tg = {mode, rounds:opts.rounds || tgRounds(mode), i:0, score:0, bests:[], tries:0, phase:'try', msg:'', streak:0, pots:0,
+              endsAt: mode === 'shootout' ? Date.now() + 60000 : 0, best:tgBest(opts.bestKey || mode), bestKey:opts.bestKey || mode, name:opts.name || null, teach:opts.teach || null};
+  setGuide(opts.guide || 'short');
   document.querySelector('.panel.setup').hidden = true; document.querySelector('.suggest').hidden = true;
   document.body.classList.add('in-match');
   if (typeof PV !== 'undefined' && PV.open) closePV();
@@ -8845,11 +8910,11 @@ function tgRank(score, mode){ const max = mode === 'shootout' ? 350 : 500;
   return score >= max*0.72 ? 'Gold' : score >= max*0.48 ? 'Silver' : score >= max*0.28 ? 'Bronze' : 'Keep practising'; }
 function tgFinishRun(){
   const tg = state.tg; tg.phase = 'over';
-  const rank = tgRank(tg.score, tg.mode), name = TG_MODES.find(m => m.id === tg.mode).name;
-  if (tg.score > tg.best){ tg.best = tg.score; try { localStorage.setItem('cbt-target-best-' + tg.mode, String(tg.best)); } catch (e) {} }
+  const rank = tgRank(tg.score, tg.mode), name = tg.name || TG_MODES.find(m => m.id === tg.mode).name;
+  if (tg.score > tg.best){ tg.best = tg.score; try { localStorage.setItem('cbt-target-best-' + (tg.bestKey || tg.mode), String(tg.best)); } catch (e) {} }
   const log = tgLog(); log.unshift({mode:name, score:tg.score, rank, when:new Date().toLocaleDateString('en-GB')});
   try { localStorage.setItem('cbt-target-log', JSON.stringify(log.slice(0, 20))); } catch (e) {}
-  tg.msg = `<b>${name}: ${tg.score} points — ${rank}.</b> Your best: ${tg.best}. ` + TG_TEACH[tg.mode];
+  tg.msg = `<b>${name}: ${tg.score} points — ${rank} ${rank === 'Gold' ? '★★★' : rank === 'Silver' ? '★★☆' : rank === 'Bronze' ? '★☆☆' : '☆☆☆'}.</b> Your best: ${tg.best}. ` + (tg.teach || TG_TEACH[tg.mode]);
   applause(); tgRender();
 }
 function tgFinish(){
@@ -8890,7 +8955,7 @@ function tgRender(){
   const tg = state.tg, bar = document.getElementById('tgBar'); bar.hidden = !tg; if (!tg) return;
   const m = TG_MODES.find(q => q.id === tg.mode), ch = tg.rounds[Math.min(tg.i, tg.rounds.length - 1)];
   const $t = id => document.getElementById(id);
-  $t('tgName').textContent = m.name;
+  $t('tgName').textContent = tg.name || m.name;
   $t('tgMode').textContent = tg.mode === 'shootout' ? '60 seconds' : 'Five rounds';
   $t('tgScore').textContent = tg.score; $t('tgBest').textContent = tg.best;
   if (tg.mode === 'shootout'){
