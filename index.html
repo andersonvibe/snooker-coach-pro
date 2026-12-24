@@ -1278,6 +1278,25 @@ body.story .pvbox .pvtop,body.story .pvbox .pvctl{opacity:1!important;transform:
 body.story .pvctltog{display:none}
 @media (prefers-reduced-motion: reduce){.pvbox .pvtop,.pvbox .pvctl{transition:none}}
 
+/* ---------- scp-v44: ONE controls system, ONE Play (Glen 24 Dec) ----------
+   The corner "Controls" chip is gone. In portrait the 3D view/camera buttons
+   (Suggest/Lines/Labels/Sharp/Get down/Left/Right/zoom/Reset/Next ball/Pot line)
+   live inside the single Shot controls sheet under "View & camera" (pvCtlHome
+   moves the real buttons there); elsewhere they stay on the 3D view, always
+   visible — no second toggle to hunt for. The sheet carries no duplicate
+   Play/menu/3D: in portrait the bottom row's Play and menu and the top bar's
+   2D/3D are the only ones. */
+.pvbox .pvtop,.pvbox .pvctl{opacity:1;transform:none;pointer-events:auto}
+body.port:not(.story) .pvbox .pvtop{display:none}
+body.port .sbar{grid-template-areas:"strike contact pace" "aim aim aim" "view view view" "port port port" "btns btns btns"!important;max-height:min(72dvh,620px);overflow-y:auto;overscroll-behavior:contain}
+body.port .sbview{grid-area:view;align-items:stretch;gap:5px}
+body.port .sbview .sblab{text-align:center}
+.sbviewbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.sbview .pvbtns{margin:0;justify-content:center;flex-wrap:wrap}
+.sbview .pvctl{position:static;pointer-events:auto;justify-content:center}
+body.port #sbPlay,body.port #sbMenu,body.port #sbEye{display:none!important}
+body:not(.port) .sbview{display:none!important}
+
 /* ---------- How to play: a guided tour of the buttons over a real frame ---------- */
 body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
 .menu .mview[data-view="home"] > .mhowto{order:2;margin-top:10px}
@@ -1544,7 +1563,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v43</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v44</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -1804,8 +1823,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="pvtop"><span class="pvtitle">Player’s view</span><span class="pvbtns"><button class="chip" id="pvSuggest">Suggest</button><button class="chip" id="pvLines" aria-label="Lines on the table: aim line">Lines: aim</button><button class="chip" id="pvLabels" aria-pressed="false" aria-label="Show ghost ball and contact point labels">Labels: off</button><button class="chip" id="pvSharp" aria-pressed="true" aria-label="Sharp down-on-the-shot look">Sharp: on</button><button class="chip" id="pvClose" hidden>Table view</button></span></div>
       <p class="pvcap" id="pvCap" hidden></p>
       <p class="pvhint" id="pvHint">Tap a ball to aim at it and get down on the shot. Tap the cloth to look from that side of the table.</p>
-      <div class="pvctl" id="pvCtl" role="group" aria-label="Where you look from"><button class="chip pvmain" id="pvMode">Get down on the shot</button><button class="chip" data-step="-1" aria-pressed="false" aria-label="Step to the left">◀ Left</button><button class="chip" data-step="0" aria-pressed="true" aria-label="Behind the cue">Behind</button><button class="chip" data-step="1" aria-pressed="false" aria-label="Step to the right">Right ▶</button><button class="chip" id="pvStand" aria-pressed="false">Stand up</button><button class="chip" id="pvZoomOut" aria-label="Step back">−</button><button class="chip" id="pvZoomIn" aria-label="Come in closer">+</button><button class="chip" id="pvReset" hidden aria-label="Put the camera back">↺ Reset view</button><button class="chip" id="pvNextBall" aria-label="Aim at the next ball you can play">Next ball</button><button class="chip" id="pvPot" aria-pressed="false" aria-label="Look down the line from the object ball to a pocket">Pot line</button></div>
-    <button class="pvctltog" id="pvCtlTog" aria-expanded="false">Controls ▴</button></div>
+      <div class="pvctl" id="pvCtl" role="group" aria-label="Where you look from"><button class="chip pvmain" id="pvMode">Get down on the shot</button><button class="chip" data-step="-1" aria-pressed="false" aria-label="Step to the left">◀ Left</button><button class="chip" data-step="0" aria-pressed="true" aria-label="Behind the cue">Behind</button><button class="chip" data-step="1" aria-pressed="false" aria-label="Step to the right">Right ▶</button><button class="chip" id="pvStand" aria-pressed="false">Stand up</button><button class="chip" id="pvZoomOut" aria-label="Step back">−</button><button class="chip" id="pvZoomIn" aria-label="Come in closer">+</button><button class="chip" id="pvReset" hidden aria-label="Put the camera back">↺ Reset view</button><button class="chip" id="pvNextBall" aria-label="Aim at the next ball you can play">Next ball</button><button class="chip" id="pvPot" aria-pressed="false" aria-label="Look down the line from the object ball to a pocket">Pot line</button></div></div>
         <button class="landchip" id="landChip" aria-expanded="false"></button>
     <div class="landtools" id="landTools">
       <button class="chip" id="landMenu" aria-label="Menu">☰</button>
@@ -2131,6 +2149,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
     </div>
     <div class="sbsec sbpace"><label class="sblab" for="sbPace">Pace <b id="sbPaceV">Medium</b></label><input type="range" id="sbPace" min="0.25" max="4.5" step="0.05" value="1.4"></div>
     <div class="sbsec sbaim"><span class="sblab">Fine aim</span><div class="sbaimrow"><button class="sbstep" data-d="0.05" aria-label="Aim a twentieth of a degree left">◂</button><div class="jog sbjog" id="sbJog" role="slider" tabindex="0" aria-label="Slide to fine-tune the aim" aria-valuetext="Fine aim"><div class="jogticks" id="sbJogTicks"></div><span class="joglabel">◂ slide to fine-tune ▸</span></div><button class="sbstep" data-d="-0.05" aria-label="Aim a twentieth of a degree right">▸</button></div></div>
+    <div class="sbsec sbview" id="sbViewSec" hidden><span class="sblab">View &amp; camera</span><div class="sbviewbtns" id="sbViewBtns"></div></div>
     <div class="sbsec sbbtns"><button class="chip" id="sbMenu" aria-label="Menu">☰</button><button class="chip" id="sbMore" aria-expanded="false">More</button><button class="chip" id="sbEye" data-pv aria-pressed="false" aria-label="Player's view: look down the cue">3D</button><span class="sbmsg" id="sbMsg"></span><button class="chip" id="sbReplay" hidden>Replay</button><button class="primary sbplay" id="sbPlay">Play</button></div>
     <div class="sbsec sbport"><select class="gsel" id="portGuide" aria-label="Aiming guide"><option value="short">Short line</option><option value="full">Full paths</option><option value="coach">Coach lines</option><option value="off">Guide off</option></select><button class="chip" id="portPage">Full page</button></div>
   </div>
@@ -7861,7 +7880,7 @@ function pvCpuFrame(shot){
   const o = pk && state.setup.find(b => b.id === shot.id);
   const closePot = !!(pk && o && cue && Math.hypot(o.x - cue.x, o.y - cue.y) <= 1.5);
   const orbMoved = !pvOrbIdle();
-  PV.orb = {yaw:0, tilt:0, s:1}; PV.zoom = 1; PV.away = null; PV.cpuFramed = true;
+  PV.orb = {yaw:0, tilt:0, s:1}; PV.zoom = 1; PV.away = null; PV.cpuFramed = true; PV.cpuPullAt = null; PV.cpuPulled = false;
   if (closePot){
     if (PV.potLine === pk && PV.cpuBall === shot.id && PV.cpuCut && !orbMoved){ PV.cap = ''; pvSync(); pvSchedule(); return 350; }
     pvGlideFromHere(700);
@@ -13107,6 +13126,18 @@ function pvWatch(){
   PV.potCap = false;
   PV.live = {t0:performance.now()}; PV.cap = ''; PV.awayCap = PV.spinCap = false;
   PV.cpuShot = !!state.cpuPlaying; // the computer's shot stays on the television main shot (see pvCpuMain)
+  // Broadcast pull-back (scp-v44): a close pot is framed on the pocket camera
+  // before the strike (v41), but that framing must not strand the white out
+  // of shot once it rolls away. Time the widening from the shot itself:
+  // just after the drop, or just after contact on a miss. pvDraw glides out
+  // to the whole-table television view then, following where the white goes.
+  PV.cpuPullAt = null; PV.cpuPulled = false;
+  if (state.cpuPlaying && PV.cpuCut && PV.potLine && state.sim && state.sim.info){
+    const ev = state.sim.info.events || [];
+    const pot = ev.find(e => e.type === 'pot' && state.sim.bs[e.i] && state.sim.bs[e.i].id === PV.cpuBall);
+    const contact = ev.find(e => e.type === 'ball' && (e.a === 'cue' || e.b === 'cue'));
+    PV.cpuPullAt = pot ? pot.t + 0.15 : contact ? contact.t + 0.3 : 0.9;
+  }
   for (const b of state.setup) PV.net.delete(b.id);
   // the moment the cue goes through, back up on the whole table to watch the balls run.
   // A 60-second lesson demonstration is the exception: it stays down on the cue, first-person
@@ -13343,6 +13374,15 @@ function pvDraw(){
       if (!cpuPlaysOn){ PV.cpuCut = false; PV.cpuBall = null; if (PV.potLine) pvGlideFromHere(900); pvPotOff(); pvSync(); if (!pvStayHere()) setTimeout(() => { if (PV.open && !pvStayHere()) closePV(); }, 0); }
     }
   }
+  // the pot is made (or missed) and the white is rolling away: widen smoothly
+  // to the whole table so its path and finish stay in shot (scp-v44)
+  if (PV.live && PV.cpuShot && PV.cpuPullAt != null && !PV.cpuPulled && state.mode === 'playing' && animNow() >= PV.cpuPullAt){
+    PV.cpuPulled = true; PV.cpuPullAt = null;
+    pvGlideFromHere(1100);
+    PV.potLine = null; PV.potDouble = null; PV.cpuCut = false; PV.cpuBall = null;
+    PV.view = 'tv'; PV.tvYaw = pvShotYaw(); PV.orb = {yaw:0, tilt:0, s:1}; PV.zoom = 1;
+    pvSync();
+  }
   if (PV.t < 1){ PV.t = Math.min(1, (performance.now() - PV.t0)/PV_MS); if (PV.t < 1) pvSchedule(); }
   // glide to a new place to look from, a new zoom or head height
   const glide = (cur, goal, eps) => Math.abs(goal - cur) < eps ? goal : cur + (goal - cur)*0.2;
@@ -13553,6 +13593,7 @@ function closePV(){
   draw();
 }
 function pvSync(){
+  if(typeof pvCtlHome==='function') pvCtlHome();
   const ln = document.getElementById('pvLines'), names = {aim:'Lines: aim', full:'Lines: full', off:'Lines: off'};
   ln.textContent = names[PV.lines]; ln.setAttribute('aria-label', PV.lines === 'full' ? 'Lines on the table: full lines' : PV.lines === 'aim' ? 'Lines on the table: aim line' : 'Lines on the table: none');
   ln.hidden = document.getElementById('pvSuggest').hidden = !!PV.lockGuides || !!PV.compare;
@@ -14266,10 +14307,20 @@ pvCv.addEventListener('pointerup', pvLift); pvCv.addEventListener('pointercancel
 pvCv.addEventListener('contextmenu', e => e.preventDefault());
 pvCv.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || PV.view === 'tv'){ PV.walk = null; PV.orb.s *= Math.exp(e.deltaY*(e.ctrlKey ? 0.01 : 0.0015)); pvSync(); pvSchedule(); return; } PV.headGoal = null; PV.head = Math.max(PV_HEAD[0], Math.min(PV_HEAD[1], PV.head*Math.exp(e.deltaY*0.0015))); pvSync(); pvSchedule(); }, {passive:false});
 let pvIdleT=0;
-function pvCtlSet(open){ pvBox.classList.toggle('pv-ctl-open', !!open); const t=document.getElementById('pvCtlTog'); if(t){ t.setAttribute('aria-expanded', String(!!open)); t.textContent = open ? 'Controls ▾' : 'Controls ▴'; } }
-function pvWake(){ pvCtlSet(true); clearTimeout(pvIdleT);
-  pvIdleT=setTimeout(()=>{ if(PV.open && !PV.compare) pvCtlSet(false); }, 4000); }
-document.getElementById('pvCtlTog').addEventListener('click', e => { e.stopPropagation(); clearTimeout(pvIdleT); pvCtlSet(!pvBox.classList.contains('pv-ctl-open')); if(pvBox.classList.contains('pv-ctl-open')) pvIdleT=setTimeout(()=>{ if(PV.open && !PV.compare) pvCtlSet(false); }, 6000); });
+// ONE controls system (scp-v44): no corner Controls chip. Upright, the 3D
+// view/camera buttons live in the single Shot controls sheet under
+// "View & camera"; sideways/desktop/lessons they stay on the 3D view itself.
+function pvCtlHome(){
+  const host=document.getElementById('sbViewBtns'), sec=document.getElementById('sbViewSec');
+  const btns=document.querySelector('.pvbtns'), ctl=document.getElementById('pvCtl');
+  if(!host || !btns || !ctl) return;
+  const inSheet=document.body.classList.contains('port') && !document.body.classList.contains('story');
+  if(inSheet){ if(ctl.parentNode!==host) host.append(btns, ctl); }
+  else if(ctl.parentNode===host){ document.querySelector('.pvtop').append(btns); pvBox.append(ctl); }
+  if(sec) sec.hidden = !(inSheet && PV.open);
+}
+function pvCtlSet(open){ pvBox.classList.toggle('pv-ctl-open', !!open); }
+function pvWake(){ pvCtlSet(true); clearTimeout(pvIdleT); }
 pvBox.addEventListener('keydown', e => { pvWake();
   if (e.key === 'Escape'){ pvSetView(false); e.preventDefault(); }
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ nudgeAim(e.key === 'ArrowLeft' ? 0.05 : -0.05); e.preventDefault(); }
@@ -14382,6 +14433,7 @@ function portTick(){
   $pt('portPlay').hidden = (state.mode === 'playing' || state.mode === 'replaying');
   if ((state.mode === 'playing' || state.mode === 'replaying') && document.body.classList.contains('port-bot')) portDrawer('bot', false);
   const g = $pt('showPaths'); if (g){ $pt('portGuide').value = g.value; $pt('portGuide').disabled = g.disabled; }
+  if(typeof PV!=='undefined') pvCtlHome();
   portPlace();
 }
 $pt('portTop').onclick = () => { if (document.body.classList.contains('land')) document.body.classList.toggle('land-open'); else portDrawer('top', !document.body.classList.contains('port-top')); };
