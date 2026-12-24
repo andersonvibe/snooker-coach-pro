@@ -1486,7 +1486,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v40</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v41</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -7769,15 +7769,43 @@ function cpuTurnUI(){
   if (PV.open) pvCpuMain();
 }
 function pvCpuMain(){
-  // the television main shot: an elevated wide from behind the black end, straight down the centre line,
-  // the whole table in frame. That is where most of the action is, and it is the camera the BBC cut to
-  // for most of a frame at the Crucible.
-  pvPotOff(true);
-  const d = Math.atan2(Math.sin(Math.PI - PV.tvYaw), Math.cos(Math.PI - PV.tvYaw));
-  if (PV.view !== 'tv' || Math.abs(d) > 0.02 || !pvOrbIdle()) pvGlideFromHere(650);
-  PV.view = 'tv'; PV.tvYaw = Math.PI; PV.orb = {yaw:0, tilt:0, s:1}; PV.zoom = 1;
+  // While the computer is thinking the camera stays exactly where it is. It moves ONCE, when the
+  // shot is decided (pvCpuFrame, called from cpuExecute): glide to a framing of that shot, settle,
+  // a short pause to take the layout in, and only then the strike. The old flow moved the camera
+  // here, again at the strike (pvWatch), and again mid-shot to the pocket cam timed to arrive as
+  // the ball dropped — so the pot was shown too late, sometimes already falling (Glen, 24 Dec).
   PV.cap = 'The computer is thinking…'; PV.awayCap = PV.spinCap = false;
   pvSync(); pvSchedule();
+}
+// Frame the computer's decided shot BEFORE it is struck, and say how long to wait before striking:
+// a 700ms glide that must finish, then a 300ms pause with the layout still. A pot the white is
+// close enough to share the picture with gets the pocket camera (white at contact, object ball and
+// pocket in one frame); a long pot, safety, escape or break-off gets the television wide from
+// behind the white looking along the shot, whole table in frame. Nothing moves once struck.
+function pvCpuFrame(shot){
+  if (!PV.open) return 500;
+  const cue = state.setup[0];
+  const pk = shot.pocket && shot.id && shot.pNow != null && !shot.safety && !shot.escape
+    ? (typeof shot.pocket === 'string' ? shot.pocket : shot.pocket.name) : null;
+  const o = pk && state.setup.find(b => b.id === shot.id);
+  const closePot = !!(pk && o && cue && Math.hypot(o.x - cue.x, o.y - cue.y) <= 1.5);
+  const orbMoved = !pvOrbIdle();
+  PV.orb = {yaw:0, tilt:0, s:1}; PV.zoom = 1; PV.away = null; PV.cpuFramed = true;
+  if (closePot){
+    if (PV.potLine === pk && PV.cpuBall === shot.id && PV.cpuCut && !orbMoved){ PV.cap = ''; pvSync(); pvSchedule(); return 350; }
+    pvGlideFromHere(700);
+    PV.potLine = pk; PV.cpuBall = shot.id; PV.cpuCut = true; PV.potDouble = null; PV.view = 'tv';
+  } else {
+    const yaw = shot.theta != null ? shot.theta : Math.PI;
+    const d = Math.atan2(Math.sin(yaw - PV.tvYaw), Math.cos(yaw - PV.tvYaw));
+    const moving = !!(PV.potLine || PV.view !== 'tv' || Math.abs(d) > 0.02 || orbMoved);
+    if (moving) pvGlideFromHere(700);
+    PV.potLine = null; PV.potDouble = null; PV.cpuCut = false; PV.cpuBall = null;
+    PV.view = 'tv'; PV.tvYaw = yaw;
+    if (!moving){ PV.cap = ''; pvSync(); pvSchedule(); return 350; }
+  }
+  PV.cap = ''; pvSync(); pvSchedule();
+  return 1000; // 700ms glide, completed, + 300ms still pause; the strike waits for both
 }
 function runGen(gen, from, to, done){
   const slice = () => {
@@ -7956,32 +7984,11 @@ function cpuExecute(shot, L){
     state.cpuBusy = false; state.cpuPlaying = true; thinkUI(false);
     if (!state.sim){ state.cpuPlaying = false; return; }
     document.getElementById('play').onclick();
-    // pocket cam for the pot itself — but not at the strike. The television wide (set by
-    // pvWatch when the shot starts) follows the white from the back of the table to contact,
-    // and only then does the camera cut to the pocket cam, as the ball drops: the cut is timed
-    // from the shot's own frames, the way the "Show me" replay does it, about half a second
-    // before the drop. The old cut fired at the strike, so the white's whole approach was
-    // behind the pocket camera and all you saw was the ball dropping. If the ball never drops
-    // in the sim (a miss), there is no pocket cam at all: the wide stays up.
-    if (PV.open && shot.pocket && shot.id && shot.pNow != null && !shot.safety && !shot.escape){
-      const pk = typeof shot.pocket === 'string' ? shot.pocket : shot.pocket.name;
-      if (pk){
-        const sim = state.sim, oi = sim && sim.bs ? sim.bs.findIndex(b => b.id === shot.id) : -1;
-        let potF = -1;
-        if (oi >= 0 && sim.frames) for (let i = 0; i < sim.frames.length; i++){ if (!sim.frames[i][oi]){ potF = i; break; } }
-        if (potF > 0){
-          if (PV.cpuCutT) clearTimeout(PV.cpuCutT);
-          PV.cpuCutT = setTimeout(() => {
-            PV.cpuCutT = null;
-            if (!state.cpuPlaying || state.mode !== 'playing' || !PV.open) return;
-            PV.potLine = pk; PV.cpuBall = shot.id; PV.cpuCut = true; pvGlideFromHere(500); pvSync(); pvSchedule();
-          }, Math.max(0, (state.animStart - performance.now()) + potF/60*1000 - 450));
-        }
-      }
-    }
+    // No camera move from here: the shot was framed before the strike (pvCpuFrame) and the
+    // camera holds that framing while the balls run — no mid-shot pan to the pocket.
     if (state.mode !== 'playing'){ state.cpuPlaying = false; }
   };
-  setTimeout(fire, 700);
+  setTimeout(fire, pvCpuFrame(shot)); // camera first, settle, pause — then strike
 }
 
 /* ---------- the front menu ---------- */
@@ -10404,7 +10411,7 @@ function drawWC(simOverride){
 // a step can be played from the player's view, with the lines hidden so you judge it yourself
 function wcPV(on){
   if (on){ PV.lockGuides = true; openPV({guides:false, instant:PV.open, eye:true}); }
-  else if (PV.lockGuides){ PV.lockGuides = false; PV.guides = true; PV.lines = 'aim'; closePV(); pvSync(); }
+  else if (PV.lockGuides){ PV.lockGuides = false; pvLinesRestore(); closePV(); pvSync(); }
 }
 // work out the plan for the position on the table, a moment after it's laid out
 function wcPlanSoon(){
@@ -12535,7 +12542,7 @@ document.getElementById('rotateOff').onclick = () => { document.getElementById('
    Down behind the cue, where a player's eyes are: the tip behind the white, the object ball, the ghost ball and
    contact point, and the pocket in the distance. View only: the shot is still played on the flat table and nothing
    here touches the physics. Slide sideways to fine-tune the aim; slide up or down to stand up or get down on it. */
-var PV = {potLine:null, potCap:false, open:false, guides:true, lines:'aim', t:1, t0:0, head:0.17, headGoal:null, step:0, st:0, zoom:1, zt:1, pts:new Map(), pinch:null, cap:'', pocket:null, drag:null, raf:0, hinted:false, away:null, walk:null, live:null, skip:false, view:'tv', tvYaw:0, net:new Map(), orb:{yaw:0, tilt:0, s:1}, cpuShot:false, cpuCut:false, cpuBall:null, cpuCutT:null, compare:null, potAt:null, potDouble:null, orbVel:null, potCache:null, sharp:true, labels:false};
+var PV = {potLine:null, potCap:false, open:false, guides:true, lines:'aim', t:1, t0:0, head:0.17, headGoal:null, step:0, st:0, zoom:1, zt:1, pts:new Map(), pinch:null, cap:'', pocket:null, drag:null, raf:0, hinted:false, away:null, walk:null, live:null, skip:false, view:'tv', tvYaw:0, net:new Map(), orb:{yaw:0, tilt:0, s:1}, cpuShot:false, cpuCut:false, cpuFramed:false, cpuBall:null, cpuCutT:null, compare:null, potAt:null, potDouble:null, orbVel:null, potCache:null, sharp:true, labels:false};
 const PV_WALK_MS = 1100;
 const PV_ZOOM = [1, 4], PV_SIDE = 0.4, PV_STAND = 0.62;
 const PV_HEAD = [0.1, 1.1], PV_NEAR = 0.03, PV_MS = 900;
@@ -13022,8 +13029,11 @@ function pvAuto(){
 // play the shot and watch it from where you are: the balls run in 3D, you rise a little to follow them, then walk
 // round to the white for the next shot
 function pvWatch(){
-  if (PV.potLine) pvGlideFromHere(650);
-  PV.potLine = null; PV.potCap = false;
+  pvLinesRestore();
+  const cpuFramed = !!state.cpuPlaying; // the strike never starts a camera move on the computer's turn
+  if (PV.potLine && !cpuFramed) pvGlideFromHere(650);
+  if (!cpuFramed) PV.potLine = null;
+  PV.potCap = false;
   PV.live = {t0:performance.now()}; PV.cap = ''; PV.awayCap = PV.spinCap = false;
   PV.cpuShot = !!state.cpuPlaying; // the computer's shot stays on the television main shot (see pvCpuMain)
   for (const b of state.setup) PV.net.delete(b.id);
@@ -13031,7 +13041,7 @@ function pvWatch(){
   // A 60-second lesson demonstration is the exception: it stays down on the cue, first-person
   // like the coaching reels, and microReveal lifts the camera once the red drops.
   const microDemo = !!(state.micro && state.micro.phase === 'demo');
-  if (state.cpuPlaying){ const d = Math.atan2(Math.sin(Math.PI - PV.tvYaw), Math.cos(Math.PI - PV.tvYaw)); if (PV.view !== 'tv' || Math.abs(d) > 0.02 || !pvOrbIdle()){ pvGlideFromHere(650); PV.view = 'tv'; PV.tvYaw = Math.PI; } }
+  if (state.cpuPlaying && !cpuFramed){ const d = Math.atan2(Math.sin(Math.PI - PV.tvYaw), Math.cos(Math.PI - PV.tvYaw)); if (PV.view !== 'tv' || Math.abs(d) > 0.02 || !pvOrbIdle()){ pvGlideFromHere(650); PV.view = 'tv'; PV.tvYaw = Math.PI; } }
   else if (!microDemo && (PV.view !== 'tv' || !pvOrbIdle())){ pvGlideFromHere(650); PV.view = 'tv'; PV.tvYaw = pvShotYaw(); }
   PV.zoom = 1; PV.orb = {yaw:0, tilt:0, s:1}; pvSync(); pvSchedule();
 }
@@ -13246,14 +13256,21 @@ function pvDraw(){
   if (PV.live && state.mode !== 'playing' && state.mode !== 'replaying'){
     // the balls have stopped: the camera goes behind the next shot, still on the whole table
     PV.live = null; PV.away = null; PV.awayCap = false;
+    const cpuPlaysOn = !!(PV.cpuShot && isCpuTurn());
     const y = pvShotYaw();
-    if (PV.view !== 'tv' || !pvOrbIdle() || Math.abs(Math.atan2(Math.sin(y - PV.tvYaw), Math.cos(y - PV.tvYaw))) > 0.01){ pvGlideFromHere(); PV.view = 'tv'; PV.tvYaw = y; PV.orb = {yaw:0, tilt:0, s:1}; }
+    if (!cpuPlaysOn && (PV.view !== 'tv' || !pvOrbIdle() || Math.abs(Math.atan2(Math.sin(y - PV.tvYaw), Math.cos(y - PV.tvYaw))) > 0.01)){ pvGlideFromHere(); PV.view = 'tv'; PV.tvYaw = y; PV.orb = {yaw:0, tilt:0, s:1}; }
     PV.step = PV.st = 0; PV.head = 0.17; PV.headGoal = null; pvSync();
     // the computer's shot is over: the pocket cam is done, and a player who prefers the flat table goes
     // back to it for their own turn (a 3D player stays in 3D, as before). Glide back to the wide first —
     // the camera pulls out to the whole table instead of cutting hard off the pot. (The glide above only
     // starts when the next shot's yaw differs, so a pot from the same end would otherwise jump.)
-    if (PV.cpuShot){ PV.cpuShot = false; PV.cpuCut = false; PV.cpuBall = null; if (PV.cpuCutT){ clearTimeout(PV.cpuCutT); PV.cpuCutT = null; } if (PV.potLine) pvGlideFromHere(900); pvPotOff(); pvSync(); if (!pvStayHere()) setTimeout(() => { if (PV.open && !pvStayHere()) closePV(); }, 0); }
+    if (PV.cpuShot){
+      PV.cpuShot = false; PV.cpuFramed = false;
+      if (PV.cpuCutT){ clearTimeout(PV.cpuCutT); PV.cpuCutT = null; }
+      // computer to play again: hold this framing through its thinking; pvCpuFrame makes the
+      // single move to the next shot's framing before that strike. Turn over: pull back wide.
+      if (!cpuPlaysOn){ PV.cpuCut = false; PV.cpuBall = null; if (PV.potLine) pvGlideFromHere(900); pvPotOff(); pvSync(); if (!pvStayHere()) setTimeout(() => { if (PV.open && !pvStayHere()) closePV(); }, 0); }
+    }
   }
   if (PV.t < 1){ PV.t = Math.min(1, (performance.now() - PV.t0)/PV_MS); if (PV.t < 1) pvSchedule(); }
   // glide to a new place to look from, a new zoom or head height
@@ -13290,7 +13307,11 @@ function pvDraw(){
   const cue = state.setup[0], aim = aimNow(), balls = allBalls.filter(b => b.z > R*0.5);
   if (!gl) balls.forEach(pvShadow);
   pvZoneDraw();
-  const guides = PV.guides && guideOK() && !PV.live && !PV.compare, tgt = state.target && balls.find(b => b.id === state.target);
+  const guides = (PV.guides || PV.potLine) && guideOK() && !PV.live && !PV.compare, tgt = state.target && balls.find(b => b.id === state.target);
+  // contact dot, ghost ball and pot segment: only inside the pot-line view the user asked
+  // for, or with Lines: full. Lines: aim is the aim line alone — leaving pot-line view
+  // leaves no dot behind (Glen, 24 Dec).
+  const aids = guides && (!!PV.potLine || PV.lines === 'full');
   const full = guides && PV.lines === 'full' && state.sim && state.mode === 'setup' ? pvFullLines(state.sim) : null;
   // your aim, on the cloth: from the white to the ghost ball (or on to the cushion)
   if (guides){
@@ -13302,7 +13323,7 @@ function pvDraw(){
     if (pvLine([cue.x, cue.y, 0.0005], [end[0], end[1], 0.0005])) c.stroke(); c.restore();
   }
   // everything that stands up off the cloth, furthest first
-  const pk = guides && tgt ? pvPocketFor(tgt) : null;
+  const pk = aids && tgt ? pvPocketFor(tgt) : null;
   const items = (gl ? [] : PV_PARTS).filter(p => !(p.kind === 'wood' && p.gap)).map(p => ({...p, d:pvDepth(p.c)}));
   if (!gl) balls.forEach(b => items.push({kind:'ball', b, d:pvDepth([b.x, b.y, R])}));
   let pl = null;
@@ -13312,14 +13333,14 @@ function pvDraw(){
     items.push({kind:'pline', from:[px, py, R], to:[tgt.x + ux*R*0.9, tgt.y + uy*R*0.9, R], d:pvDepth([tgt.x, tgt.y, R]) + 0.001});
   }
   items.sort((a, b) => b.d - a.d).forEach(pvPart);
-  if (guides && aim.ghost){
+  if (aids && aim.ghost){
     const q = pvTo([aim.ghost[0], aim.ghost[1], R]);
     if (q[2] > PV_NEAR + R){
       const [x, y] = pvProj(q), r = pvCam.F*R/q[2]*(PV.sharp && PV.view === 'eye' ? 0.9 : 1);
       c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.fillStyle = PV.sharp && PV.view === 'eye' ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.14)'; c.fill();
       if (PV.sharp && PV.view === 'eye'){ c.setLineDash([]); c.lineWidth = 1.1; } else { c.setLineDash([4, 3]); c.lineWidth = 1.6; }
       c.strokeStyle = 'rgba(255,255,255,0.9)'; c.stroke(); c.restore();
-      if (!PV.sharp || PV.view !== 'eye' || PV.labels) pvLabel('ghost ball', [aim.ghost[0], aim.ghost[1], 0], '#ffffff', 16);
+      if (PV.labels) pvLabel('ghost ball', [aim.ghost[0], aim.ghost[1], 0], '#ffffff', 16);
     }
   }
   if (pl){
@@ -13327,7 +13348,7 @@ function pvDraw(){
     // only where you can see it: on the side of the ball facing you
     const facing = (pvCam.e[0] - tgt.x)*-pl.ux + (pvCam.e[1] - tgt.y)*-pl.uy > 0;
     if (s && facing){ c.beginPath(); c.arc(s[0], s[1], Math.max(3, pvCam.F*R*0.2/q[2]), 0, Math.PI*2); c.fillStyle = '#7fd4ff'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = '#06324a'; c.stroke(); }
-    if (!PV.sharp || PV.view !== 'eye' || PV.labels) pvLabel('contact point', [tgt.x, tgt.y, R*2.6], '#7fd4ff', -6);
+    if (PV.labels) pvLabel('contact point', [tgt.x, tgt.y, R*2.6], '#7fd4ff', -6);
   }
   if (PV.compare) pvCompareDraw();
   if (full) full();
@@ -13356,7 +13377,7 @@ function pvFullLines(sim){
     const sd = k > 0 ? Math.sign((cb.trace[k][0] - ct[0])*tx + (cb.trace[k][1] - ct[1])*ty) || 1 : 1;
     labels.push(['tangent line', [ct[0] + tx*sd*0.3, ct[1] + ty*sd*0.3, 0], '#7fd4ff']);
   }
-  return () => labels.forEach(([t, p, col]) => pvLabel(t, p, col, -4));
+  return () => { if (PV.labels) labels.forEach(([t, p, col]) => pvLabel(t, p, col, -4)); };
 }
 // ---------- the "Show me" comparison: your aim against the aim that goes in ----------
 // The table is put back to how it stood before the shot, and both aim lines are drawn on it at
@@ -13430,7 +13451,7 @@ function openPV(opt = {}){
   if (storyWatch()) return; // watch beats stay in clean 2D; designed down-the-cue steps are practice/predict, not watch
   if (!state.setup.length || state.mode === 'playing' || state.mode === 'replaying') return;
   pvGLLoad();
-  if (opt.guides === false) PV.lines = 'off'; else if (opt.guides && PV.lines === 'off') PV.lines = 'aim';
+  if (opt.guides === false) pvLinesTemp('off'); else if (opt.guides && PV.lines === 'off') pvLinesTemp('aim');
   PV.guides = PV.lines !== 'off'; PV.pocket = opt.pocket || null;
   const was = PV.open;
   if (!was){ PV.potLine = null; PV.potCap = false; PV.orb = {yaw:0, tilt:0, s:1}; PV.step = PV.st = 0; PV.zoom = PV.zt = 1; PV.head = 0.17; PV.headGoal = null; PV.cap = ''; PV.away = PV.walk = PV.live = null; PV.awayCap = PV.spinCap = false; PV.cpuShot = PV.cpuCut = false; PV.cpuBall = null; }
@@ -13453,6 +13474,7 @@ function closePV(){
   if (!PV.open) return;
   // leaving 3D while the "Show me" comparison is up: put the table back first
   if (state.review && state.review.compare) rvCompareOff(state.review);
+  pvLinesRestore();
   PV.open = false; pvBox.hidden = true; PV.pocket = null; PV.potLine = null; PV.potCap = false; PV.cap = ''; PV.pts.clear(); PV.pinch = null; PV.away = PV.walk = PV.live = null; PV.awayCap = false; PV.cpuShot = PV.cpuCut = false; PV.cpuBall = null; PV.compare = null; PV.potAt = null;
   document.querySelectorAll('[data-pv]').forEach(b => b.setAttribute('aria-pressed', 'false'));
   viewTogSync();
@@ -13464,7 +13486,7 @@ function pvSync(){
   ln.hidden = document.getElementById('pvSuggest').hidden = !!PV.lockGuides || !!PV.compare;
   document.getElementById('pvSharp').hidden = !!PV.compare;
   const sh = document.getElementById('pvSharp'); sh.textContent = PV.sharp ? 'Sharp: on' : 'Sharp: off'; sh.setAttribute('aria-pressed', String(PV.sharp));
-  const lb = document.getElementById('pvLabels'); lb.textContent = PV.labels ? 'Labels: on' : 'Labels: off'; lb.setAttribute('aria-pressed', String(PV.labels)); lb.hidden = PV.view !== 'eye' || !!PV.live || !PV.sharp || !!PV.compare;
+  const lb = document.getElementById('pvLabels'); lb.textContent = PV.labels ? 'Labels: on' : 'Labels: off'; lb.setAttribute('aria-pressed', String(PV.labels)); lb.hidden = !!PV.live || !!PV.compare;
   document.getElementById('pvHint').hidden = PV.hinted || !!PV.compare;
   document.getElementById('pvCtl').hidden = !!PV.compare;
   const cap = document.getElementById('pvCap'); cap.innerHTML = PV.cap; cap.hidden = !PV.cap;
@@ -13507,7 +13529,12 @@ function pvApplySharp(){
   }
   pvSync(); pvSchedule();
 }
-function pvCycleLines(){ PV.lines = PV.lines === 'aim' ? 'full' : PV.lines === 'full' ? 'off' : 'aim'; PV.guides = PV.lines !== 'off'; pvSync(); pvSchedule(); }
+function pvCycleLines(){ PV.linesRestore = null; PV.lines = PV.lines === 'aim' ? 'full' : PV.lines === 'full' ? 'off' : 'aim'; PV.guides = PV.lines !== 'off'; pvSync(); pvSchedule(); }
+// Aiming aids are opt-in. The user's Lines setting is theirs alone: features that need lines
+// for a moment (Suggest, the photo coach, a course step with guides locked off) borrow it
+// through pvLinesTemp and hand it back with pvLinesRestore, never rewriting the setting.
+function pvLinesTemp(mode){ if (PV.linesRestore == null) PV.linesRestore = PV.lines; PV.lines = mode; PV.guides = mode !== 'off'; }
+function pvLinesRestore(){ if (PV.linesRestore == null) return; PV.lines = PV.linesRestore; PV.linesRestore = null; PV.guides = PV.lines !== 'off'; }
 function pvSetZoom(z){ PV.zoom = Math.max(PV_ZOOM[0], Math.min(PV_ZOOM[1], z)); if (PV.zoom < 1.02) PV.zoom = 1; pvSync(); pvSchedule(); }
 // can you aim from here at the moment? The same rules as tapping a ball on the flat table
 function pvCanAim(){
@@ -13534,6 +13561,7 @@ function pvTapBall(sx, sy){
     if (d < Math.max(r*2.2, r + 24) && d - r < bd){ bd = d - r; best = b; }
   }
   if (!best) return false;
+  pvLinesRestore();
   state.target = best.id; state.freeTheta = null; state.aimPoint = null; state.cut = 0; cutEl.value = 0; PV.pocket = null; PV.cap = ''; PV.awayCap = false; pvPotOff(true);
   schedule(); pvSync(); pvSchedule();
   return true;
@@ -13551,7 +13579,7 @@ function pvSuggest(){
     const l = state.sugKey === key ? state.suggestions : null;
     if (!l || !l.length){ PV.cap = 'No makeable pot from here. This might be a time to play safe.'; pvSync(); return; }
     const f = l[0]; useSuggestion(0);
-    PV.lines = 'full'; PV.guides = true; PV.pocket = f.pocket && f.pocket.name || null;
+    pvLinesTemp('full'); PV.pocket = f.pocket && f.pocket.name || null;
     const title = ((state.sugWhy || '').match(/<b>(.*?)<\/b>/) || [, ''])[1];
     PV.cap = `<b>${title}</b> ${strikeName(f.a, f.b)}, ${paceName(f.pace).toLowerCase()} pace.${f.kind !== 'safety' && f.pNow ? ` About ${Math.round(f.pNow*100)}% to pot.` : ''}`;
     pvSync(); pvSchedule();
@@ -13667,6 +13695,7 @@ function pvTargetBalls(){
     .sort((a, b) => (b.best - a.best) || (a.d - b.d)).map(x => x.id);
 }
 function pvNextBall(){
+  pvLinesRestore();
   const list = pvTargetBalls(); if (list.length < 2) return;
   const i = list.indexOf(state.target), next = list[(i + 1) % list.length];
   pvGlideFromHere(600);
@@ -13697,7 +13726,9 @@ function pvPotCam(){
     const f = pvNorm([px - e[0], py - e[1], 0.01 - e[2]]);
     const ghost = [o.x - ux*2*R, o.y - uy*2*R, R];   // the white at contact
     const ang = q => { const v = pvNorm([q[0] - e[0], q[1] - e[1], q[2] - e[2]]); return Math.acos(Math.max(-1, Math.min(1, v[0]*f[0] + v[1]*f[1] + v[2]*f[2]))); };
-    const half = Math.max(ang(ghost), ang([o.x, o.y, R]), ang([px, py, 0.01]), 0.04) + 0.09;
+    const cueB = state.setup[0];
+    const cueAng = cueB && (cueB.x - e[0])*f[0] + (cueB.y - e[1])*f[1] > 0 ? ang([cueB.x, cueB.y, R]) : 0;
+    const half = Math.min(0.68, Math.max(ang(ghost), ang([o.x, o.y, R]), ang([px, py, 0.01]), cueAng, 0.04) + 0.09);
     const tan = x => Math.tan(x*Math.PI/180);
     let F = 0.4*Math.min(pvW, pvH)/Math.tan(half);
     F = Math.max((pvH/2)/tan(40), (pvW/2)/tan(42), Math.min((pvH/2)/tan(8), (pvW/2)/tan(10), F));
@@ -14342,6 +14373,7 @@ function cfOpen(){
   try { pPanel.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {}
 }
 function cfClose(){
+  pvLinesRestore();
   if (!CF.on) return;
   cfEndCoach(); CF.on = false; CF.game = null; CF.video = null;
   pPanel.classList.remove('cfmode'); document.body.classList.remove('cfflow'); pPanel.hidden = true;
@@ -14887,7 +14919,7 @@ function cfRender(){
 function cfStepShow(){
   const st = CF.steps[CF.step];
   if (st && (st.key === 'aim' || st.key === 'card')) setGuide('coach'); else if (st) setGuide('full');
-  if (PV.open){ PV.lines = st && st.key === 'aim' ? 'aim' : 'full'; PV.guides = true; pvSync(); pvSchedule(); }
+  if (PV.open){ pvLinesTemp(st && st.key === 'aim' ? 'aim' : 'full'); pvSync(); pvSchedule(); }
   schedule(); cfRender();
 }
 function cfEye(on){
@@ -14895,7 +14927,7 @@ function cfEye(on){
     if (state.mode !== 'setup') return;
     PV.skip = false; openPV({guides:true, eye:true});
     if (PV.open){
-      const f = CF.shot; PV.lines = 'full'; PV.guides = true; PV.pocket = f && f.pocket ? f.pocket.name : null;
+      const f = CF.shot; pvLinesTemp('full'); PV.pocket = f && f.pocket ? f.pocket.name : null;
       if (f) PV.cap = `<b>${cfEsc(cfShotTitle(f))}</b> ${strikeName(f.a, f.b)}, ${paceName(f.pace).toLowerCase()} pace (${cfSlider(f.pace)}/10).`;
       pvSync(); pvSchedule();
     }
