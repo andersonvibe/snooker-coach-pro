@@ -1486,7 +1486,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v37</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v38</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -12641,16 +12641,16 @@ function pvWoodTex(){
 function pvClothTex(pad){
   const t = pvTex(4096, 2048, (c, w, h) => {
     const sx = w/(L + 2*pad), sy = h/(W + 2*pad), X = x => (x + pad)*sx, Y = y => h - (y + pad)*sy;
-    c.fillStyle = '#2aa62c'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#1c7a44'; c.fillRect(0, 0, w, h);
     // fine pile from a small repeating noise tile (fast at 4096 wide), then nap streaks along the length
     const nc = document.createElement('canvas'); nc.width = nc.height = 256;
     const nx = nc.getContext('2d'), img = nx.createImageData(256, 256), d = img.data;
     for (let i = 0; i < d.length; i += 4){ const n = 118 + (pvRnd() - 0.5)*34; d[i] = n*0.55; d[i+1] = n; d[i+2] = n*0.55; d[i+3] = 255; }
     nx.putImageData(img, 0, 0);
-    c.save(); c.globalAlpha = 0.16; c.fillStyle = c.createPattern(nc, 'repeat'); c.fillRect(0, 0, w, h); c.restore();
+    c.save(); c.globalAlpha = 0.05; c.fillStyle = c.createPattern(nc, 'repeat'); c.fillRect(0, 0, w, h); c.restore();
     for (let k = 0; k < 900; k++){
       const y = pvRnd()*h, x = pvRnd()*w, len = 60 + pvRnd()*340;
-      c.strokeStyle = pvRnd() < 0.5 ? 'rgba(255,255,230,0.045)' : 'rgba(0,60,10,0.05)'; c.lineWidth = 1 + pvRnd()*2;
+      c.strokeStyle = pvRnd() < 0.5 ? 'rgba(255,255,230,0.018)' : 'rgba(0,60,10,0.02)'; c.lineWidth = 1 + pvRnd()*2;
       c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y + (pvRnd() - 0.5)*3); c.stroke();
     }
     c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 4;
@@ -12685,12 +12685,11 @@ function pvNoiseTex(base, amt){
 function pvWeaveTex(){
   const t = pvTex(256, 256, (c, w, h) => {
     c.fillStyle = '#808080'; c.fillRect(0, 0, w, h);
-    for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4){
-      const over = ((x + y)/4) % 2 === 0, n = (pvRnd() - 0.5)*26;
-      c.fillStyle = `rgb(${128 + (over ? 34 : -30) + n},${128 + (over ? 34 : -30) + n},${128 + (over ? 34 : -30) + n})`;
-      c.fillRect(x, y, 4, 4);
-    }
-    for (let k = 0; k < 260; k++){ const y = pvRnd()*h; c.strokeStyle = pvRnd() < 0.5 ? 'rgba(210,210,210,0.20)' : 'rgba(70,70,70,0.20)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y + (pvRnd() - 0.5)*2); c.stroke(); }
+    // subtle random fibre only — no alternating weave blocks, which alias into a checkerboard at phone scale
+    const img = c.getImageData(0, 0, w, h), d = img.data;
+    for (let i = 0; i < d.length; i += 4){ const n = 128 + (pvRnd() - 0.5)*10; d[i] = d[i+1] = d[i+2] = n; d[i+3] = 255; }
+    c.putImageData(img, 0, 0);
+    for (let k = 0; k < 260; k++){ const y = pvRnd()*h; c.strokeStyle = pvRnd() < 0.5 ? 'rgba(210,210,210,0.05)' : 'rgba(70,70,70,0.05)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y + (pvRnd() - 0.5)*2); c.stroke(); }
   });
   t.encoding = THREE.LinearEncoding; return t;
 }
@@ -12733,7 +12732,7 @@ function pvGLBuild(){
 
   // the bed: cloth out to the cushion backs
   const weave = pvWeaveTex(); weave.repeat.set(220, 110); PVGL.weave = weave;
-  const bed = add(new T.PlaneGeometry(L + 2*C, W + 2*C), new T.MeshStandardMaterial({map:pvClothTex(C), bumpMap:weave, bumpScale:PV.sharp ? 0.0035 : 0, roughnessMap:weave, roughness:PV.sharp ? 0.86 : 0.95, metalness:0, alphaTest:0.5}), {recv:true});
+  const bed = add(new T.PlaneGeometry(L + 2*C, W + 2*C), new T.MeshStandardMaterial({map:pvClothTex(C), bumpMap:weave, bumpScale:PV.sharp ? 0.0006 : 0, roughness:0.97, metalness:0, alphaTest:0.5}), {recv:true});
   PVGL.bedMat = bed.material;
   bed.position.set(cx, cy, 0);
 
@@ -12761,7 +12760,7 @@ function pvGLBuild(){
 
   // the cushions: a rounded rubber nose and a top that rises back to the rail, run along each nose line from jaw to jaw
   const PROF = [[0.014, 0], [0.006, 0.016], [0.0015, 0.027], [0, 0.0325], [0.0008, 0.0365], [0.004, 0.0395], [0.01, 0.042], [0.022, 0.0442], [0.046, 0.0458]];
-  const cushMat = new T.MeshStandardMaterial({color:col(0x2aa62c), roughness:PV.sharp ? 0.86 : 0.95, metalness:0, map:pvNoiseTex('#ffffff', 14), bumpMap:weave, bumpScale:PV.sharp ? 0.0025 : 0}); PVGL.cushMat = cushMat;
+  const cushMat = new T.MeshStandardMaterial({color:col(0x1c7a44), roughness:0.97, metalness:0, map:pvNoiseTex('#ffffff', 14), bumpMap:weave, bumpScale:PV.sharp ? 0.0005 : 0}); PVGL.cushMat = cushMat;
   const sideOf = A => { for (const p of POCKETS) for (const sd of p.sides) if (Math.hypot(sd.a[0] - A[0], sd.a[1] - A[1]) < 1e-9) return sd; };
   for (const [A, B] of SEGS.slice(0, 6)){
     const sa = sideOf(A), sb = sideOf(B);
@@ -13469,8 +13468,8 @@ function pvApplySharp(){
     (S.dirs || []).forEach(d => d.intensity = PV.sharp ? 0.13 : 0.22);
     if (S.sun) S.sun.intensity = PV.sharp ? 0.48 : 0.35;
     if (S.fog){ S.fog.near = PV.sharp ? 4.2 : 5; S.fog.far = PV.sharp ? 13 : 17; }
-    if (S.bedMat){ S.bedMat.bumpScale = PV.sharp ? 0.0035 : 0; S.bedMat.roughness = PV.sharp ? 0.86 : 0.95; }
-    if (S.cushMat){ S.cushMat.bumpScale = PV.sharp ? 0.0025 : 0; S.cushMat.roughness = PV.sharp ? 0.86 : 0.95; }
+    if (S.bedMat){ S.bedMat.bumpScale = PV.sharp ? 0.0006 : 0; S.bedMat.roughness = 0.97; }
+    if (S.cushMat){ S.cushMat.bumpScale = PV.sharp ? 0.0005 : 0; S.cushMat.roughness = 0.97; }
     Object.entries(S.ballMats || {}).forEach(([k, m]) => { m.roughness = PV.sharp ? 0.12 : 0.18; m.clearcoatRoughness = PV.sharp ? 0.02 : 0.04; m.envMapIntensity = PV.sharp ? (k === 'cue' ? 1.55 : 1.25) : (k === 'cue' ? 1.3 : 0.9); });
     S.r.shadowMap.needsUpdate = true;
     pvGLSize(pvW, pvH);
