@@ -1,11 +1,11 @@
-// Snooker Coach Pro service worker: makes the app open offline and load fast.
+// Snooker Academy 101 service worker: makes the app open offline and load fast.
 // Bump VERSION whenever you upload a new index.html so phones pick it up.
 // v33: GitHub Pages sends Cache-Control max-age=600, and a plain fetch()
 // honours the phone's HTTP cache — so "network-first" could still serve the
 // previous version for up to 10 minutes after an update (Glen, 23 Dec 2026,
 // scp-v32 invisible on reopen). Same-origin requests now revalidate
 // (cache:'no-cache', cheap 304 when unchanged) and install fetches fresh.
-const VERSION = 'scp-v56';
+const VERSION = 'scp-v57';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

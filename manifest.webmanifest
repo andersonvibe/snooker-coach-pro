@@ -1,7 +1,7 @@
 {
-  "name": "Snooker Coach Pro",
-  "short_name": "Snooker Coach",
-  "description": "Snooker practice, coaching and matches against the computer.",
+  "name": "Snooker Academy 101",
+  "short_name": "Academy 101",
+  "description": "Improve your snooker — play, learn, score. Coaching lessons, matches and real-table scoring.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
