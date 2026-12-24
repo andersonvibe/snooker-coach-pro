@@ -1486,7 +1486,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v39</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v40</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -1745,7 +1745,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="pvtop"><span class="pvtitle">Player’s view</span><span class="pvbtns"><button class="chip" id="pvSuggest">Suggest</button><button class="chip" id="pvLines" aria-label="Lines on the table: aim line">Lines: aim</button><button class="chip" id="pvLabels" aria-pressed="false" aria-label="Show ghost ball and contact point labels">Labels: off</button><button class="chip" id="pvSharp" aria-pressed="true" aria-label="Sharp down-on-the-shot look">Sharp: on</button><button class="chip" id="pvClose" hidden>Table view</button></span></div>
       <p class="pvcap" id="pvCap" hidden></p>
       <p class="pvhint" id="pvHint">Tap a ball to aim at it and get down on the shot. Tap the cloth to look from that side of the table.</p>
-      <div class="pvctl" id="pvCtl" role="group" aria-label="Where you look from"><button class="chip pvmain" id="pvMode">Get down on the shot</button><button class="chip" data-step="-1" aria-pressed="false" aria-label="Step to the left">◀ Left</button><button class="chip" data-step="0" aria-pressed="true" aria-label="Behind the cue">Behind</button><button class="chip" data-step="1" aria-pressed="false" aria-label="Step to the right">Right ▶</button><button class="chip" id="pvStand" aria-pressed="false">Stand up</button><button class="chip" id="pvZoomOut" aria-label="Step back">−</button><button class="chip" id="pvZoomIn" aria-label="Come in closer">+</button><button class="chip" id="pvReset" hidden aria-label="Put the camera back">↺ Reset view</button><button class="chip" id="pvPot" aria-pressed="false" aria-label="Look down the line from the object ball to a pocket">Pot line</button></div>
+      <div class="pvctl" id="pvCtl" role="group" aria-label="Where you look from"><button class="chip pvmain" id="pvMode">Get down on the shot</button><button class="chip" data-step="-1" aria-pressed="false" aria-label="Step to the left">◀ Left</button><button class="chip" data-step="0" aria-pressed="true" aria-label="Behind the cue">Behind</button><button class="chip" data-step="1" aria-pressed="false" aria-label="Step to the right">Right ▶</button><button class="chip" id="pvStand" aria-pressed="false">Stand up</button><button class="chip" id="pvZoomOut" aria-label="Step back">−</button><button class="chip" id="pvZoomIn" aria-label="Come in closer">+</button><button class="chip" id="pvReset" hidden aria-label="Put the camera back">↺ Reset view</button><button class="chip" id="pvNextBall" aria-label="Aim at the next ball you can play">Next ball</button><button class="chip" id="pvPot" aria-pressed="false" aria-label="Look down the line from the object ball to a pocket">Pot line</button></div>
     </div>
     <div class="viewtog" id="viewTog" role="group" aria-label="How you see the table" hidden><button data-vt="2d" aria-pressed="true" aria-label="From above (2D)">2D</button><button data-vt="3d" aria-pressed="false" aria-label="3D: the televised view, and down on the cue to play">3D</button></div>
     <button class="landchip" id="landChip" aria-expanded="false"></button>
@@ -12535,7 +12535,7 @@ document.getElementById('rotateOff').onclick = () => { document.getElementById('
    Down behind the cue, where a player's eyes are: the tip behind the white, the object ball, the ghost ball and
    contact point, and the pocket in the distance. View only: the shot is still played on the flat table and nothing
    here touches the physics. Slide sideways to fine-tune the aim; slide up or down to stand up or get down on it. */
-var PV = {potLine:null, potCap:false, open:false, guides:true, lines:'aim', t:1, t0:0, head:0.17, headGoal:null, step:0, st:0, zoom:1, zt:1, pts:new Map(), pinch:null, cap:'', pocket:null, drag:null, raf:0, hinted:false, away:null, walk:null, live:null, skip:false, view:'tv', tvYaw:0, net:new Map(), orb:{yaw:0, tilt:0, s:1}, cpuShot:false, cpuCut:false, cpuBall:null, cpuCutT:null, compare:null, potAt:null, sharp:true, labels:false};
+var PV = {potLine:null, potCap:false, open:false, guides:true, lines:'aim', t:1, t0:0, head:0.17, headGoal:null, step:0, st:0, zoom:1, zt:1, pts:new Map(), pinch:null, cap:'', pocket:null, drag:null, raf:0, hinted:false, away:null, walk:null, live:null, skip:false, view:'tv', tvYaw:0, net:new Map(), orb:{yaw:0, tilt:0, s:1}, cpuShot:false, cpuCut:false, cpuBall:null, cpuCutT:null, compare:null, potAt:null, potDouble:null, orbVel:null, potCache:null, sharp:true, labels:false};
 const PV_WALK_MS = 1100;
 const PV_ZOOM = [1, 4], PV_SIDE = 0.4, PV_STAND = 0.62;
 const PV_HEAD = [0.1, 1.1], PV_NEAR = 0.03, PV_MS = 900;
@@ -13480,8 +13480,9 @@ function pvSync(){
   // Left and Right are there on the whole table too: they take you down on the shot, a step to that side
   document.querySelectorAll('#pvCtl [data-step]').forEach(b => b.hidden = !!PV.live || (tv && b.dataset.step === '0'));
   document.getElementById('pvStand').hidden = tv || !!PV.live;
-  const pb = document.getElementById('pvPot'); pb.hidden = !!PV.live || !state.target; pb.setAttribute('aria-pressed', String(!!PV.potLine));
-  document.getElementById('pvHint').textContent = tv ? 'Drag to walk round the table, pinch to step back or come in. Tap a ball to aim at it and get down on the shot.' : 'Touch the white where you want to strike it. Slide sideways to fine-tune the aim. Two fingers: pinch to step back, slide to walk round.';
+  const pb = document.getElementById('pvPot'); pb.hidden = !!PV.live || !state.target || pvIsBreakOff() || !pvPotOptions().length; pb.setAttribute('aria-pressed', String(!!PV.potLine));
+  const nb = document.getElementById('pvNextBall'); if (nb) nb.hidden = !!PV.live || !pvCanAim() || pvTargetBalls().length < 2;
+  document.getElementById('pvHint').textContent = tv ? 'Drag to walk round the table, pinch to step back or come in. Tap a ball to aim at it and get down on the shot.' : 'Touch the white where you want to strike it. Slide sideways to move the aim, or tap Next ball to change the ball you are on. Two fingers: pinch to step back, slide to walk round.';
   const ctl = document.getElementById('pvCtl'), cr = ctl.getBoundingClientRect(), br = pvBox.getBoundingClientRect();
   document.getElementById('pvHint').style.bottom = (cr.height ? Math.max(0, br.bottom - cr.top) + 8 : 56) + 'px';
   pvBox.setAttribute('aria-label', tv ? 'The table in 3D from the television camera' : 'Down on the cue, behind the white');
@@ -13530,7 +13531,7 @@ function pvTapBall(sx, sy){
     if (b.id === 'cue') continue;
     const q = pvTo([b.x, b.y, R]); if (q[2] < PV_NEAR + R) continue;
     const [x, y] = pvProj(q), r = pvCam.F*R/q[2], d = Math.hypot(x - sx, y - sy);
-    if (d < Math.max(r*1.4, r + 14) && d - r < bd){ bd = d - r; best = b; }
+    if (d < Math.max(r*2.2, r + 24) && d - r < bd){ bd = d - r; best = b; }
   }
   if (!best) return false;
   state.target = best.id; state.freeTheta = null; state.aimPoint = null; state.cut = 0; cutEl.value = 0; PV.pocket = null; PV.cap = ''; PV.awayCap = false; pvPotOff(true);
@@ -13593,13 +13594,88 @@ function pvCamera(){ return pvWalkCam(pvOrbit((PV.potLine && (!PV.live || PV.cpu
 // ---------- the pot line: walk round and crouch behind the object ball, looking down its line into a pocket ----------
 // As a player does before a long pot: see where the ball has to go, and so which part of it the white must hit
 // (the contact point is the back of the ball on that line, the side facing you)
-function pvPotPockets(){
-  const cue = state.setup[0], o = state.target && state.setup.find(b => b.id === state.target); if (!o || !cue) return [];
-  const ok = POCKETS.map(p => ({p, c:potChance(cue, o, p, state.setup)})).filter(x => x.c).sort((a, b) => b.c.P - a.c.P).map(x => x.p);
-  if (ok.length) return ok;
-  // nothing makeable from here: the pockets the ball is nearest to being straight on to
-  const th = Math.atan2(o.y - cue.y, o.x - cue.x), ang = p => { const [px, py] = pocketAim(p), a = Math.atan2(py - o.y, px - o.x) - th; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); };
-  return POCKETS.slice().sort((a, b) => ang(a) - ang(b)).slice(0, 3);
+function pvIsBreakOff(){
+  const g = state.game; if (!g || g.shots !== 0) return false;
+  const reds = state.setup.filter(b => kindOf(b.id) === 'red').length;
+  return reds >= 10 && !!state.match;
+}
+// Sensible pot-line options only: a direct pot a player could actually make, or — when no direct
+// pot is sensible — a double off a cushion into a feasible pocket, labelled as a double.
+// Never an impossible thin cut into the nearest pocket dressed up as advice.
+function pvPotOptions(){
+  const cue = state.setup[0], o = state.target && state.setup.find(b => b.id === state.target);
+  if (!o || !cue || pvIsBreakOff()) return [];
+  const key = setupKey() + '|' + o.id;
+  if (PV.potCache && PV.potCache.key === key) return PV.potCache.list;
+  const direct = POCKETS.map(p => ({p, c:potChance(cue, o, p, state.setup)}))
+    .filter(x => x.c && x.c.P >= 0.04 && x.c.phi <= 65*Math.PI/180)
+    .sort((a, b) => b.c.P - a.c.P)
+    .map(x => ({name:x.p.name, double:null}));
+  let list = direct;
+  if (!direct.length){
+    const doubles = [];
+    for (const p of POCKETS){
+      const [px, py] = pocketAim(p);
+      // reflect the pocket in each cushion: object ball to the crossing point, then into the pocket
+      const mirrors = [[-px, py, 'left cushion'], [2*L - px, py, 'right cushion'], [px, -py, 'baulk cushion'], [px, 2*W - py, 'top cushion']];
+      for (const [mx, my, cushion] of mirrors){
+        const dx = mx - o.x, dy = my - o.y; if (!dx && !dy) continue;
+        // where the line to the mirrored pocket crosses that cushion
+        let t = null;
+        if (cushion === 'left cushion' && dx) t = (0 - o.x)/dx;
+        if (cushion === 'right cushion' && dx) t = (L - o.x)/dx;
+        if (cushion === 'baulk cushion' && dy) t = (0 - o.y)/dy;
+        if (cushion === 'top cushion' && dy) t = (W - o.y)/dy;
+        if (t == null || t <= 0.05 || t >= 0.98) continue;
+        const cxp = o.x + dx*t, cyp = o.y + dy*t;
+        if (cxp < 0.12 || cxp > L - 0.12 || cyp < 0.12 || cyp > W - 0.12) continue; // not into a jaw
+        const d1 = Math.hypot(cxp - o.x, cyp - o.y), d2 = Math.hypot(px - cxp, py - cyp);
+        if (d1 < 0.15 || d2 < 0.15) continue;
+        const ux = (cxp - o.x)/d1, uy = (cyp - o.y)/d1;
+        const gx = o.x - ux*2*R, gy = o.y - uy*2*R;
+        if (gx < R || gx > L - R || gy < R || gy > W - R) continue;
+        const vx = gx - cue.x, vy = gy - cue.y, dc = Math.hypot(vx, vy); if (dc < 0.03) continue;
+        const phi = Math.acos(Math.max(-1, Math.min(1, (vx*ux + vy*uy)/dc)));
+        if (phi > 70*Math.PI/180) continue;
+        if (!segClear(cue.x, cue.y, gx, gy, state.setup, [cue.id, o.id], 2*R*0.9)) continue;
+        if (!segClear(o.x, o.y, cxp, cyp, state.setup, [cue.id, o.id], 2*R*0.9)) continue;
+        if (!segClear(cxp, cyp, px, py, state.setup, [cue.id, o.id], 2*R*0.9)) continue;
+        doubles.push({name:p.name, double:{x:cxp, y:cyp, cushion}, score:d1 + d2 + phi*1.2});
+      }
+    }
+    doubles.sort((a, b) => a.score - b.score);
+    const seen = new Set(); list = doubles.filter(d => !seen.has(d.name) && seen.add(d.name)).slice(0, 3);
+  }
+  PV.potCache = {key, list};
+  return list;
+}
+function pvPotPockets(){ return pvPotOptions().map(x => pocketNamed(x.name)).filter(Boolean); }
+// balls you may legally play at, best pot first — for tap-to-target and the Next ball button
+function pvTargetBalls(){
+  const cue = state.setup[0]; if (!cue) return [];
+  let ids = state.setup.filter(b => b.id !== 'cue').map(b => b.id);
+  const g = state.rules && state.game;
+  if (g && !g.over && !g.freeBall){
+    const on = ballOnName(g, state.setup);
+    if (on === 'red') ids = ids.filter(id => kindOf(id) === 'red');
+    else if (on === 'colour') ids = ids.filter(id => kindOf(id) !== 'red');
+    else if (on) ids = ids.filter(id => id === on);
+  }
+  return ids.map(id => { const o = state.setup.find(b => b.id === id);
+      const best = Math.max(0, ...POCKETS.map(p => { const c = potChance(cue, o, p, state.setup); return c ? c.P : 0; }));
+      return {id, best, d:Math.hypot(o.x - cue.x, o.y - cue.y)}; })
+    .sort((a, b) => (b.best - a.best) || (a.d - b.d)).map(x => x.id);
+}
+function pvNextBall(){
+  const list = pvTargetBalls(); if (list.length < 2) return;
+  const i = list.indexOf(state.target), next = list[(i + 1) % list.length];
+  pvGlideFromHere(600);
+  state.target = next; state.freeTheta = null; state.aimPoint = null; state.cut = 0; cutEl.value = 0;
+  PV.pocket = null; pvPotOff(false); PV.potDouble = null; PV.orb = {yaw:0, tilt:0, s:1};
+  PV.cap = `Now on the <b>${ballName(next)}</b>. <b>Next ball</b> again for the next one, or tap any ball to aim at it.`;
+  PV.awayCap = false; PV.hinted = true;
+  if (PV.view === 'tv') PV.view = 'eye';
+  schedule(); pvSync(); pvSchedule();
 }
 function pvPotCam(){
   // the computer's pot: the ball is the one it is playing for, not the player's target.
@@ -13607,7 +13683,7 @@ function pvPotCam(){
   // which is not where it sits on the table now.
   const o = (PV.potAt ? {x:PV.potAt[0], y:PV.potAt[1]} : (PV.cpuBall && state.setup.find(b => b.id === PV.cpuBall)) || (state.target && state.setup.find(b => b.id === state.target))), p = pocketNamed(PV.potLine);
   if (!o || !p) return null;
-  const [px, py] = pocketAim(p), d = Math.hypot(px - o.x, py - o.y) || 1, ux = (px - o.x)/d, uy = (py - o.y)/d;
+  const [ax2, ay2] = pocketAim(p), px = PV.potDouble ? PV.potDouble.x : ax2, py = PV.potDouble ? PV.potDouble.y : ay2, d = Math.hypot(px - o.x, py - o.y) || 1, ux = (px - o.x)/d, uy = (py - o.y)/d;
   if (PV.cpuCut){
     // television frames the whole shot, not just the drop: the white at contact, the contact itself,
     // the object ball and the pocket all in one picture, the way the BBC's pot camera does it. So the
@@ -13642,18 +13718,20 @@ function pvPotCam(){
 function pvPotOff(glide){
   if (!PV.potLine) return;
   if (glide) pvGlideFromHere(800);
-  PV.potLine = null; if (PV.potCap){ PV.cap = ''; PV.potCap = false; }
+  PV.potLine = null; PV.potDouble = null; if (PV.potCap){ PV.cap = ''; PV.potCap = false; }
 }
 // each tap: the next pocket the ball could go in, easiest first; after the last, back to where you were
 function pvPotLine(){
   if (!PV.open || PV.live) return;
-  const list = pvPotPockets(), o = state.target && state.setup.find(b => b.id === state.target);
-  if (!list.length || !o){ PV.cap = 'Tap a ball first, then <b>Pot line</b> to look down its line to a pocket.'; pvSync(); return; }
-  const cur = PV.potLine ? list.findIndex(p => p.name === PV.potLine) : -1, i = PV.potLine ? cur + 1 : 0;
+  const list = pvPotOptions(), o = state.target && state.setup.find(b => b.id === state.target);
+  if (!list.length || !o){ PV.cap = pvIsBreakOff() ? 'No pot line on the break-off — clip the pack thin and bring the white back to baulk.' : 'No sensible pot from here, direct or as a double. This might be a time to play safe.'; pvSync(); return; }
+  const cur = PV.potLine ? list.findIndex(p => p.name === PV.potLine && !!p.double === !!PV.potDouble) : -1, i = PV.potLine ? cur + 1 : 0;
   if (i >= list.length){ pvPotOff(true); pvSync(); pvSchedule(); return; }
   pvGlideFromHere(PV.potLine ? 700 : 950);
-  PV.potLine = PV.pocket = list[i].name; PV.away = null; PV.orb = {yaw:0, tilt:0, s:1}; PV.zoom = 1;
-  PV.cap = `Behind the <b>${ballName(o.id)}</b>, looking down its line into the <b>${list[i].name}</b>. The white has to hit the back of the ball on this line (the contact point).${list.length > i + 1 ? ' <b>Pot line</b> again: the next pocket.' : ''} <b>Get down on the shot</b> to play it.`;
+  PV.potLine = PV.pocket = list[i].name; PV.potDouble = list[i].double; PV.away = null; PV.orb = {yaw:0, tilt:0, s:1}; PV.zoom = 1;
+  PV.cap = list[i].double
+    ? `No sensible direct pot, so this is the <b>double</b>: behind the <b>${ballName(o.id)}</b>, looking at the spot on the <b>${list[i].double.cushion}</b> it has to hit to drop into the <b>${list[i].name}</b>. Firm, smooth pace — too soft runs long, too hard comes up short.${list.length > i + 1 ? ' <b>Pot line</b> again: the next double.' : ''} <b>Get down on the shot</b> to play it.`
+    : `Behind the <b>${ballName(o.id)}</b>, looking down its line into the <b>${list[i].name}</b>. The white has to hit the back of the ball on this line (the contact point).${list.length > i + 1 ? ' <b>Pot line</b> again: the next pocket.' : ''} <b>Get down on the shot</b> to play it.`;
   PV.potCap = true; PV.spinCap = PV.awayCap = false; PV.hinted = true;
   pvSync(); pvSchedule();
 }
@@ -14021,6 +14099,7 @@ document.getElementById('pvClose').onclick = () => pvSetView(false);
 document.querySelectorAll('#viewTog [data-vt]').forEach(b => b.onclick = () => { const three = b.dataset.vt === '3d'; if (three !== PV.open) pvSetView(three); });
 document.getElementById('pvMode').onclick = () => pvSetMode(PV.view === 'tv' || PV.potLine ? 'eye' : 'tv');
 document.getElementById('pvPot').onclick = pvPotLine;
+document.getElementById('pvNextBall').onclick = pvNextBall;
 document.getElementById('pvLines').onclick = pvCycleLines;
 document.getElementById('pvSharp').onclick = () => { PV.sharp = !PV.sharp; pvApplySharp(); };
 document.getElementById('pvLabels').onclick = () => { PV.labels = !PV.labels; pvSync(); pvSchedule(); };
@@ -14032,6 +14111,7 @@ document.getElementById('pvZoomOut').onclick = () => pvZoomBy(1/1.5);
 document.getElementById('pvReset').onclick = () => { pvOrbReset(); pvSync(); pvSchedule(); };
 // slide sideways: the aim follows your finger, finely; slide up or down: raise or lower your head
 pvCv.addEventListener('pointerdown', e => {
+  PV.orbVel = null;
   PV.pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); try { pvCv.setPointerCapture(e.pointerId); } catch (err) {}
   if (PV.pts.size === 2){ const [a, b] = [...PV.pts.values()]; PV.pinch = {d0:Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), a0:Math.atan2(b.y - a.y, b.x - a.x), mx:(a.x + b.x)/2, my:(a.y + b.y)/2, s0:PV.orb.s, yaw0:PV.orb.yaw, tilt0:PV.orb.tilt, ids:[...PV.pts.keys()]}; PV.walk = null; PV.drag = null; return; }
   if (PV.pts.size === 1){
@@ -14049,8 +14129,8 @@ pvCv.addEventListener('pointermove', e => {
     const dd = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), tw = Math.atan2(b.y - a.y, b.x - a.x) - g.a0;
     const mx = (a.x + b.x)/2 - g.mx, my = (a.y + b.y)/2 - g.my;
     PV.orb.s = g.s0*g.d0/dd;
-    PV.orb.yaw = g.yaw0 - mx/Math.max(200, pvW)*Math.PI*1.2 - Math.atan2(Math.sin(tw), Math.cos(tw));
-    PV.orb.tilt = g.tilt0 + my/Math.max(200, pvH)*Math.PI*0.9;
+    PV.orb.yaw = g.yaw0 - mx/Math.max(200, pvW)*Math.PI*1.5 - Math.atan2(Math.sin(tw), Math.cos(tw))*0.55;
+    PV.orb.tilt = g.tilt0 + my/Math.max(200, pvH)*Math.PI*0.5;
     if (!PV.hinted){ PV.hinted = true; }
     pvSync(); pvSchedule(); return;
   }
@@ -14060,17 +14140,25 @@ pvCv.addEventListener('pointermove', e => {
   if (!d.mode){ if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6) return; d.mode = (PV.view === 'tv' && !PV.away) || PV.potLine || d.orbit ? 'orbit' : Math.abs(dx) >= Math.abs(dy) ? 'aim' : 'head'; }
   d.x = e.clientX; d.y = e.clientY;
   if (!PV.hinted){ PV.hinted = true; pvSync(); }
-  if (d.mode === 'orbit'){ PV.walk = null; PV.orb.yaw -= dx/Math.max(200, pvW)*Math.PI*1.2; PV.orb.tilt += dy/Math.max(200, pvH)*Math.PI*0.9; pvSync(); pvSchedule(); return; }
+  if (d.mode === 'orbit'){ PV.walk = null; const dyaw = -dx/Math.max(200, pvW)*Math.PI*0.55, dtilt = dy/Math.max(200, pvH)*Math.PI*0.45; PV.orb.yaw += dyaw; PV.orb.tilt += dtilt; PV.orbVel = {yaw:dyaw, tilt:dtilt}; pvSync(); pvSchedule(); return; }
   if (d.mode === 'aim'){
     if (state.mode !== 'setup' || state.trick && state.trick.phase !== 'try') return;
     // looking from the far side, the line moves the other way under your finger
     const a = aimNow(), sg = pvCam.f[0]*a.dx + pvCam.f[1]*a.dy < 0 ? -1 : 1;
-    setAimTheta(a.theta - sg*dx/pvCam.F*0.12); schedule();
+    setAimTheta(a.theta - sg*dx/pvCam.F*(0.14 + Math.min(0.55, Math.abs(dx)*0.035))); schedule();
   }
   else if (PV.view === 'eye'){ PV.headGoal = null; PV.head = Math.max(PV_HEAD[0], Math.min(PV_HEAD[1], PV.head*Math.exp(-dy*0.006))); pvSync(); pvSchedule(); }
 });
 pvCv.addEventListener('pointerup', e => {
   const d = PV.drag;
+  if (d && d.mode === 'orbit' && PV.orbVel && Math.hypot(PV.orbVel.yaw, PV.orbVel.tilt) > 0.001){
+    const step = () => { if (!PV.orbVel || PV.drag) return;
+      PV.orb.yaw += PV.orbVel.yaw; PV.orb.tilt += PV.orbVel.tilt;
+      PV.orbVel.yaw *= 0.88; PV.orbVel.tilt *= 0.88;
+      pvSchedule();
+      if (Math.hypot(PV.orbVel.yaw, PV.orbVel.tilt) > 0.0004) requestAnimationFrame(step); else { PV.orbVel = null; pvSync(); } };
+    requestAnimationFrame(step);
+  }
   if (d && !d.mode && !PV.pinch && PV.pts.size === 1){ const r = pvCv.getBoundingClientRect(); pvTap(e.clientX - r.left, e.clientY - r.top); }
 });
 const pvLift = e => { PV.pts.delete(e.pointerId); if (PV.pts.size < 2) PV.pinch = null; if (!PV.pts.size) PV.drag = null; };
