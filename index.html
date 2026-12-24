@@ -1308,7 +1308,7 @@ body.port .sbview .sblab{text-align:center}
 body.port #sbPlay,body.port #sbMenu,body.port #sbEye{display:none!important}
 body:not(.port) .sbview{display:none!important}
 
-/* ---------- scp-v46: vibrant balls, plain summary, 3D ball in hand, toggle clash ---------- */
+/* ---------- scp-v47: vibrant balls, plain summary, 3D ball in hand, toggle clash ---------- */
 body.port .frametop,body.land .frametop{z-index:40}
 .frametop .viewtog{position:relative;z-index:41;flex:none}
 .frametop .viewtog button{min-width:46px;min-height:40px;padding:6px 13px}
@@ -1532,13 +1532,13 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <section class="hsec"><h3>Game</h3><div class="hrows">
       <button class="mtile hrow" data-view-go="play"><span><b>Play a frame</b><span>Against the computer at five levels, or a friend on this phone.</span></span><span class="hchev" aria-hidden="true">›</span></button>
       <button class="mtile hrow" data-go="tricks"><span><b>Trick shots</b><span>Exhibition shots, from the plant to the grand finale.</span></span><span class="hchev" aria-hidden="true">›</span></button>
-      <button class="mtile hrow" data-go="practice"><span><b>Practise on a free table</b><span>Set up any shot and see where every ball goes.</span></span><span class="hchev" aria-hidden="true">›</span></button>
-      <button class="mtile hrow" data-go="routines"><span><b>Scored routines</b><span>Line-ups, long pots and drills, scored Bronze to Gold.</span></span><span class="hchev" aria-hidden="true">›</span></button>
-      </div></section>
+                  </div></section>
       <section class="hsec"><h3>Coaching &amp; lessons</h3><div class="hrows">
       <button class="mtile hrow" data-view-go="learn"><span><b>Learn snooker</b><span>The rules from scratch, tactics, history and the greats.</span></span><span class="hchev" aria-hidden="true">›</span></button>
       <button class="mtile hrow" data-go="courses"><span><b>Coaching courses</b><span>Fifteen courses, step by step: watch, predict, then try it.</span></span><span class="hchev" aria-hidden="true">›</span></button>
       <button class="mtile hrow" data-go="micro"><span><b>60-second lessons</b><span>One idea at a time: watch the reel, then play it yourself. Basics free.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+<button class="mtile hrow" data-go="practice"><span><b>Practise on a free table</b><span>Set up any shot and see where every ball goes.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+<button class="mtile hrow" data-go="routines"><span><b>Scored routines</b><span>Line-ups, long pots and drills, scored Bronze to Gold.</span></span><span class="hchev" aria-hidden="true">›</span></button>
       <button class="mtile hrow" data-htp><span><b>How to play</b><span>A two-minute guided tour of the buttons in a real frame.</span></span><span class="hchev" aria-hidden="true">›</span></button>
       </div></section>
       <section class="hsec"><h3>Real table / live frame</h3><div class="hrows">
@@ -1580,9 +1580,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
     </section>
       <div class="hrows">
       <button class="mtile hrow" data-go="tricks"><span><b>Trick shots</b><span>Exhibition shots, from the plant to the grand finale.</span></span><span class="hchev" aria-hidden="true">›</span></button>
-      <button class="mtile hrow" data-go="practice"><span><b>Practise on a free table</b><span>Set up any shot and see where every ball goes.</span></span><span class="hchev" aria-hidden="true">›</span></button>
-      <button class="mtile hrow" data-go="routines"><span><b>Scored routines</b><span>Line-ups, long pots and drills, scored Bronze to Gold.</span></span><span class="hchev" aria-hidden="true">›</span></button>
-      </div>
+                  </div>
       <button class="mtile mrow mpic" data-go="tracker"><span class="mbanner mph-play" aria-hidden="true"></span><b>Score a real frame</b><span>Playing a real person at a real table? Score the frame here — big buttons, break counting, snookers-required maths and a high-break log.</span></button>
       <button class="mhowto" data-htp><span class="mhticon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8" fill="none" stroke="#f2d488" stroke-width="2" opacity=".85"/><rect x="13" y="8" width="6" height="21" rx="3" fill="#fffaf0"/><circle cx="16" cy="11" r="2" fill="#c4161c"/></svg></span><span><b>How to play</b><span>New to the app? Take the two-minute tour of the buttons first.</span></span></button>
     </section>
@@ -1605,7 +1603,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v46</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v47</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
