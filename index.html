@@ -1643,7 +1643,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="agrid">
       <button class="mtile acard " data-go="learn"><span class="aart art-learn"></span><span class="atxt"><b>Learn snooker</b><span>Rules, tactics, history &amp; greats</span></span><span class="achev" aria-hidden="true">›</span></button>
       <button class="mtile acard " data-go="courses"><span class="aart art-courses"></span><span class="atxt"><b>Coaching courses</b><span>15 step-by-step courses</span></span><span class="achev" aria-hidden="true">›</span></button>
-      <button class="mtile acard " data-go="micro"><span class="aart art-micro"></span><span class="atxt"><b>60-second lessons</b><span>Watch it, then play it</span></span><span class="achev" aria-hidden="true">›</span></button>
+      <button class="mtile acard " data-go="micro"><span class="aart art-micro"></span><span class="atxt"><b>60-second lessons</b><span>Have a pop, then learn it</span></span><span class="achev" aria-hidden="true">›</span></button>
       <button class="mtile acard " data-go="practice"><span class="aart art-practice"></span><span class="atxt"><b>Free table</b><span>Set up any shot</span></span><span class="achev" aria-hidden="true">›</span></button>
       <button class="mtile acard " data-go="routines"><span class="aart art-routines"></span><span class="atxt"><b>Scored routines</b><span>Bronze to Gold drills</span></span><span class="achev" aria-hidden="true">›</span></button>
       <button class="mtile acard " data-htp><span class="aart art-howto"></span><span class="atxt"><b>App tour</b><span>Two-minute guided tour of the buttons</span></span><span class="achev" aria-hidden="true">›</span></button>
@@ -1695,7 +1695,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Academy 101 · scp-v58</p>
+      <p class="mhint" id="scpVersion">Snooker Academy 101 · scp-v62</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -1827,6 +1827,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <p class="lastshot dhow" id="dHowText" hidden></p>
       <div class="prow">
         <button class="chip" id="dHow" aria-expanded="false">How it works</button>
+        <button class="chip" id="dLesson" hidden>Coaching lesson</button>
         <button class="chip" id="dRestart">Restart</button>
         <button class="chip" id="dEnd">End routine</button>
       </div>
@@ -5174,6 +5175,7 @@ function paceText(){
 function cap(t){ return t[0].toUpperCase()+t.slice(1); }
 function results(){
   if (state.trick){ document.getElementById('resultList').innerHTML = '<li>Trick shots: no hints. Judge it yourself.</li>'; return; }
+  if (state.micro && state.micro.phase === 'try' && state.micro.coldAttempt){ document.getElementById('resultList').innerHTML = '<li>Have a pop: no hints on the free go. Judge it yourself.</li>'; return; }
   if (state.micro && state.micro.phase === 'try'){ const ml = microLesson(); if (ml && ml.call){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called zone ${'ABC'[state.micro.call]}. Pot the red with the strike as set and land the white there.</li>`; return; } if (ml && ml.inoff){ document.getElementById('resultList').innerHTML = '<li>Your shot: pot the black and keep the white on the table.</li>'; return; } if (ml && ml.squirt){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called aim ${['left', 'straight', 'right'][state.micro.call]}. The side and pace are set; pot the red.</li>`; return; } if (ml && ml.spin){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called ${['left side', 'no side', 'right side'][state.micro.call]}. The side and pace are set; aim a hair toward the side used, for the squirt, and pot the red.</li>`; return; } if (ml && ml.xbank){ document.getElementById('resultList').innerHTML = '<li>Your shot: double the red off the far cushion into the middle pocket. Straight across, two lines, X, drop to the cushion — send the red at that spot, plain ball, hard pace; softer bends long.</li>'; return; } if (ml && ml.combo){ document.getElementById('resultList').innerHTML = '<li>Your shot: plant the second red into the corner. The plant line points at the jaw — aim a touch fuller than the plant, slow, centre ball, and throw bends it in.</li>'; return; } if (ml && ml.aim){ document.getElementById('resultList').innerHTML = state.micro.aimMethod === 'twodot' ? '<li>Your shot: pot the red dead down the pocket line. Two dots, connect them, slide the line to the white’s centre — same aim as the ghost ball.</li>' : '<li>Your shot: pot the red dead down the pocket line. Pocket line, contact point, ghost ball — aim the white’s centre at the ghost.</li>'; return; } const zw = microZoneWord(); document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
   if (state.match && !pathsOn()){ document.getElementById('resultList').innerHTML = '<li>In a frame, where the balls will go is hidden: you judge it, as on a real table. Set the guide to Full paths to see it.</li>'; return; }
   const {bs, info} = state.sim; const out = [];
@@ -6771,7 +6773,7 @@ function startRoutine(id){
   if (state.trick) endTricks();
   state.rules = false; document.getElementById('rulesOn').checked = false; state.game = null;
   state.preset = 'routine'; state.history = []; state.suggestions = null;
-  state.drill = {def, i:0, score:0, best: (state.drillBest || {})[id] || 0, done:false, last:'', attempts:0};
+  state.drill = {def, i:0, score:0, best: (state.drillBest || {})[id] || 0, done:false, last:'', attempts:0, log:[], prev: drillLast(id)};
   if (def.kind === 'stations') loadStation();
   else loadVisit();
   document.getElementById('routinePanel').hidden = true;
@@ -6823,11 +6825,30 @@ function drillPreview(sim){
   if (v.points) return tag + `<b>+${v.points}.</b> ` + (isRedBlackVisit(d.def) ? (d.game.on === ON_RED ? 'Then the black.' : 'Then a red.') : '');
   return tag + 'Nothing goes in, so this would end your visit.';
 }
+const ROUTINE_LESSON = {tenBlues:'contactPoint', placement:'parallel', ringStop:'ring', angles:'contactPoint', coloursOffSpot:'contactPoint', longPots:'contactPoint', longReds:'contactPoint', doubles:'xDouble', snookers:'stun90', escapes:'bankRebounds', shotToNothing:'nextBall', packSafety:'stun90', redBlack:'nextBall', redsRoundBlack:'nextBall', colours:'nextBall', lineUp:'nextBall', sixReds18:'nextBall', lineUpVariants:'nextBall'};
+function drillLast(id){ try { return JSON.parse(localStorage.getItem('cbt-last') || '{}')[id]; } catch (e) { return undefined; } }
+function drillCoachHTML(d){
+  const log = d.log || [];
+  let weak = '';
+  if (d.def.kind === 'stations' && log.length){
+    const cats = {};
+    log.forEach(e => { const c = /In-off/.test(e.msg) ? 'in-offs — the white following through' : /Wrong pocket/.test(e.msg) ? 'wrong pocket' : e.pts === 0 ? 'missed pots' : e.pts < 2 ? 'pot made, position missed' : 'clean'; cats[c] = (cats[c] || 0) + 1; });
+    const worst = Object.entries(cats).filter(([c]) => c !== 'clean').sort((a,b) => b[1]-a[1])[0];
+    const clean = cats.clean || 0;
+    weak = worst ? ` Weakest area: <b>${worst[0]}</b> (${worst[1]} of ${log.length} shots).` : ` Clean throughout — ${clean} of ${log.length} shots scored fully.`;
+  } else if (log.length){
+    weak = ` You potted ${log.filter(e => e.pts > 0).length} scoring shots before the visit ended.`;
+  }
+  const delta = d.prev == null ? '' : d.score > d.prev ? ` <b>Up ${d.score - d.prev} on your last run (${d.prev}).</b>` : d.score < d.prev ? ` Down ${d.prev - d.score} on your last run (${d.prev}) — run it again and beat it.` : ` Same as your last run (${d.prev}).`;
+  const lid = ROUTINE_LESSON[d.def.id];
+  const lname = lid && typeof MICRO_LESSONS !== 'undefined' ? (MICRO_LESSONS.find(l => l.id === lid) || {}).name : null;
+  return `<br><b>Coach:</b>${weak}${delta}${lname ? ` The matching lesson is <b>${lname}</b> — open it below, then run this routine again and watch the score move.` : ''}`;
+}
 function drillFinish(){
   const d = state.drill, sim = state.sim, def = d.def;
   if (def.kind === 'stations'){
     const r = (def.judge || stationJudge)(sim, d.st);
-    d.score += r.pts; d.last = `Shot ${d.i+1}: ${r.msg}`; d.i++;
+    d.score += r.pts; (d.log = d.log || []).push({i:d.i, pts:r.pts, msg:r.msg}); d.last = `Shot ${d.i+1}: ${r.msg}`; d.i++;
     if (d.i >= def.n){ d.done = true; d.last += ` Routine finished: <b>${d.score} out of ${def.target}</b>.`; saveBest(); state.mode = 'after'; requestAnimationFrame(draw); schedule(); return; }
     loadStation(); return;
   }
@@ -6836,7 +6857,7 @@ function drillFinish(){
     d.done = true; d.last = (v.foul ? v.msg.replace(/<b>\d+ points<\/b> to your opponent\./, '') : 'Nothing went in.') + ` Your visit ends on <b>${d.score}</b>.`;
     saveBest(); state.mode = 'after'; requestAnimationFrame(draw); schedule(); return;
   }
-  d.score += v.points;
+  d.score += v.points; (d.log = d.log || []).push({pts:v.points, msg:v.msg});
   if (g.on === ON_COLOUR) g.lastColour = v.nominated;
   let next = nextPositions(sim, v.respot);
   if (isRedBlackVisit(def)){
@@ -6862,7 +6883,7 @@ function drillFinish(){
 function saveBest(){
   const d = state.drill; d.best = Math.max(d.best, d.score);
   state.drillBest = state.drillBest || {}; state.drillBest[d.def.id] = d.best;
-  try { localStorage.setItem('cbt-best', JSON.stringify(state.drillBest)); } catch (e) {}
+  try { localStorage.setItem('cbt-best', JSON.stringify(state.drillBest)); const _last = JSON.parse(localStorage.getItem('cbt-last') || '{}'); _last[d.def.id] = d.score; localStorage.setItem('cbt-last', JSON.stringify(_last)); } catch (e) {}
 }
 try { state.drillBest = JSON.parse(localStorage.getItem('cbt-best') || '{}'); } catch (e) { state.drillBest = {}; }
 function renderDrill(){
@@ -6887,7 +6908,8 @@ function renderDrill(){
   else if (g.on === ON_COLOUR) on = 'Any colour';
   else on = cap(lowestColour(state.setup) || '–');
   onEl.textContent = on;
-  document.getElementById('dLast').innerHTML = d.last || def.goal;
+  document.getElementById('dLast').innerHTML = (d.last || def.goal) + (d.done ? drillCoachHTML(d) : '');
+  const _dl = document.getElementById('dLesson'); if (_dl){ _dl.hidden = !d.done || !ROUTINE_LESSON[def.id]; _dl.textContent = 'Lesson: ' + ((typeof MICRO_LESSONS !== 'undefined' && (MICRO_LESSONS.find(l => l.id === ROUTINE_LESSON[def.id]) || {}).name) || 'coaching'); }
   document.getElementById('dHowText').innerHTML = `<b>Goal:</b> ${def.goal}<br><b>Why it helps:</b> ${def.why}<br><b>Scoring:</b> ${def.scoring} <b>Target:</b> ${def.target}.`;
   document.getElementById('dRestart').textContent = d.done ? 'Try again' : 'Restart';
   document.getElementById('play').disabled = d.done;
@@ -6896,10 +6918,11 @@ function renderDrill(){
 function endRoutine(){ state.drill = null; document.getElementById('drillBar').hidden = true; document.getElementById('play').disabled = false; storySync(); applyPreset('practice'); }
 document.getElementById('dRestart').onclick = () => {
   const d = state.drill; if (!d) return;
-  if (d.def.kind === 'stations'){ d.i = 0; d.score = 0; d.done = false; d.last = ''; d.attempts++; loadStation(); }
-  else { d.last = ''; loadVisit(); }
+  if (d.def.kind === 'stations'){ if (d.done) d.prev = d.score; d.i = 0; d.score = 0; d.done = false; d.last = ''; d.log = []; d.attempts++; loadStation(); }
+  else { if (d.done) d.prev = d.score; d.last = ''; d.log = []; loadVisit(); }
 };
 document.getElementById('dEnd').onclick = endRoutine;
+document.getElementById('dLesson').onclick = () => { const d = state.drill; if (!d) return; const lid = ROUTINE_LESSON[d.def.id]; endRoutine(); if (lid) microStart(lid); };
 document.getElementById('dHow').onclick = () => { const t = document.getElementById('dHowText'); t.hidden = !t.hidden; document.getElementById('dHow').setAttribute('aria-expanded', String(!t.hidden)); };
 // the routines library
 function routineSVG(balls, big = 1){
@@ -8694,6 +8717,7 @@ const TG_MODES = [
   {id:'double', name:'Cushion target', desc:'Pot the double off the glowing cushion X. Spark on contact — the closer to the X, the more you score.'},
   {id:'shootout', name:'Shootout', desc:'60 seconds, ten pots. Every pot scores, streaks score more. Miss and the streak dies.'}
 ];
+const TG_TEACH = {stop:'Coach: stopping the white in a ring is stun and pace — the 60-second lesson “Stop it in the ring” teaches it.', safety:'Coach: safety is tangent control — “The stun shot: the 90-degree rule” shows where the white leaves.', double:'Coach: doubles are geometry — “Find the double with an X” builds the aim point.', shootout:'Coach: streaks come from position — “Play for the next ball” teaches leaving the white right.'};
 const B = (id,x,y) => ({id,x,y});
 function tgRounds(mode){
   if (mode === 'stop') return [
@@ -8825,7 +8849,7 @@ function tgFinishRun(){
   if (tg.score > tg.best){ tg.best = tg.score; try { localStorage.setItem('cbt-target-best-' + tg.mode, String(tg.best)); } catch (e) {} }
   const log = tgLog(); log.unshift({mode:name, score:tg.score, rank, when:new Date().toLocaleDateString('en-GB')});
   try { localStorage.setItem('cbt-target-log', JSON.stringify(log.slice(0, 20))); } catch (e) {}
-  tg.msg = `<b>${name}: ${tg.score} points — ${rank}.</b> Your best: ${tg.best}.`;
+  tg.msg = `<b>${name}: ${tg.score} points — ${rank}.</b> Your best: ${tg.best}. ` + TG_TEACH[tg.mode];
   applause(); tgRender();
 }
 function tgFinish(){
@@ -8846,7 +8870,7 @@ function tgFinish(){
   const prev = tg.bests[tg.i] || 0;
   if (g.pts > prev){ tg.score += g.pts - prev; tg.bests[tg.i] = g.pts; }
   const medal = g.pts >= 90 ? 'Gold' : g.pts >= 60 ? 'Silver' : g.pts >= 35 ? 'Bronze' : 'No medal';
-  tg.msg = `<b>${g.pts} points — ${medal}.</b> ${g.label}.` + (tg.tries < 2 && g.pts < 90 ? ' One more try, best counts.' : '');
+  tg.msg = `<b>${g.pts} points — ${medal}.</b> ${g.label}.` + (tg.tries < 2 && g.pts < 90 ? ' One more try, best counts.' : '') + (g.pts < 60 ? ' ' + TG_TEACH[tg.mode] : '');
   if (g.pts >= 90 || tg.tries >= 2){
     tg.phase = 'done';
     if (tg.i >= tg.rounds.length - 1) tgFinishRun(); else tgRender();
@@ -8875,7 +8899,7 @@ function tgRender(){
     $t('tgDesc').textContent = `Ball ${Math.min(tg.i + 1, tg.rounds.length)} of ${tg.rounds.length} · potted ${tg.pots}${tg.streak > 1 ? ' · streak ×' + tg.streak : ''}. Pot it, next ball comes straight up.`;
   } else {
     $t('tgProgLab').textContent = 'Round'; $t('tgProg').textContent = `${Math.min(tg.i + 1, 5)} of 5`;
-    $t('tgDesc').textContent = m.desc + (ch.tip ? ' ' + ch.tip : '');
+    $t('tgDesc').textContent = m.desc + (ch.tip && tg.tries > 0 ? ' ' + ch.tip : '');
   }
   $t('tgMsg').innerHTML = tg.msg || 'Your go — the hologram is live on the cloth.';
   $t('tgNext').hidden = !(tg.phase === 'done' || tg.phase === 'over');
@@ -9347,8 +9371,8 @@ function renderTrick(){
   $t('tkWorth').textContent = over || prac || free ? `Try ${Math.min(tr.tries + 1, TRICK_TRIES)} of ${TRICK_TRIES}` : `${t.pts} points (${Math.round(t.pts*0.6)} on the second try, ${Math.round(t.pts*0.3)} on the third). Three misses ends the run.`;
   if (over) $t('tkWorth').textContent = '';
   $t('tkDesc').innerHTML = over ? '' : t.desc;
-  $t('tkMsg').innerHTML = tr.msg || (tr.phase === 'try' && !tr.tries ? 'Your go: take the shot whenever you’re ready, or watch the computer play it first.' : '');
-  $t('tkWatch').hidden = !(tr.phase === 'intro' || tr.phase === 'try');
+  $t('tkMsg').innerHTML = tr.msg || (tr.phase === 'try' && !tr.tries ? 'Your go — have a pop first. The computer demo unlocks after your first try.' : '');
+  $t('tkWatch').hidden = !(tr.watched || tr.tries > 0) || !(tr.phase === 'intro' || tr.phase === 'try' || tr.phase === 'failed');
   $t('tkWatch').textContent = tr.watched ? 'Watch it again' : 'Watch the computer';
   $t('tkNext').hidden = (prac || free) ? !(tr.phase === 'made' || tr.phase === 'failed') : !(tr.phase === 'made');
   $t('tkNext').textContent = (prac || free) ? 'Try it again' : 'Next trick';
@@ -10353,8 +10377,10 @@ function wcEnd(){
   document.querySelector('.panel.setup').hidden = false; document.querySelector('.suggest').hidden = false; document.body.classList.remove('in-match');
   document.getElementById('wcBar').hidden = true; document.getElementById('play').disabled = false; storySync();
 }
+const WC_COLD_COURSES = new Set(['side','cushion','break','blackpack','safety','snooker','combo','pack','doubles']);
 function wcEnter(){
   const w = state.wc, st = wcStep();
+  w.cold = WC_COLD_COURSES.has(w.cid) && !!st.practice && !w.test;
   w.phase = 'learn'; w.msg = ''; w.guess = null; w.tries = 0; w.demoIdx = 0; w.choice = null; w.diag = null; w.zone = null; w.objZone = null; w.ref = null; w.brk = null;
   w.vi = 0; w.ser = null; w.judgeView = null; w.plan = null; wcPV(false);
   setGuide('coach');
@@ -10675,6 +10701,7 @@ function wcSeriesShot(sim, task){
 }
 function wcResult(ok, msg, diag){
   const w = state.wc, st = wcStep(), c = wcCourse();
+  if (w.cold && w.phase !== 'test'){ w.cold = false; msg = (msg || '') + '<br><b>Now the lesson:</b> ' + st.teach; }
   w.diag = diag && diag.cid != null ? diag : null; w.diagWhy = diag && diag.why ? diag.why : '';
   if (w.phase === 'test'){ wcTestResult(ok, msg, diag); return; }
   w.tries++;
@@ -10757,15 +10784,15 @@ function wcRender(){
   $w('wcTags').innerHTML = tags.length ? `Uses: ${tags.map(t => `<span class="wctag">${crs(t).name}</span>`).join('')}` : '';
   $w('wcTags').hidden = !tags.length || testing;
   $w('wcTeach').innerHTML = st.teach;
-  $w('wcTeach').hidden = !(ph === 'learn' || ph === 'afterDemo');
-  $w('wcMsg').innerHTML = w.msg || (ph === 'learn' ? (st.demos && st.demos.length ? 'Start by watching the computer play it, with the lines drawn.' : 'Try it yourself.') : '');
+  $w('wcTeach').hidden = (w.cold && ph === 'learn') || !(ph === 'learn' || ph === 'afterDemo');
+  $w('wcMsg').innerHTML = w.msg || (ph === 'learn' && w.cold ? '<b>Have a pop first</b> — no teaching yet. Play the shot cold, then we will look at why it went where it went.' : ph === 'learn' ? (st.demos && st.demos.length ? 'Start by watching the computer play it, with the lines drawn.' : 'Try it yourself.') : '');
   const hasDemo = st.demos && st.demos.length, hasPred = st.predicts && st.predicts.length;
-  $w('wcWatch').hidden = testing || ph === 'testDone' || !(ph === 'learn' || ph === 'afterDemo' || ph === 'reveal') || !hasDemo;
+  $w('wcWatch').hidden = testing || ph === 'testDone' || (w.cold && ph === 'learn') || !(ph === 'learn' || ph === 'afterDemo' || ph === 'reveal') || !hasDemo;
   $w('wcWatch').textContent = ph === 'learn' ? 'Watch the computer' : 'Watch again';
-  $w('wcPredictBtn').hidden = testing || ph === 'testDone' || !hasPred || !(ph === 'learn' || ph === 'afterDemo' || ph === 'reveal' || ph === 'practice');
+  $w('wcPredictBtn').hidden = testing || ph === 'testDone' || (w.cold && ph === 'learn') || !hasPred || !(ph === 'learn' || ph === 'afterDemo' || ph === 'reveal' || ph === 'practice');
   $w('wcPredictBtn').textContent = ph === 'reveal' ? 'Predict another' : 'Predict';
   $w('wcTry').hidden = testing || ph === 'testDone' || !st.practice || !(ph === 'afterDemo' || ph === 'reveal' || ph === 'learn' || ph === 'done');
-  $w('wcTry').textContent = ph === 'done' ? 'Try it again' : 'Try it yourself';
+  $w('wcTry').textContent = ph === 'done' ? 'Try it again' : (w.cold && ph === 'learn') ? 'Have a pop first' : 'Try it yourself';
   $w('wcShow').hidden = ph !== 'practice' || !(st.practice && st.practice.shot);
   $w('wcTry').hidden = $w('wcTry').hidden || testing;
   // multiple-choice predictions
@@ -10789,7 +10816,7 @@ function wcRender(){
   $w('wcPrev').disabled = testing || w.i === 0; $w('wcNext').disabled = testing || w.i >= c.steps.length - 1;
   const done = (cSaved(w.cid).done || []).includes(st.id); $w('wcDone').hidden = !done || testing;
   document.getElementById('play').disabled = !(ph === 'practice' || ph === 'test');
-  const beats = {learn:'1 · The idea', demo:'2 · Watch it happen', predicting:'2 · Make your call', predict:'2 · Make your call', reveal:'2 · See the answer', afterDemo:'3 · Your turn', practice:'3 · Your turn — play it', done:'4 · Done — next step', test:'The test', testDone:'Course test'};
+  const beats = {learn: w.cold ? '1 · Have a pop first' : '1 · The idea', demo:'2 · Watch it happen', predicting:'2 · Make your call', predict:'2 · Make your call', reveal:'2 · See the answer', afterDemo:'3 · Your turn', practice:'3 · Your turn — play it', done:'4 · Done — next step', test:'The test', testDone:'Course test'};
   storySync(testing ? 'The test — no lines, just you' : (beats[ph] || 'Learn'), testing ? (w.test.k+1)/w.test.items.length : (w.i + (ph==='done'?1:0.5)) / c.steps.length);
 }
 
@@ -11362,6 +11389,14 @@ const MICRO_LESSONS = [
       shot:{a:0, b:0, pace:1.6, theta:-1.33559}, tryTheta:-1.35095, tryPace:1.6},
    ]},
 ];
+// Challenge-first (Glen, 24 Dec): these lessons open with an unscored cold attempt —
+// have a pop first, teaching and demo after, scored attempt last. Technique lessons never flip.
+const MICRO_COLD = new Set(['callWhite','callSpin','aimSide','stun90','fiveFinishes','ring','parallel','nextBall','frozenPot','comboThrow','xDouble','bankRebounds','contactPoint']);
+const microCold = l => !!(l && MICRO_COLD.has(l.id));
+const microChallenge = l => l.call ? 'No teaching first. The strike is set — <b>call where the white finishes</b>, A, B or C, then play it. This first go is unscored: have a pop.'
+  : l.spin ? 'No teaching first. <b>Call the spin</b> this pot needs — left, none or right — then play it. Unscored: have a pop.'
+  : l.squirt ? 'No teaching first. Side is set on this pot — <b>call where the aim should start</b>, left, straight or right, then play it. Unscored: have a pop.'
+  : 'No teaching first. <b>Have a pop at this shot</b> — pot the red and finish the white in the ' + microZoneWord() + '. Unscored; the lesson comes after.';
 const microLesson = () => state.micro && MICRO_LESSONS.find(l => l.id === state.micro.id);
 const microVar = () => { const m = state.micro, l = microLesson(); return l && l.vars[m.i]; };
 const microZone = () => { const l = microLesson(), v = microVar(); if (l && l.call && v) return v.callZones[state.micro.call != null ? state.micro.call : v.correct]; return l && (v && v.zone ? v.zone : l.zones ? l.zones[state.micro.i] : l.zone); };
@@ -11848,7 +11883,7 @@ function microStart(id){
   closeMenuIfOpen(); leaveMatch(); endTricks(); wcEnd(); tourEnd(); state.drill = null;
   ['trickPanel', 'routinePanel', 'lessonPanel', 'gamePanel', 'coursePanel', 'microPanel'].forEach(pid => { const el = $m(pid); if (el) el.hidden = true; });
   if (!state.micro) state.microGuide = state.guide;
-  state.micro = {id, i:0, phase:'concept', call:null, aimMethod:'ghost', scores:Array(MICRO_LESSONS.find(l => l.id === id).vars.length).fill(null), msg:'', demo:null, demoSim:null, played:null};
+  state.micro = {id, i:0, phase:'concept', call:null, aimMethod:'ghost', scores:Array(MICRO_LESSONS.find(l => l.id === id).vars.length).fill(null), msg:'', demo:null, demoSim:null, played:null, coldAttempt:false, coldDone:false};
   state.preset = 'micro'; state.suggestions = null; sugList.innerHTML = '';
   document.querySelector('.panel.setup').hidden = true; document.querySelector('.suggest').hidden = true; document.body.classList.add('in-match');
   microLoadVar(0);
@@ -11997,6 +12032,7 @@ function microTry(){
     ? `<b>You called ${'ABC'[m.call]}.</b> The strike and pace are set as shown — pot the red and land the white in zone ${'ABC'[m.call]}.`
     : (microLesson().aim && m.aimMethod === 'twodot' && v.tryMsgTwo) ? v.tryMsgTwo
     : v.tryMsg || microLesson().tryMsg || `<b>Your turn:</b> pot the red and finish the white in the ${microZoneWord()}${v.nextName ? `, on the ${v.nextName}` : ''}. Choose the strike and pace in Shot controls.`;
+  if (m.coldAttempt) m.msg = '<b>Have a pop — unscored.</b> ' + (callLesson ? 'You called ' + 'ABC'[m.call] + '. Pot the red with the strike as set and land the white there.' : spinLesson || squirtLesson ? 'Play the pot with your call set.' : 'Pot the red and finish the white in the ' + microZoneWord() + '. Strike and pace are yours — Shot controls if you want them.');
   microRender(); update();
 }
 function microCallPick(i){
@@ -12254,6 +12290,14 @@ function microFinish(){
     setTimeout(() => { if (state.micro === m && m.phase === 'tryReady') microTry(); }, 1600);
     return;
   }
+  if (m.phase === 'try' && m.coldAttempt){
+    const r = microJudge(sim);
+    m.coldAttempt = false; m.coldDone = true;
+    m.msg = r.msg + ' <b>That was the free go — unscored.</b> Now the lesson: ' + microLesson().concept + ' Watch it done properly, then play it for real, scored.';
+    m.phase = 'coldResult';
+    microRender(); requestAnimationFrame(draw);
+    return;
+  }
   if (m.phase === 'try'){
     const r = microJudge(sim);
     if (m.scores[m.i] == null || r.pts > m.scores[m.i]) m.scores[m.i] = r.pts;
@@ -12265,6 +12309,7 @@ function microFinish(){
 }
 function microNext(){
   const m = state.micro, l = microLesson(); if (!m || state.mode === 'playing') return;
+  if (m.phase === 'coldResult'){ microWatch(); return; }
   if (m.i < l.vars.length - 1){
     microLoadVar(m.i + 1);
     m.phase = 'watch'; setGuide(microVar().quiz ? 'off' : 'full');
@@ -12312,19 +12357,22 @@ function microRender(){
   const l = microLesson(), v = microVar(), $w = id => document.getElementById(id), ph = m.phase;
   $w('microName').textContent = l.name;
   $w('microProg').textContent = ph === 'concept' ? '60-second lesson' : ph === 'end' ? 'Lesson over' : v.quiz ? `${v.name.split(' — ')[0]} of 4 · which strike was that?` : `Shot ${m.i + 1} of ${l.vars.filter(x => !x.quiz).length} · ${v.name}`;
-  $w('microTeach').innerHTML = ph === 'concept' ? ((MICRO_META[l.id] && MICRO_META[l.id].intro) ? `<p>${MICRO_META[l.id].intro}</p>` : '') + l.concept + ((MICRO_META[l.id] && MICRO_META[l.id].real) ? `<p><b>On a real table:</b> ${MICRO_META[l.id].real}</p>` : '')
+  $w('microTeach').innerHTML = (ph === 'concept' && microCold(l) && !m.coldDone) ? '<p>' + microChallenge(l) + '</p>'
+    : m.coldAttempt ? '<p>' + microChallenge(l) + '</p>'
+    : ph === 'concept' ? ((MICRO_META[l.id] && MICRO_META[l.id].intro) ? `<p>${MICRO_META[l.id].intro}</p>` : '') + l.concept + ((MICRO_META[l.id] && MICRO_META[l.id].real) ? `<p><b>On a real table:</b> ${MICRO_META[l.id].real}</p>` : '')
     : ph === 'end' ? microEndHTML()
     : ((l.spin || l.squirt) && (ph === 'call' || ph === 'try') && v.callTip) ? v.callTip
     : (l.aim && m.aimMethod === 'twodot' && v.tipTwo && ph !== 'try') ? v.tipTwo
     : v.tip;
   const fig = $w('microFig');
   if (v.quiz && (ph === 'quiz' || ph === 'result')){ fig.innerHTML = microQuizSVG(v); fig.hidden = false; }
-  else if (!v.quiz && (ph === 'watch' || ph === 'demo' || (ph === 'call' && !l.spin))){ fig.innerHTML = microStrikeSVG(v); fig.hidden = false; }
+  else if (!v.quiz && (ph === 'watch' || ph === 'demo' || (ph === 'call' && !l.spin && !(m.coldAttempt && !l.call)))){ fig.innerHTML = microStrikeSVG(v); fig.hidden = false; }
   else { fig.innerHTML = ''; fig.hidden = true; }
   $w('microMsg').innerHTML = m.msg || '';
   $w('microStart').hidden = ph !== 'concept';
+  $w('microStart').textContent = (microCold(l) && !m.coldDone) ? 'Have a pop first' : 'Start the lesson';
   $w('microWatchBtn').hidden = ph !== 'watch';
-  $w('microAgain').hidden = !((ph === 'try' || ph === 'call' || ph === 'quiz') || (ph === 'result' && !v.quiz)) || (l.inoff && v.attempt && ph === 'try');
+  $w('microAgain').hidden = m.coldAttempt || !((ph === 'try' || ph === 'call' || ph === 'quiz') || (ph === 'result' && !v.quiz)) || (l.inoff && v.attempt && ph === 'try');
   $w('microCall').hidden = ph !== 'call' && ph !== 'quiz';
   $w('microCallA').textContent = v.quiz ? `A · ${v.options[0].label}` : l.squirt ? 'Aim left' : l.spin ? 'Left side' : 'White goes A';
   $w('microCallB').textContent = v.quiz ? `B · ${v.options[1].label}` : l.squirt ? 'Aim straight' : l.spin ? 'No side' : 'White goes B';
@@ -12334,14 +12382,19 @@ function microRender(){
   am.hidden = !(l.aim && ph !== 'end');
   am.textContent = m.aimMethod === 'twodot' ? 'Aim: Two-dot' : 'Aim: Ghost ball';
   am.setAttribute('aria-pressed', m.aimMethod === 'twodot' ? 'true' : 'false');
-  $w('microNextBtn').hidden = ph !== 'result';
-  $w('microNextBtn').textContent = m.i < l.vars.length - 1 ? (l.vars[m.i + 1].quiz && !v.quiz ? 'Quiz finale ›' : v.quiz ? 'Next quiz shot ›' : 'Next shot ›') : 'See your score ›';
+  $w('microNextBtn').hidden = ph !== 'result' && ph !== 'coldResult';
+  $w('microNextBtn').textContent = ph === 'coldResult' ? 'Watch it done properly ›' : m.i < l.vars.length - 1 ? (l.vars[m.i + 1].quiz && !v.quiz ? 'Quiz finale ›' : v.quiz ? 'Next quiz shot ›' : 'Next shot ›') : 'See your score ›';
   $w('microReplay').hidden = ph !== 'end';
   document.getElementById('play').disabled = ph !== 'try';
-  const mbeats = {concept:'1 · The idea', watch:'2 · Watch it happen', demo:'2 · Watch it happen', call:'2 · Make your call', quiz:'2 · Make your call', try:'3 · Your turn — play it', result:'4 · How you did', end:'Lesson complete'};
+  const mbeats = {concept: microCold(l) && !m.coldDone ? '1 · Have a pop first' : '1 · The idea', coldResult:'2 · Now the lesson', watch:'2 · Watch it happen', demo:'2 · Watch it happen', call:'2 · Make your call', quiz:'2 · Make your call', try:'3 · Your turn — play it', result:'4 · How you did', end:'Lesson complete'};
   storySync(mbeats[ph] || '60-second lesson', ph === 'concept' ? 0.08 : ph === 'end' ? 1 : (m.i + (ph==='result'?1:0.5)) / l.vars.length);
 }
-document.getElementById('microStart').onclick = () => { const m = state.micro; if (!m || state.mode === 'playing') return; if (microLesson().inoff){ microTry(); return; } microLoadVar(0); m.phase = 'watch'; setGuide('full'); m.msg = microVar().tip; microRender(); update(); };
+document.getElementById('microStart').onclick = () => { const m = state.micro; if (!m || state.mode === 'playing') return; const l = microLesson(); if (l.inoff){ microTry(); return; }
+  if (microCold(l) && !m.coldDone){ m.coldAttempt = true; microLoadVar(0);
+    if (l.call || l.spin || l.squirt){ m.call = null; m.phase = 'call'; setGuide('short'); m.msg = '<b>Make your call.</b> Unscored — trust your eye.'; microRender(); update(); }
+    else microTry();
+    return; }
+  microLoadVar(0); m.phase = 'watch'; setGuide('full'); m.msg = microVar().tip; microRender(); update(); };
 document.getElementById('microWatchBtn').onclick = () => microWatch();
 document.getElementById('microCallA').onclick = () => microCallPick(0);
 document.getElementById('microCallB').onclick = () => microCallPick(1);
