@@ -1297,6 +1297,15 @@ body.port .sbview .sblab{text-align:center}
 body.port #sbPlay,body.port #sbMenu,body.port #sbEye{display:none!important}
 body:not(.port) .sbview{display:none!important}
 
+/* ---------- scp-v45: vibrant balls, plain summary, 3D ball in hand, toggle clash ---------- */
+body.port .frametop,body.land .frametop{z-index:40}
+.frametop .viewtog{position:relative;z-index:41;flex:none}
+.frametop .viewtog button{min-width:46px;min-height:40px;padding:6px 13px}
+.frametop .porttop{max-width:calc(100% - 124px);min-width:0}
+body.port #matchBar,body.port #scoreboard{z-index:28}
+body.port .portsum{white-space:pre-line;overflow:visible;text-overflow:clip;font-size:11.5px;line-height:1.2;background:none;border:0;cursor:pointer;padding:4px 2px;min-height:44px}
+body.port .portsum:active{color:var(--accent)}
+
 /* ---------- How to play: a guided tour of the buttons over a real frame ---------- */
 body.port .porttoast{top:calc(96px + env(safe-area-inset-top, 0px))}
 .menu .mview[data-view="home"] > .mhowto{order:2;margin-top:10px}
@@ -1563,7 +1572,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v44</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v45</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -2155,7 +2164,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
   </div>
   <div class="mfloat" id="mFloat" hidden role="status" aria-live="polite"></div>
     <div class="porttoast portui" id="portToast" role="status" hidden></div>
-  <div class="portui portbot" id="portBot"><button class="portround" id="portMenu" aria-label="Menu">☰</button><button class="portpill" id="portBotTab" aria-expanded="false" aria-label="Show the shot controls"><i class="pgrab"></i><span class="ptxt" id="portBotTxt">Shot controls ▴</span></button><span class="portsum" id="portSum"></span><button class="portplay" id="portPlay">Play</button></div>
+  <div class="portui portbot" id="portBot"><button class="portround" id="portMenu" aria-label="Menu">☰</button><button class="portpill" id="portBotTab" aria-expanded="false" aria-label="Show the shot controls"><i class="pgrab"></i><span class="ptxt" id="portBotTxt">Shot controls ▴</span></button><button type="button" class="portsum" id="portSum" aria-label="Shot summary. Tap to open the shot controls"></button><button class="portplay" id="portPlay">Play</button></div>
   <div class="dock" id="dock">
     <button class="dockbtn" id="dockControls" aria-expanded="false">Shot controls</button>
     <div class="dgroup" role="group" aria-label="Your shot">
@@ -12795,7 +12804,7 @@ function pvGLBuild(){
   cv.className = 'pvgl'; cv.setAttribute('aria-hidden', 'true');
   const r = new T.WebGLRenderer({canvas:cv, antialias:true});
   PVGL.cv = cv; PVGL.r = r; pvBox.insertBefore(cv, pvCv);
-  r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = PV.sharp ? 1.1 : 1.0; PVGL.prCap = 2.5; PVGL.frameMs = 16; PVGL.frameN = 0;
+  r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = PV.sharp ? 1.02 : 0.96; PVGL.prCap = 2.5; PVGL.frameMs = 16; PVGL.frameN = 0;
   // nothing in the room moves, so its shadows are worked out once
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
   const scene = new T.Scene(), bgc = 0x07080d;
@@ -13107,6 +13116,30 @@ function pvWalkTo(sx, sy){
   pvSetMode('tv', Math.hypot(vx, vy) > 0.3 ? Math.atan2(vy, vx) : Math.atan2(C.f[1], C.f[0]));
   return true;
 }
+// ball in hand in 3D: drag the white anywhere in the D (break-off and after fouls)
+function pvInHand(){
+  const m = state.match, g = state.game;
+  return !!(PV.open && !PV.live && state.mode === 'setup' && m && g && g.inHand && !m.frameOver && !m.pending && !state.cpuBusy && !state.cpuPlaying && (m.turn === 'you' || m.pvp) && state.setup[0]);
+}
+function pvClothPoint(sx, sy){
+  if (!pvCam) return null;
+  const C = pvCam, d = [0, 1, 2].map(i => C.f[i] + C.r[i]*(sx - C.cx)/C.F + C.u[i]*(C.cy - sy)/C.F);
+  if (d[2] > -1e-4) return null;
+  const t = -C.e[2]/d[2];
+  return [C.e[0] + d[0]*t, C.e[1] + d[1]*t];
+}
+function pvPlaceInD(sx, sy){
+  const P = pvClothPoint(sx, sy), cue = state.setup[0];
+  if (!P || !cue) return false;
+  let x = Math.min(BAULK_X, Math.max(R, P[0])), y = Math.min(W - R, Math.max(R, P[1]));
+  const dx = x - BAULK_X, dy = y - W/2, dd = Math.hypot(dx, dy);
+  if (dd > 0.292){ x = BAULK_X + dx/dd*0.292; y = W/2 + dy/dd*0.292; }
+  if (!inD(x, y) || overlaps(x, y, state.setup, cue)) return false;
+  cue.x = x; cue.y = y;
+  PV.cap = 'Ball in hand: <b>drag the white</b> anywhere in the D, then play your shot.';
+  schedule(); pvSync(); pvSchedule();
+  return true;
+}
 // a whole frame in the player's view: open by itself for every shot when it's set to, outside courses, tricks and lessons
 const pvStayHere = () => matchPrefs.view === 'eye' && !state.wc && !state.trick && !state.tour && !state.drill && !state.micro;
 function pvAuto(){
@@ -13114,7 +13147,7 @@ function pvAuto(){
   const menu = document.getElementById('menu'); if (menu && !menu.hidden) return;
   openPV();
   const g = state.game, m = state.match;
-  if (m && g && g.inHand && !m.frameOver && (m.turn === 'you' || m.pvp) && !PV.cap) { PV.cap = 'Ball in hand: <b>2D</b> to move the white in the D, then <b>3D</b> to come back.'; pvSync(); }
+  if (m && g && g.inHand && !m.frameOver && (m.turn === 'you' || m.pvp) && !PV.cap) { PV.cap = 'Ball in hand: <b>drag the white</b> anywhere in the D, then play your shot.'; pvSync(); }
 }
 // play the shot and watch it from where you are: the balls run in 3D, you rise a little to follow them, then walk
 // round to the white for the next shot
@@ -13418,6 +13451,18 @@ function pvDraw(){
   const cue = state.setup[0], aim = aimNow(), balls = allBalls.filter(b => b.z > R*0.5);
   if (!gl) balls.forEach(pvShadow);
   pvZoneDraw();
+  if (pvInHand()){
+    c.save(); c.strokeStyle = 'rgba(242,212,136,0.95)'; c.lineWidth = 2.5; c.setLineDash([7, 5]);
+    c.beginPath(); let started = false;
+    for (let i = 0; i <= 40; i++){ const t = Math.PI/2 + Math.PI*i/40, s = pvPt([BAULK_X + 0.292*Math.cos(t), W/2 + 0.292*Math.sin(t), 0.001]); if (!s){ started = false; continue; } started ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1]); started = true; }
+    c.stroke();
+    const s1 = pvPt([BAULK_X, W/2 - 0.292, 0.001]), s2 = pvPt([BAULK_X, W/2 + 0.292, 0.001]);
+    if (s1 && s2){ c.beginPath(); c.moveTo(s1[0], s1[1]); c.lineTo(s2[0], s2[1]); c.stroke(); }
+    c.setLineDash([]);
+    if (pvPoly(pvCircle(cue.x, cue.y, 0.001, R*1.55, 32))){ c.strokeStyle = '#f2d488'; c.lineWidth = 3; c.stroke(); }
+    c.restore();
+    if (PV.labels) pvLabel('drag the white', [cue.x, cue.y, R*3], '#f2d488', -8);
+  }
   const guides = (PV.guides || PV.potLine) && guideOK() && !PV.live && !PV.compare, tgt = state.target && balls.find(b => b.id === state.target);
   // contact dot, ghost ball and pot segment: only inside the pot-line view the user asked
   // for, or with Lines: full. Lines: aim is the aim line alone — leaving pot-line view
@@ -13577,6 +13622,7 @@ function openPV(opt = {}){
     const a = aimNow(), y = PV.view === 'tv' ? PV.tvYaw : Math.atan2(a.dy, a.dx), p = -1.4;
     PV.walk = {e:[L/2 - Math.cos(y)*0.4, W/2 - Math.sin(y)*0.4, 5.5], f:[Math.cos(y)*Math.cos(p), Math.sin(y)*Math.cos(p), Math.sin(p)], F:(pvH/2)/Math.tan(0.55), cx:pvW/2, cy:pvH/2, t0:performance.now(), ms:PV_MS + 400};
   }
+  if (pvInHand() && !PV.cap) PV.cap = 'Ball in hand: <b>drag the white</b> anywhere in the D, then play your shot.';
   pvSync(); pvSchedule(); pvWake();
   clearTimeout(PV.hintT); PV.hintT = setTimeout(() => { PV.hinted = true; if (PV.open) pvSync(); }, 7000);
   document.querySelectorAll('[data-pv]').forEach(b => b.setAttribute('aria-pressed', 'true'));
@@ -13630,7 +13676,7 @@ function pvApplySharp(){
   pvBox.classList.toggle('sharp', PV.sharp);
   const S = PVGL;
   if (pvGLOn()){
-    S.r.toneMappingExposure = PV.sharp ? 1.1 : 1.0;
+    S.r.toneMappingExposure = PV.sharp ? 1.02 : 0.96;
     if (S.hemi) S.hemi.intensity = PV.sharp ? 0.22 : 0.4;
     if (S.arenaHemi) S.arenaHemi.intensity = PV.sharp ? 0.16 : 0.28;
     (S.spots || []).forEach(s => { s.intensity = PV.sharp ? 0.88 : 0.62; s.angle = PV.sharp ? 0.92 : 1.0; });
@@ -13639,7 +13685,7 @@ function pvApplySharp(){
     if (S.fog){ S.fog.near = PV.sharp ? 4.2 : 5; S.fog.far = PV.sharp ? 13 : 17; }
     if (S.bedMat){ S.bedMat.bumpScale = PV.sharp ? 0.0006 : 0; S.bedMat.roughness = 0.97; }
     if (S.cushMat){ S.cushMat.bumpScale = PV.sharp ? 0.0005 : 0; S.cushMat.roughness = 0.97; }
-    Object.entries(S.ballMats || {}).forEach(([k, m]) => { m.roughness = PV.sharp ? 0.12 : 0.18; m.clearcoatRoughness = PV.sharp ? 0.02 : 0.04; m.envMapIntensity = PV.sharp ? (k === 'cue' ? 1.55 : 1.25) : (k === 'cue' ? 1.3 : 0.9); });
+    Object.entries(S.ballMats || {}).forEach(([k, m]) => { m.roughness = PV.sharp ? 0.16 : 0.22; m.clearcoatRoughness = PV.sharp ? 0.05 : 0.08; m.envMapIntensity = PV.sharp ? (k === 'cue' ? 0.85 : 0.42) : (k === 'cue' ? 0.7 : 0.34); });
     S.r.shadowMap.needsUpdate = true;
     pvGLSize(pvW, pvH);
   }
@@ -13663,6 +13709,7 @@ function pvCanAim(){
 function pvTap(sx, sy){
   if (!pvCam) return;
   const can = pvCanAim() && !PV.live;
+  if (pvInHand()){ const P = pvClothPoint(sx, sy); if (P && inD(P[0], P[1]) && pvPlaceInD(sx, sy)) return; }
   // tap a ball (or the white) on the whole table: aim at it and get down on the shot
   if (can && pvTapBall(sx, sy)){ if (PV.view === 'tv') pvSetMode('eye'); return; }
   if (can && PV.view === 'tv' && pvOnWhite(sx, sy)){ pvSetMode('eye'); return; }
@@ -14212,7 +14259,8 @@ function pvGLExtras(T, add, col){
   const cloth = new T.Mesh(new T.PlaneGeometry(4, 2.2), new T.MeshBasicMaterial({color:0x1d6e25})); cloth.position.z = -0.4; envS.add(cloth);
   const pm = new T.PMREMGenerator(S.r), env = pm.fromScene(envS, 0.02).texture; pm.dispose();
   S.ballMats = mats;
-  S.ballMat = k => mats[k] || (mats[k] = new T.MeshPhysicalMaterial({color:col(INFO[k].color), roughness:PV.sharp ? 0.12 : 0.18, metalness:0, clearcoat:1, clearcoatRoughness:PV.sharp ? 0.02 : 0.04, envMap:env, envMapIntensity:PV.sharp ? (k === 'cue' ? 1.55 : 1.25) : (k === 'cue' ? 1.3 : 0.9)}));
+  const PV_BALL = {cue:0xfff6e0, red:0xd90429, yellow:0xffd200, green:0x007a33, brown:0x7a3b12, blue:0x0047bb, pink:0xf06ba8, black:0x0a0a0a};
+  S.ballMat = k => mats[k] || (mats[k] = new T.MeshPhysicalMaterial({color:col(PV_BALL[k] ?? INFO[k].color), emissive:col(PV_BALL[k] ?? INFO[k].color), emissiveIntensity:k === 'cue' || k === 'black' ? 0.02 : 0.08, roughness:PV.sharp ? 0.16 : 0.22, metalness:0, clearcoat:0.65, clearcoatRoughness:PV.sharp ? 0.05 : 0.08, envMap:env, envMapIntensity:PV.sharp ? (k === 'cue' ? 0.85 : 0.42) : (k === 'cue' ? 0.7 : 0.34)}));
   const shc = document.createElement('canvas'); shc.width = shc.height = 64;
   { const c = shc.getContext('2d'), g = c.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,0.6)'); g.addColorStop(0.6, 'rgba(0,0,0,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }
   S.shGeo = new T.CircleGeometry(R*1.18, 24); S.shMat = new T.MeshBasicMaterial({map:new T.CanvasTexture(shc), transparent:true, depthWrite:false});
@@ -14236,7 +14284,7 @@ function pvGLExtras(T, add, col){
 }
 document.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => pvSetView(!PV.open));
 document.getElementById('pvClose').onclick = () => pvSetView(false);
-document.querySelectorAll('#viewTog [data-vt]').forEach(b => b.onclick = () => { const three = b.dataset.vt === '3d'; if (three !== PV.open) pvSetView(three); });
+document.querySelectorAll('#viewTog [data-vt]').forEach(b => b.onclick = e => { e.stopPropagation(); if (document.body.classList.contains('port-top')) portDrawer('top', false); const three = b.dataset.vt === '3d'; if (three !== PV.open) pvSetView(three); });
 document.getElementById('pvMode').onclick = () => pvSetMode(PV.view === 'tv' || PV.potLine ? 'eye' : 'tv');
 document.getElementById('pvPot').onclick = pvPotLine;
 document.getElementById('pvNextBall').onclick = pvNextBall;
@@ -14258,7 +14306,8 @@ pvCv.addEventListener('pointerdown', e => {
     PV.drag = {x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, mode:null, orbit:e.button === 2 || (e.pointerType === 'mouse' && e.shiftKey)};
     // down on the shot, a touch on the white chooses where the tip strikes it
     const r = pvCv.getBoundingClientRect();
-    if (!PV.drag.orbit && PV.view === 'eye' && !PV.potLine && !PV.live && pvCanAim() && pvSpinAt(e.clientX - r.left, e.clientY - r.top, false)) PV.drag.mode = 'spin';
+    if (!PV.drag.orbit && pvInHand() && pvOnWhite(e.clientX - r.left, e.clientY - r.top, 30)) PV.drag.mode = 'handPending';
+    else if (!PV.drag.orbit && PV.view === 'eye' && !PV.potLine && !PV.live && pvCanAim() && pvSpinAt(e.clientX - r.left, e.clientY - r.top, false)) PV.drag.mode = 'spin';
   }
 });
 pvCv.addEventListener('pointermove', e => {
@@ -14276,6 +14325,12 @@ pvCv.addEventListener('pointermove', e => {
   }
   const d = PV.drag; if (!d) return;
   if (d.mode === 'spin'){ const r = pvCv.getBoundingClientRect(); pvSpinAt(e.clientX - r.left, e.clientY - r.top, true); return; }
+  if (d.mode === 'handPending' || d.mode === 'hand'){
+    if (d.mode === 'handPending' && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6) return;
+    d.mode = 'hand';
+    const r = pvCv.getBoundingClientRect(); pvPlaceInD(e.clientX - r.left, e.clientY - r.top);
+    return;
+  }
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
   if (!d.mode){ if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6) return; d.mode = (PV.view === 'tv' && !PV.away) || PV.potLine || d.orbit ? 'orbit' : Math.abs(dx) >= Math.abs(dy) ? 'aim' : 'head'; }
   d.x = e.clientX; d.y = e.clientY;
@@ -14299,7 +14354,8 @@ pvCv.addEventListener('pointerup', e => {
       if (Math.hypot(PV.orbVel.yaw, PV.orbVel.tilt) > 0.0004) requestAnimationFrame(step); else { PV.orbVel = null; pvSync(); } };
     requestAnimationFrame(step);
   }
-  if (d && !d.mode && !PV.pinch && PV.pts.size === 1){ const r = pvCv.getBoundingClientRect(); pvTap(e.clientX - r.left, e.clientY - r.top); }
+  if (d && d.mode === 'handPending' && PV.view === 'eye' && !PV.pinch){ const r = pvCv.getBoundingClientRect(); pvSpinAt(e.clientX - r.left, e.clientY - r.top, false); }
+  else if (d && !d.mode && !PV.pinch && PV.pts.size === 1){ const r = pvCv.getBoundingClientRect(); pvTap(e.clientX - r.left, e.clientY - r.top); }
 });
 const pvLift = e => { PV.pts.delete(e.pointerId); if (PV.pts.size < 2) PV.pinch = null; if (!PV.pts.size) PV.drag = null; };
 pvCv.addEventListener('pointerup', pvLift); pvCv.addEventListener('pointercancel', pvLift);
@@ -14423,7 +14479,7 @@ function portTick(){
   // the bottom row: Play, or what the game is waiting for
   const sm = $pt('sbMsg') ? $pt('sbMsg').textContent.trim() : '';
   $pt('portBotTxt').textContent = document.body.classList.contains('port-bot') ? 'Hide controls ▾' : (sm || 'Shot controls ▴');
-  const ps=$pt('portSum'); if(ps){ const sum=[t2('dkStrikeV'),t2('dkContactV'),t2('dkPaceV')].filter(Boolean).join(' · '); if(ps.textContent!==sum) ps.textContent=sum; }
+  const ps=$pt('portSum'); if(ps){ const st=t2('dkStrikeV'), ct=t2('dkContactV'), pc=t2('dkPaceV'); const sum=[st==='Centre'?'Centre ball':st, ct==='Full'?'Full ball':ct==='Free aim'?'Free aim':ct?ct+' contact':''].filter(Boolean).join(' · ') + (pc?'\n'+pc+' pace':''); if(ps.textContent!==sum) ps.textContent=sum; }
   const fm=$pt('frameMsg'); if(fm){ const ft=bar?portSummary(bar).replace(/<[^>]+>/g,' '):''; if(fm.textContent!==ft) fm.textContent=''; }
   if (isCpuTurn() && document.body.classList.contains('port-bot')) portDrawer('bot', false);
   if ((isCpuTurn() || state.mode==='playing' || state.mode==='replaying')){ if(document.body.classList.contains('port-top') && !PORT.frameEnd) portDrawer('top', false); if(typeof PV!=='undefined' && PV.open && !PV.compare) pvCtlSet(false); }
@@ -14438,6 +14494,7 @@ function portTick(){
 }
 $pt('portTop').onclick = () => { if (document.body.classList.contains('land')) document.body.classList.toggle('land-open'); else portDrawer('top', !document.body.classList.contains('port-top')); };
 $pt('portBotTab').onclick = () => portDrawer('bot', !document.body.classList.contains('port-bot'));
+$pt('portSum').onclick = () => portDrawer('bot', true);
 $pt('portToast').onclick = () => portDrawer('top', true);
 $pt('portPlay').onclick = () => { if (!$pt('portPlay').disabled){ portDrawer('bot', false); portDrawer('top', false); if(typeof PV!=='undefined') pvCtlSet(false); $pt('sbPlay').click(); } };
 $pt('portMenu').onclick = () => $pt('sbMenu').click();
@@ -14462,7 +14519,7 @@ window.addEventListener('pointerdown', e => {
   const topOpen = document.body.classList.contains('port-top'), botOpen = document.body.classList.contains('port-bot');
   if (!ctl && topOpen && PORT.bar && PORT.bar.contains(t)) PORT.sw = {zone:'closeTop', y, id:e.pointerId, el:PORT.bar};
   else if (!ctl && botOpen && $pt('sbar').contains(t)) PORT.sw = {zone:'closeBot', y, id:e.pointerId};
-  else if (!t.closest('.portui') && !(PORT.bar && PORT.bar.contains(t)) && !$pt('sbar').contains(t)){
+  else if (!ctl && !t.closest('.portui,.frametop') && !(PORT.bar && PORT.bar.contains(t)) && !$pt('sbar').contains(t)){
     const edge = 34;
     if (y < edge && PORT.bar && !topOpen){ PORT.sw = {zone:'top', y, id:e.pointerId}; e.stopPropagation(); }
     else if (y > vh - edge && !botOpen){ PORT.sw = {zone:'bot', y, id:e.pointerId}; e.stopPropagation(); }
