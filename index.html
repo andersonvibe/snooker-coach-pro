@@ -15,6 +15,17 @@
 .reelCap{font-weight:700;font-size:16px;line-height:1.35;margin:4px 0}
 .reelCtl{display:flex;gap:8px;align-items:center}.reelCtl input{flex:1}
 .tierHead{margin:18px 0 8px}.tierHead h3{margin:0}.lockNote{opacity:.85}
+
+.hsec{margin-top:18px}
+.hsec>h3{font:700 13px var(--body);text-transform:uppercase;letter-spacing:.14em;color:var(--label,#7a6a4a);margin:0 2px 8px}
+.hrows{display:flex;flex-direction:column;gap:8px}
+.hrow{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:400 13.5px var(--body);min-height:64px;width:100%}
+.hrow b{display:block;font:700 18px var(--display);color:var(--ink);line-height:1.1}
+.hrow span{color:var(--muted);line-height:1.35}
+.hrow .hchev{margin-left:auto;font-size:22px;color:var(--muted);flex:none}
+.hrow:hover{border-color:var(--brass)}
+.hrow.hbig{border:2px solid var(--brass);background:color-mix(in srgb,var(--brass) 14%,var(--surface));padding:16px 14px}
+.hrow.hbig b{font-size:23px}
 </style>
 </head>
 <body>
@@ -1297,7 +1308,7 @@ body.port .sbview .sblab{text-align:center}
 body.port #sbPlay,body.port #sbMenu,body.port #sbEye{display:none!important}
 body:not(.port) .sbview{display:none!important}
 
-/* ---------- scp-v45: vibrant balls, plain summary, 3D ball in hand, toggle clash ---------- */
+/* ---------- scp-v46: vibrant balls, plain summary, 3D ball in hand, toggle clash ---------- */
 body.port .frametop,body.land .frametop{z-index:40}
 .frametop .viewtog{position:relative;z-index:41;flex:none}
 .frametop .viewtog button{min-width:46px;min-height:40px;padding:6px 13px}
@@ -1518,19 +1529,27 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mtop"><img class="logo" alt="" src="data:image/jpeg;base64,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"><div class="wordmark"><span class="wm1">Snooker Coach</span><span class="wm2">PRO</span></div><button class="mme" data-view-go="me" aria-label="Your game and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></button></div>
       <button class="mresume" id="mResumeTop" hidden></button>
       <h2 class="mq">What would you like to do?</h2>
-      <button class="mhowto" data-htp><span class="mhticon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8" fill="none" stroke="#f2d488" stroke-width="2" opacity=".85"/><rect x="13" y="8" width="6" height="21" rx="3" fill="#fffaf0"/><circle cx="16" cy="11" r="2" fill="#c4161c"/></svg></span><span><b>How to play</b><span>A two-minute guided tour of the buttons in a real frame: 2D and 3D, aiming, spin, pot line.</span></span></button>
-      <div class="mfour">
-        <button class="mtile mfourt" data-view-go="learn"><span class="mart mph mph-learn" aria-hidden="true"></span><b>Learn</b><span>The rules from scratch, then 15 courses to build your game.</span></button>
-        <button class="mtile mfourt" data-view-go="play"><span class="mart mph mph-play" aria-hidden="true"></span><b>Play a frame</b><span>Take on the computer at five levels, or a friend on this phone.</span></button>
-        <button class="mtile mfourt" data-go="tricks"><span class="mart mph mph-tricks" aria-hidden="true"></span><b>Trick shots</b><span>Exhibition shots, from the plant to the grand finale.</span></button>
-        <button class="mtile mfourt" data-go="photo"><span class="mart mph mph-photo" aria-hidden="true"></span><b>Coach me at the table</b><span>In a real frame? Snap the table and get the shot to play.</span></button>
-        <button class="mtile mfourt" data-go="practice"><span class="mart mph mph-practice" aria-hidden="true"></span><b>Practise on a free table</b><span>Set up any shot and see where every ball goes.</span></button>
-        <button class="mtile mfourt" data-go="routines"><span class="mart mph mph-routines" aria-hidden="true"></span><b>Scored routines</b><span>Line-ups, long pots and drills, scored Bronze to Gold.</span></button>
-        <button class="mtile mfourt trkwide" data-go="tracker"><span class="mart mph mph-play" aria-hidden="true"></span><b>Score a real frame</b><span>At the club? Keep score on your phone: breaks, reds and points left, snookers needed, and a log of your 20+ breaks.</span></button>
-      </div>
+      <section class="hsec"><h3>Game</h3><div class="hrows">
+      <button class="mtile hrow" data-view-go="play"><span><b>Play a frame</b><span>Against the computer at five levels, or a friend on this phone.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-go="tricks"><span><b>Trick shots</b><span>Exhibition shots, from the plant to the grand finale.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-go="practice"><span><b>Practise on a free table</b><span>Set up any shot and see where every ball goes.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-go="routines"><span><b>Scored routines</b><span>Line-ups, long pots and drills, scored Bronze to Gold.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      </div></section>
+      <section class="hsec"><h3>Coaching &amp; lessons</h3><div class="hrows">
+      <button class="mtile hrow" data-view-go="learn"><span><b>Learn snooker</b><span>The rules from scratch, tactics, history and the greats.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-go="courses"><span><b>Coaching courses</b><span>Fifteen courses, step by step: watch, predict, then try it.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-go="micro"><span><b>60-second lessons</b><span>One idea at a time: watch the reel, then play it yourself. Basics free.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-htp><span><b>How to play</b><span>A two-minute guided tour of the buttons in a real frame.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      </div></section>
+      <section class="hsec"><h3>Real table / live frame</h3><div class="hrows">
+      <button class="mtile hrow hbig" data-go="tracker"><span><b>Score a real frame</b><span>At the club? Keep score on your phone: breaks, reds and points left, snookers needed, and a log of your 20+ breaks.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-go="photo"><span><b>Coach me at the table</b><span>In a real frame? Snap the table and get the shot to play.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-go="video"><span><b>Review a video of a shot</b><span>Film a shot and get it judged: what happened and what to change.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-view-go="me"><span><b>My game &amp; stats</b><span>Your record, breaks, settings and what kind of player you are.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      </div></section>
     </section>
     <section class="mview" data-view="learn" hidden>
-      <h2 class="mvh">Learn</h2>
+      <h2 class="mvh">Coaching &amp; lessons</h2>
       <button class="mhowto" data-htp><span class="mhticon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8" fill="none" stroke="#f2d488" stroke-width="2" opacity=".85"/><rect x="13" y="8" width="6" height="21" rx="3" fill="#fffaf0"/><circle cx="16" cy="11" r="2" fill="#c4161c"/></svg></span><span><b>How to play</b><span>Start with the buttons: a two-minute tour in a real frame, step by step.</span></span></button>
       <button class="mtile mrow mpic" data-go="learn"><span class="mbanner mph-learn" aria-hidden="true"></span><b>New to snooker? Start here</b><span>The rules played out on the table, tactics, the history and the greats.</span></button>
       <button class="mtile mrow mpic bl" data-go="courses"><span class="mbanner mph-routines" aria-hidden="true"></span><b>Coaching courses</b><span>Fifteen courses, step by step: aiming, potting, pace, where the white goes, side and cushions, then break-building, the black and the pack, safety, snookers, plants, the pack and doubles. Watch, predict, then try it.</span></button>
@@ -1539,7 +1558,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
         <div class="mpbtns"><button class="mtile mpb" data-go="practice">Free table</button><button class="mtile mpb" data-go="routines">Scored routines</button></div></div>
     </section>
     <section class="mview" data-view="play" hidden>
-      <h2 class="mvh">Play a frame</h2>
+      <h2 class="mvh">Game</h2>
     <section class="mcard mplay"><span class="mbanner mph-play" aria-hidden="true"></span>
       <button class="mplayhead" id="mPlayToggle" aria-expanded="false"><span><b>Play a match</b><span>Against the computer (five levels, from Easy to Pro), or against a friend on this phone.</span></span><span class="mchev" aria-hidden="true">▾</span></button>
       <div class="mplaybody" id="mPlayBody">
@@ -1559,8 +1578,22 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       </div>
       <button class="mghost" id="mResume" hidden>Resume your frame</button>
     </section>
+      <div class="hrows">
+      <button class="mtile hrow" data-go="tricks"><span><b>Trick shots</b><span>Exhibition shots, from the plant to the grand finale.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-go="practice"><span><b>Practise on a free table</b><span>Set up any shot and see where every ball goes.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-go="routines"><span><b>Scored routines</b><span>Line-ups, long pots and drills, scored Bronze to Gold.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      </div>
       <button class="mtile mrow mpic" data-go="tracker"><span class="mbanner mph-play" aria-hidden="true"></span><b>Score a real frame</b><span>Playing a real person at a real table? Score the frame here — big buttons, break counting, snookers-required maths and a high-break log.</span></button>
       <button class="mhowto" data-htp><span class="mhticon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8" fill="none" stroke="#f2d488" stroke-width="2" opacity=".85"/><rect x="13" y="8" width="6" height="21" rx="3" fill="#fffaf0"/><circle cx="16" cy="11" r="2" fill="#c4161c"/></svg></span><span><b>How to play</b><span>New to the app? Take the two-minute tour of the buttons first.</span></span></button>
+    </section>
+    <section class="mview" data-view="real" hidden>
+      <h2 class="mvh">Real table / live frame</h2>
+      <div class="hrows">
+      <button class="mtile hrow hbig" data-go="tracker"><span><b>Score a real frame</b><span>Playing a real person at a real table? Score the frame here — big buttons, break counting, snookers-required maths and a high-break log.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-go="photo"><span><b>Coach me at the table</b><span>Snap the table during a real frame and get the shot to play.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-go="video"><span><b>Review a video of a shot</b><span>Film a shot and get it judged: what happened and what to change.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      <button class="mtile hrow" data-view-go="me"><span><b>My game &amp; stats</b><span>Your record, breaks and settings.</span></span><span class="hchev" aria-hidden="true">›</span></button>
+      </div>
     </section>
     <section class="mview" data-view="me" hidden>
       <h2 class="mvh">My game</h2>
@@ -1572,7 +1605,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v45</p>
+      <p class="mhint" id="scpVersion">Snooker Coach Pro · scp-v46</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -1587,18 +1620,18 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
   </div>
   <nav class="mtabs" aria-label="Main">
     <button data-view-go="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
-    <button data-view-go="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3"/></svg>Learn</button>
-    <button data-view-go="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="15" r="5"/><circle cx="17" cy="8" r="4"/></svg>Play</button>
-    <button class="mtabgo" data-go="tricks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg>Tricks</button>
-    <button class="mtabgo" data-go="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Coach</button>
+    <button data-view-go="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3"/></svg>Coaching</button>
+    <button data-view-go="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="15" r="5"/><circle cx="17" cy="8" r="4"/></svg>Game</button>
+    <button data-view-go="real"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Real table</button>
+    <button data-view-go="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>My game</button>
   </nav>
 </div>
 <nav class="mtabs apptabs" id="appTabs" aria-label="Main" hidden>
     <button data-at="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
-    <button data-at="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3"/></svg>Learn</button>
-    <button data-at="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="15" r="5"/><circle cx="17" cy="8" r="4"/></svg>Play</button>
-    <button data-at="tricks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg>Tricks</button>
-    <button data-at="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Coach</button>
+    <button data-at="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3"/></svg>Coaching</button>
+    <button data-at="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="15" r="5"/><circle cx="17" cy="8" r="4"/></svg>Game</button>
+    <button data-at="real"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Real table</button>
+    <button data-at="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>My game</button>
 </nav>
 <div class="learn" id="learn" hidden role="dialog" aria-label="Learn the game">
   <div class="learnin">
@@ -8178,6 +8211,7 @@ menuEl.querySelectorAll('.mtile, .mhero, .mtabgo').forEach(t => t.onclick = () =
     if (go === 'practice'){ applyPreset('practice'); }
     if (go === 'routines'){ applyPreset('practice'); $m('routinesOpen').click(); setTimeout(() => $m('routinePanel').scrollIntoView({block:'start'}), 50); }
     if (go === 'photo'){ applyPreset('practice'); cfOpen(); }
+    if (go === 'video'){ applyPreset('practice'); cfOpen(); setTimeout(() => { try { document.getElementById('cfVideo').click(); } catch (e) {} }, 60); }
     if (go === 'lessons'){ applyPreset('practice'); openLessons(); }
     if (go === 'tricks'){ startTricks(); }
     if (go === 'mygame'){ openGame(false); }
@@ -8207,7 +8241,7 @@ function appTabsTick(){
   if (!show) return;
   document.body.style.setProperty('--tabH', appTabs.offsetHeight + 'px');
   const tp = document.getElementById('trickPanel');
-  const cur = learnOpen ? 'learn' : B.contains('cfflow') ? 'photo' : (tp && !tp.hidden) ? 'tricks' : ['coursePanel','routinePanel','microPanel'].some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent; }) ? 'learn' : '';
+  const cur = learnOpen ? 'learn' : B.contains('cfflow') ? 'real' : (tp && !tp.hidden) ? 'tricks' : ['coursePanel','routinePanel','microPanel'].some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent; }) ? 'learn' : '';
   appTabs.querySelectorAll('[data-at]').forEach(b => { if (b.dataset.at === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 setInterval(appTabsTick, 250); appTabsTick();
