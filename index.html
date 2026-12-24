@@ -1695,7 +1695,7 @@ body.cpu-turn .sheet, body.cpu-turn.land.land-more .sheet{display:none!important
       <div class="mopt"><span class="mlabel">Setting the pace</span><div class="mseg" id="mCueing"></div><span class="mhint">Swipe: when you press Play, pull the cue back against a spring. The further you pull, the harder you hit; let go to play. Aim and spin are set as usual.</span></div>
       <label class="mcheck"><input type="checkbox" id="mSound" checked> Sound</label>
       <div class="mopt"><span class="mlabel">Lesson unlock code</span><span class="mhint">Have an unlock code? Enter it here to open Intermediate and Advanced lessons on this device.</span><input type="password" id="scpUnlockCode" autocomplete="off" spellcheck="false" placeholder="Unlock code" style="font:500 15px var(--body);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit"><div class="prow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="scpUnlockBtn">Unlock lessons</button></div><span class="mhint" id="scpUnlockStatus"></span></div>
-      <p class="mhint" id="scpVersion">Snooker Academy 101 · scp-v57</p>
+      <p class="mhint" id="scpVersion">Snooker Academy 101 · scp-v58</p>
     </section>
     <section class="mcard" id="mClaude">
       <div class="mopt"><span class="mlabel">Claude coach (optional)</span>
@@ -5174,7 +5174,7 @@ function paceText(){
 function cap(t){ return t[0].toUpperCase()+t.slice(1); }
 function results(){
   if (state.trick){ document.getElementById('resultList').innerHTML = '<li>Trick shots: no hints. Judge it yourself.</li>'; return; }
-  if (state.micro && state.micro.phase === 'try'){ const ml = microLesson(); if (ml && ml.call){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called zone ${'ABC'[state.micro.call]}. Pot the red with the strike as set and land the white there.</li>`; return; } if (ml && ml.squirt){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called aim ${['left', 'straight', 'right'][state.micro.call]}. The side and pace are set; pot the red.</li>`; return; } if (ml && ml.spin){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called ${['left side', 'no side', 'right side'][state.micro.call]}. The side and pace are set; aim a hair toward the side used, for the squirt, and pot the red.</li>`; return; } if (ml && ml.xbank){ document.getElementById('resultList').innerHTML = '<li>Your shot: double the red off the far cushion into the middle pocket. Straight across, two lines, X, drop to the cushion — send the red at that spot, plain ball, hard pace; softer bends long.</li>'; return; } if (ml && ml.combo){ document.getElementById('resultList').innerHTML = '<li>Your shot: plant the second red into the corner. The plant line points at the jaw — aim a touch fuller than the plant, slow, centre ball, and throw bends it in.</li>'; return; } if (ml && ml.aim){ document.getElementById('resultList').innerHTML = state.micro.aimMethod === 'twodot' ? '<li>Your shot: pot the red dead down the pocket line. Two dots, connect them, slide the line to the white’s centre — same aim as the ghost ball.</li>' : '<li>Your shot: pot the red dead down the pocket line. Pocket line, contact point, ghost ball — aim the white’s centre at the ghost.</li>'; return; } const zw = microZoneWord(); document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
+  if (state.micro && state.micro.phase === 'try'){ const ml = microLesson(); if (ml && ml.call){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called zone ${'ABC'[state.micro.call]}. Pot the red with the strike as set and land the white there.</li>`; return; } if (ml && ml.inoff){ document.getElementById('resultList').innerHTML = '<li>Your shot: pot the black and keep the white on the table.</li>'; return; } if (ml && ml.squirt){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called aim ${['left', 'straight', 'right'][state.micro.call]}. The side and pace are set; pot the red.</li>`; return; } if (ml && ml.spin){ document.getElementById('resultList').innerHTML = `<li>Your shot: you called ${['left side', 'no side', 'right side'][state.micro.call]}. The side and pace are set; aim a hair toward the side used, for the squirt, and pot the red.</li>`; return; } if (ml && ml.xbank){ document.getElementById('resultList').innerHTML = '<li>Your shot: double the red off the far cushion into the middle pocket. Straight across, two lines, X, drop to the cushion — send the red at that spot, plain ball, hard pace; softer bends long.</li>'; return; } if (ml && ml.combo){ document.getElementById('resultList').innerHTML = '<li>Your shot: plant the second red into the corner. The plant line points at the jaw — aim a touch fuller than the plant, slow, centre ball, and throw bends it in.</li>'; return; } if (ml && ml.aim){ document.getElementById('resultList').innerHTML = state.micro.aimMethod === 'twodot' ? '<li>Your shot: pot the red dead down the pocket line. Two dots, connect them, slide the line to the white’s centre — same aim as the ghost ball.</li>' : '<li>Your shot: pot the red dead down the pocket line. Pocket line, contact point, ghost ball — aim the white’s centre at the ghost.</li>'; return; } const zw = microZoneWord(); document.getElementById('resultList').innerHTML = `<li>Your shot: pot the red, finish the white in the ${zw}. Judge the strike and pace yourself.</li>`; return; }
   if (state.match && !pathsOn()){ document.getElementById('resultList').innerHTML = '<li>In a frame, where the balls will go is hidden: you judge it, as on a real table. Set the guide to Full paths to see it.</li>'; return; }
   const {bs, info} = state.sim; const out = [];
   const tname = state.target ? INFO[kindOf(state.target)].name : null;
@@ -11211,6 +11211,27 @@ const MICRO_LESSONS = [
       tip:'The thin cut mirrored. Nothing new to memorise: pot line, cross it at <b>right angles</b> at contact, stun firmly so the white is sliding, and it takes the tangent. Follow would bend it forward, screw would drag it back — sliding keeps the line.',
       cue:[2.508,1.455], red:[3.05,1.358], pocket:CP.LT, shot:{a:0,b:-0.30,pace:1.9}},
    ]},
+  {id:'blackInOff', name:'Pot the black — don’t go in-off', inoff:true,
+   blurb:'A black that looks straightforward — and a white with ideas of its own. No demo first: pot it, keep the white out, and see what happens.',
+   concept:'No demonstration this time — <b>you first</b>. Pot the black into the top corner and <b>keep the white on the table</b>. The aim, strike and pace are set plain and firm; change anything you like in Shot controls. One point for the pot, one for the white staying out. Whatever happens, we will pull the shot apart afterwards.',
+   zoneWord:'white safe', endWord:'white safe',
+   verdicts:['Full marks. You saw the danger, bent the white off the line both ways, and the black dropped every time.',
+             'Nearly there. Draw the L standing up: black’s line to the pocket, square corner behind the black, second leg to where the white wants to go. Pocket on that leg? Roll it or draw it.',
+             'That’s the lesson: a plain, sliding white leaves at 90 degrees — and here 90 degrees points straight at the other top pocket. Roll gently above centre to bend in front of the L, or draw to bend behind it. Play it again and draw the L before you get down.'],
+   vars:[
+     {name:'Your attempt — no demo', kind:'stop', strikeLabel:'PLAIN · FIRM', attempt:true,
+      tip:'<b>Your attempt.</b> Pot the black, keep the white out. No lines, no demo — play it how you would in a frame.',
+      tryMsg:'<b>Pot the black and keep the white on the table.</b> Aim, strike and pace are set plain and firm — change anything in Shot controls if you fancy your chances another way.',
+      cue:[2.207,0.462], red:[2.74,0.54], pocket:CP.RT, shot:{a:0,b:-0.30,pace:1.9,theta:0.217296}, tryTheta:0.217296, tryB:-0.30, tryPace:1.9},
+     {name:'Escape one — roll it', kind:'follow', strikeLabel:'ROLL · GENTLE',
+      tip:'Now the fix, first way: <b>roll it</b>. Strike a little <b>above centre</b> at gentle pace so the white is rolling when it meets the black. It starts down the L, then the roll <b>bends it in front of the L</b> and into the cushion instead of the pocket.',
+      tryMsg:'<b>Your turn:</b> same black, same aim. Strike above centre, gentle pace — roll the white so it bends in front of the L and finds the cushion, not the pocket.',
+      cue:[2.207,0.462], red:[2.74,0.54], pocket:CP.RT, shot:{a:0,b:0.35,pace:1.2,theta:0.215296}, tryTheta:0.215296, tryB:0.35, tryPace:1.2},
+     {name:'Escape two — draw it', kind:'draw', strikeLabel:'DRAW · FIRM',
+      tip:'Second way: <b>draw it</b>. Strike <b>low and firm</b> so screw is still on the white at contact. It starts down the L, then the screw <b>bends it behind the L</b>, away from the pocket. Same black, opposite bend — both beat the in-off.',
+      tryMsg:'<b>Your turn:</b> same black, same aim. Strike low and firm — draw the white so it bends behind the L. Pot it, keep the white out.',
+      cue:[2.207,0.462], red:[2.74,0.54], pocket:CP.RT, shot:{a:0,b:-0.50,pace:1.9,theta:0.216296}, tryTheta:0.216296, tryB:-0.50, tryPace:1.9},
+   ]},
   {id:'callSpin', name:'Call the spin', spin:true,
    blurb:'The sequel to Find the contact point: friction drags a slow cut thick and into the jaw. Outside spin cancels the drag like meshing gears — call left, none or right before you play.',
    concept:'The ghost ball gives you the geometry, but the balls <b>grip</b> at contact: friction rubs the red a few degrees <b>thick</b> — this is <b>throw</b> — so a slow cut aimed dead at the ghost can still catch the jaw. The cure is <b>outside spin</b>: spin <b>away from the cut</b>, so the surfaces mesh like gears and the drag cancels. Red cut to the <b>right</b>, use <b>left-hand side</b>; cut to the <b>left</b>, use <b>right-hand side</b>. A small cut needs a touch, a bigger cut needs more, and too much throws the red the other way. <b>Dead straight: no side at all</b> — there is no drag to cancel, so side only adds error. One catch: side <b>squirts</b> the white offline, so aim a hair <b>toward the side you use</b>. Watch each pot, then <b>call the spin — left, none or right</b> — before you play it. One point for the call, one for the pot. The amount of side and the pace are set for you; the aim starts on the ghost line.',
@@ -11465,6 +11486,38 @@ function drawMicroCombo(){
   }
   ctx.restore();
 }
+// pot the black, don't go in-off: the L on the cloth — black's line to the pocket,
+// square corner at the ghost ball, second leg (the tangent) running to the other
+// top pocket. Hidden for the no-demo attempt; drawn once we teach.
+function drawMicroInOff(){
+  const m = state.micro, v = microVar(); if (!m || !v) return;
+  if (v.attempt && (m.phase === 'concept' || m.phase === 'try')) return;
+  const o = state.setup.find(b => b.id === 'black'), pk = pocketNamed(v.pocket), cue = state.setup[0];
+  if (!o || !pk || !cue) return;
+  const [px, py] = pocketAim(pk), d = Math.hypot(px - o.x, py - o.y), ux = (px - o.x)/d, uy = (py - o.y)/d;
+  const gx = o.x - ux*2*R, gy = o.y - uy*2*R;
+  const theta = Math.atan2(gy - cue.y, gx - cue.x), potDir = Math.atan2(uy, ux);
+  const side = Math.sign(wrapA(theta - potDir)) || 1, tang = potDir + side*Math.PI/2;
+  const tx = Math.cos(tang), ty = Math.sin(tang);
+  const labelled = m.phase !== 'try';
+  ctx.save(); ctx.lineCap = 'round';
+  const label = (txt, x, y, col) => { ctx.font = `600 ${Math.max(11, s*0.04)}px Barlow, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText(txt, X(x, y) + 6, Y(x, y)); ctx.fillStyle = col; ctx.fillText(txt, X(x, y) + 6, Y(x, y)); };
+  // first leg: black to its pocket
+  ctx.strokeStyle = 'rgba(127,212,255,0.95)'; ctx.lineWidth = 2.4;
+  poly([[gx, gy], [px, py]]); ctx.stroke();
+  if (labelled) label('black to pocket', o.x + ux*d*0.4, o.y + uy*d*0.4, '#7fd4ff');
+  // second leg: the tangent, ghost ball to the other top pocket
+  ctx.strokeStyle = 'rgba(255,90,80,0.95)'; ctx.lineWidth = 2.4; ctx.setLineDash([8, 6]);
+  poly([[gx, gy], [gx + tx*1.45, gy + ty*1.45]]); ctx.stroke(); ctx.setLineDash([]);
+  if (labelled) label('plain white goes here — in-off', gx + tx*0.72, gy + ty*0.72, '#ff9a92');
+  // the square corner at the ghost ball
+  const q = 0.04;
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+  poly([[gx + ux*q, gy + uy*q], [gx + ux*q + tx*q, gy + uy*q + ty*q], [gx + tx*q, gy + ty*q]]); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,214,77,0.85)'; ctx.lineWidth = 1.6; circle(gx, gy, R*s); ctx.stroke();
+  if (labelled) label('square corner: the L', gx, gy - 0.08, '#ffd64d');
+  ctx.restore();
+}
 function drawMicroAim(){
   const m = state.micro; if (!m) return;
   const l = microLesson(); if (!l) return;
@@ -11472,6 +11525,7 @@ function drawMicroAim(){
     const _cue = state.setup[0], _red = state.setup.find(b => b.id === 'red1');
     if (_cue && _red){ ctx.save(); ctx.strokeStyle='rgba(255,45,45,0.95)'; ctx.lineWidth=4; ctx.lineCap='round'; poly([[_cue.x,_cue.y],[_red.x,_red.y]]); ctx.stroke(); ctx.restore(); }
   }
+  if (l.inoff){ drawMicroInOff(); return; }
   if (l.call){ drawMicroCall(); return; }
   if (l.spin){ drawMicroSpin(); return; }
   if (l.squirt){ drawMicroSquirt(); return; }
@@ -11700,6 +11754,7 @@ const TIERS = [
 const MICRO_META = {
  contactPoint:{tier:'basics', real:'Red a foot from a corner pocket, white a foot behind it at a slight angle; chalk-mark the ghost position, pot 10.', intro:'From “Cue action and long pots”: pick the contact point standing up, then deliver straight through it.'},
  stun90:{tier:'basics', real:'Red a foot from a corner, white behind it: pot with firm stun at full, medium and thin cuts, chalk-mark where the white crosses the tangent each time.', intro:'From “Stun, screw and follow”: a sliding white leaves at 90 degrees — full or thin, only the pace along the line changes.'},
+ blackInOff:{tier:'basics', real:'Black below its spot towards the right-hand top pocket, white behind-left of it at a cut: pot it plain and firm first, then roll it, then draw it — ten attempts, white must stay out.', intro:'From “Stun, screw and follow”: check where the tangent points before you hit it — if it points at a pocket, bend the white off it.'},
  callWhite:{tier:'basics', real:'Short angled red to a corner; call tangent (firm) or roll line (soft) out loud before each of 10 shots.', intro:'From “Stun, screw and follow”: stun leaves on the tangent, rolling follow bends forward of it.'},
  ring:{tier:'basics', real:'Chalk/coin ring 15cm across behind a short red; stun, follow and draw into it, 10 each.', intro:'From “Pace: aim for a zone”: the ring turns pace control into a yes-or-no test.'},
  fiveFinishes:{tier:'basics', real:'Red near the top cushion to a corner; five chalk rings, called before each shot.', intro:'From “Stun, screw and follow”: same pot, strike point chooses the finish.'},
@@ -11724,6 +11779,7 @@ const SAFETY_DESIGNS = [
    Construction lines stay labelled and fade 3-2-1-0 in practise. */
 const REEL_SCRIPTS = {
  stun90:{title:'The stun shot: the 90-degree rule', beats:['Stun: the stop shot’s sister.','Sliding white, no follow, no screw.','It leaves at 90 degrees to the red.','Full hit: barely moves. Thin: runs.','Same tangent line every time.','Now you: land it in the circle.']},
+ blackInOff:{title:'Pot the black — don’t go in-off', beats:['Plain and firm? The white follows the L.','First leg: black’s line to the pocket.','Square corner behind the black.','Second leg points at the other pocket.','Roll bends in front. Draw bends behind.','Now you: pot it, keep the white out.']},
  contactPoint:{title:'Find the contact point', beats:['Aiming at the red? Wrong point.','Pocket line through the red — white geometry.','Perpendicular touches the contact point.','Ghost ball: aim the white’s centre here.','Red line is the action: send the white there.','Now you: lines fade, feel takes over.']},
  xDouble:{title:'Find the double with an X', beats:['Double into the middle? Draw the X.','Straight across to the doubling cushion.','Spot to pocket, red to pocket across.','Drop from the X: that is the aim point.','Firm pace — soft bends long.','Now you: find the X yourself.']},
  comboThrow:{title:'Throw bends the plant', beats:['Plant line at the jaw — geometry misses.','White lines: plant line and pocket line.','Aim a touch fuller, slow, centre ball.','Throw bends the second red in.','Closer reds throw more; gap kills it.','Now you: bend it in.']}};
@@ -11817,13 +11873,14 @@ function microExit(){ microEnd(); applyPreset('practice'); openMenu('learn'); }
 function microLoadVar(i){
   const m = state.micro, l = microLesson(), v = l.vars[i];
   m.i = i;
-  state.setup = [{id:'cue', x:v.cue[0], y:v.cue[1]}, {id:'red1', x:v.red[0], y:v.red[1]}, ...spotted(['black']), ...(v.extra || []).map(e => ({id:e[0], x:e[1], y:e[2]}))];
+  state.setup = l.inoff ? [{id:'cue', x:v.cue[0], y:v.cue[1]}, {id:'black', x:v.red[0], y:v.red[1]}]
+    : [{id:'cue', x:v.cue[0], y:v.cue[1]}, {id:'red1', x:v.red[0], y:v.red[1]}, ...spotted(['black']), ...(v.extra || []).map(e => ({id:e[0], x:e[1], y:e[2]}))];
   state.mode = 'setup'; state.freeTheta = null; state.history = []; state.replay = null; state.cut = 0; cutEl.value = 0;
-  state.rules = true; state.game = {...newGame(state.setup), on:ON_RED};
-  state.target = 'red1';
+  state.rules = true; state.game = {...newGame(state.setup), on: l.inoff ? ON_SEQ : ON_RED};
+  state.target = l.inoff ? 'black' : 'red1';
   const r = v.shot.theta != null ? {theta:v.shot.theta, a:v.shot.a, b:v.shot.b, pace:v.shot.pace}
     : v.shot.geo ? wcResolve({geo:{id:'red1', pocket:v.pocket, to:'ghost'}, a:v.shot.a, b:v.shot.b, pace:v.shot.pace})
-    : wcResolve({pot:'red1', pocket:v.pocket, a:v.shot.a, b:v.shot.b, pace:v.shot.pace});
+    : wcResolve({pot: l.inoff ? 'black' : 'red1', pocket:v.pocket, a:v.shot.a, b:v.shot.b, pace:v.shot.pace});
   m.demo = r; m.demoSim = null;
   if (r){
     // quiz shots keep the strike hidden until the cue strikes: pad centred, demo exact
@@ -11837,7 +11894,7 @@ function microLoadVar(i){
 function microAimText(){
   const m = state.micro;
   if (!m || !m.demo) return '';
-  return contactOf(state.setup, m.demo.theta, 'red1').replace(/ \(.*\)$/, '').toLowerCase();
+  return contactOf(state.setup, m.demo.theta, microLesson() && microLesson().inoff ? 'black' : 'red1').replace(/ \(.*\)$/, '').toLowerCase();
 }
 function microStrikeSVG(v){
   const a = v.shot.a, b = v.shot.b, gx = 34 + state.cut*30;
@@ -11896,7 +11953,7 @@ function microWatch(){
 // is plain to see. Timed from the shot's own frames, the way the pocket-cam cut is.
 function microReveal(m){
   const sim = state.sim; if (!sim || !sim.frames || !PV.open) return;
-  const ri = sim.bs.findIndex(b => b.id === (microLesson() && microLesson().combo ? 'red2' : 'red1'));
+  const ri = sim.bs.findIndex(b => b.id === (microLesson() && microLesson().combo ? 'red2' : microLesson() && microLesson().inoff ? 'black' : 'red1'));
   let potF = -1;
   if (ri >= 0) for (let i = 0; i < sim.frames.length; i++){ if (!sim.frames[i][ri]){ potF = i; break; } }
   const start = Math.min(1.4, Math.max(0.6, (potF > 0 ? potF/60 : 0.6) + 0.1));
@@ -11928,7 +11985,7 @@ function microTry(){
   if (callLesson){ state.a = v.shot.a; state.b = v.shot.b; state.pace = v.shot.pace; }
   else if (squirtLesson){ state.a = v.shot.a; state.b = v.shot.b; state.pace = v.shot.pace; }
   else if (spinLesson){ state.a = [-v.amt, 0, v.amt][m.call != null ? m.call : 1]; state.b = 0; state.pace = v.shot.pace; }
-  else { state.a = 0; state.b = 0; state.pace = v.tryPace != null ? v.tryPace : 1.4; }
+  else { state.a = 0; state.b = v.tryB != null ? v.tryB : 0; state.pace = v.tryPace != null ? v.tryPace : 1.4; }
   paceEl.value = state.pace; setElev(4);
   if (r) setAimTheta(squirtLesson ? r.theta + [1, 0, -1][m.call != null ? m.call : 1]*(v.aimOff || 0.5)*Math.PI/180 : r.theta);
   m.phase = 'try'; setGuide('short');
@@ -11963,6 +12020,24 @@ function microCallPick(i){
 }
 function microJudge(sim){
   const m = state.micro, l = microLesson(), v = microVar(), z = microZone();
+  if (l.inoff){
+    const blk = sim.bs.find(b => b.id === 'black'), cue = sim.bs[0];
+    const potted = blk.pocket === v.pocket, inOff = !!cue.pocket;
+    const pts = (potted ? 1 : 0) + (potted && !inOff ? 1 : 0);
+    const teach = 'Here is why. Draw an <b>L</b>: first leg is the black’s line to the pocket, the corner sits right behind the black where the white is at contact, and the second leg runs <b>square</b> to the first — that is where a plain, sliding white goes, at <b>90 degrees</b>. On this shot the second leg points straight at the <b>other top pocket</b>. The escapes bend the white off the L: <b>roll</b> it gently above centre and it bends in front; <b>draw</b> it low and firm and it bends behind.';
+    let msg;
+    if (v.attempt && potted && inOff) msg = `<b>Black in — and white in-off.</b> That is the trap this lesson is about. ${teach}`;
+    else if (v.attempt && potted) msg = `<b>Black in, white safe — you beat the trap.</b> Most players go in-off there. ${teach} Now prove both escapes on purpose.`;
+    else if (v.attempt) msg = `<b>The black didn’t drop${inOff ? ', and the white went in-off as well' : ''}.</b> ${teach}`;
+    else if (potted && !inOff) msg = v.kind === 'follow'
+      ? '<b>Potted, and the white bent in front of the L into the cushion.</b> Rolling white, no in-off — that is escape one.'
+      : '<b>Potted, and the white bent behind the L.</b> Screw did the steering — that is escape two.';
+    else if (potted && inOff) msg = v.kind === 'follow'
+      ? '<b>In-off.</b> The white stayed on the L: roll it a touch higher or gentler, so it is truly rolling at contact and bends in front.'
+      : '<b>In-off.</b> The screw had worn off by contact: strike lower or firmer so the white bends behind the L.';
+    else msg = '<b>The black didn’t drop.</b> Same aim as the demo — check the strike and pace stayed as set, and pot it cleanly.';
+    return {pts, msg, potted, inZone:potted && !inOff};
+  }
   if (l.squirt){
     const red = sim.bs.find(b => b.id === 'red1'), cue = sim.bs[0], blk = sim.bs.find(b => b.id === 'black');
     const potted = red.pocket === v.pocket, inOff = !!cue.pocket;
@@ -12249,7 +12324,7 @@ function microRender(){
   $w('microMsg').innerHTML = m.msg || '';
   $w('microStart').hidden = ph !== 'concept';
   $w('microWatchBtn').hidden = ph !== 'watch';
-  $w('microAgain').hidden = !((ph === 'try' || ph === 'call' || ph === 'quiz') || (ph === 'result' && !v.quiz));
+  $w('microAgain').hidden = !((ph === 'try' || ph === 'call' || ph === 'quiz') || (ph === 'result' && !v.quiz)) || (l.inoff && v.attempt && ph === 'try');
   $w('microCall').hidden = ph !== 'call' && ph !== 'quiz';
   $w('microCallA').textContent = v.quiz ? `A · ${v.options[0].label}` : l.squirt ? 'Aim left' : l.spin ? 'Left side' : 'White goes A';
   $w('microCallB').textContent = v.quiz ? `B · ${v.options[1].label}` : l.squirt ? 'Aim straight' : l.spin ? 'No side' : 'White goes B';
@@ -12266,7 +12341,7 @@ function microRender(){
   const mbeats = {concept:'1 · The idea', watch:'2 · Watch it happen', demo:'2 · Watch it happen', call:'2 · Make your call', quiz:'2 · Make your call', try:'3 · Your turn — play it', result:'4 · How you did', end:'Lesson complete'};
   storySync(mbeats[ph] || '60-second lesson', ph === 'concept' ? 0.08 : ph === 'end' ? 1 : (m.i + (ph==='result'?1:0.5)) / l.vars.length);
 }
-document.getElementById('microStart').onclick = () => { const m = state.micro; if (!m || state.mode === 'playing') return; microLoadVar(0); m.phase = 'watch'; setGuide('full'); m.msg = microVar().tip; microRender(); update(); };
+document.getElementById('microStart').onclick = () => { const m = state.micro; if (!m || state.mode === 'playing') return; if (microLesson().inoff){ microTry(); return; } microLoadVar(0); m.phase = 'watch'; setGuide('full'); m.msg = microVar().tip; microRender(); update(); };
 document.getElementById('microWatchBtn').onclick = () => microWatch();
 document.getElementById('microCallA').onclick = () => microCallPick(0);
 document.getElementById('microCallB').onclick = () => microCallPick(1);
